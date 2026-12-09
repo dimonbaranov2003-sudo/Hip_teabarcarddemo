@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, maximum-scale=1" name="viewport"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="ХиП Бар"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta content="#241611" name="theme-color"/>
+<title>Барная карта · Демо</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&amp;family=Manrope:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#241611;
+    --surface:#241811;
+    --surface-2:#2C2015;
+    --ink:#F4ECDF;
+    --muted:#B49C89;
+    --line:rgba(200,138,78,0.28);
+    --accent:#C88A4E;
+    --accent-ink:#E8B57E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--bg);
+    background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-bar.jpg");
+    background-size:420px auto, 420px auto;
+    background-position:top center, top center;
+    background-repeat:repeat, repeat;
+    color:var(--ink);
+    font-family:'Manrope',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:48px;
+    min-height:100vh;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif;}
+
+  /* Скрытые радио, управляющие вкладками-фильтрами — работают даже без JS. */
+  .tab-radio{
+    position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0;
+    clip:rect(0 0 0 0); overflow:hidden; white-space:nowrap;
+  }
+
+  header.topbar{
+    border-bottom:1px solid var(--line);
+    padding:20px 16px 16px;
+  }
+  .brand{display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:10px; text-align:center;}
+  .brand h1{margin:0;}
+  .brand-logo{height:28px; width:auto; display:block;}
+  .brand .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.09em;
+    color:var(--accent); text-transform:uppercase;
+  }
+  .tagline{
+    display:block; text-align:center; font-family:'Manrope',sans-serif; font-size:.76rem;
+    color:var(--muted); line-height:1.5; margin:0 auto 16px; max-width:340px;
+  }
+
+  /* ---------- Вход по анимированному переходу с главной ---------- */
+  /* Логотип уже "долетел" на своё место и виден сразу — остальное содержимое
+     мягко проявляется вокруг него, без тёмного экрана поверх страницы. */
+  .tagline, .pills, main, footer{
+    transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);
+  }
+  .pills{ transition-delay:.06s; }
+  main{ transition-delay:.12s; }
+  footer{ transition-delay:.18s; }
+  html.entry-veil .tagline,
+  html.entry-veil .pills,
+  html.entry-veil main,
+  html.entry-veil footer{
+    opacity:0; transform:translateY(10px);
+  }
+
+  .pills{display:flex; flex-wrap:wrap; justify-content:center; gap:8px;}
+  .pill{
+    flex:0 0 auto; font-family:'Manrope',sans-serif; font-size:.76rem; font-weight:700;
+    padding:9px 14px; border-radius:9px; border:1.5px solid var(--line);
+    background:var(--surface); color:var(--ink); white-space:nowrap; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  @media (hover:hover){
+    .pill:hover{border-color:var(--accent);}
+  }
+
+  main{padding:26px 16px 8px; max-width:560px; margin:0 auto;}
+
+  .demo-box{
+    border:1.5px dashed var(--line); border-radius:18px;
+    padding:56px 22px 50px; text-align:center;
+    background:rgba(244,236,223,0.025);
+  }
+  .demo-eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:.66rem; letter-spacing:.13em;
+    text-transform:uppercase; color:var(--accent); margin:0 0 14px;
+  }
+  .demo-title{
+    font-family:'Fraunces',serif; font-weight:500; font-size:1.34rem;
+    color:var(--ink); margin:0 0 12px; letter-spacing:-.01em;
+  }
+  .demo-text{
+    font-family:'Manrope',sans-serif; font-size:.85rem; color:var(--muted);
+    line-height:1.6; max-width:300px; margin:0 auto;
+  }
+
+  /* ---------- Вкладки-фильтры на чистом CSS ---------- */
+  #tab-sets:checked ~ main .demo-panel:not([data-cat="sets"]){display:none;}
+  #tab-sets:checked ~ header label[for="tab-sets"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  #tab-cocktail:checked ~ main .demo-panel:not([data-cat="cocktail"]){display:none;}
+  #tab-cocktail:checked ~ header label[for="tab-cocktail"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  #tab-lemonade:checked ~ main .demo-panel:not([data-cat="lemonade"]){display:none;}
+  #tab-lemonade:checked ~ header label[for="tab-lemonade"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  #tab-premixalc:checked ~ main .demo-panel:not([data-cat="premixalc"]){display:none;}
+  #tab-premixalc:checked ~ header label[for="tab-premixalc"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  #tab-shots:checked ~ main .demo-panel:not([data-cat="shots"]){display:none;}
+  #tab-shots:checked ~ header label[for="tab-shots"]{background:var(--accent);border-color:var(--accent);color:var(--bg);border:0;}
+  #tab-soft:checked ~ main .demo-panel:not([data-cat="soft"]){display:none;}
+  #tab-soft:checked ~ header label[for="tab-soft"]{background:var(--accent);border-color:var(--accent);color:var(--bg);border:0;}
+  #tab-coffee:checked ~ main .demo-panel:not([data-cat="coffee"]){display:none;}
+  #tab-coffee:checked ~ header label[for="tab-coffee"]{background:var(--accent);border-color:var(--accent);color:var(--bg);border:0;}
+  #tab-addon:checked ~ main .demo-panel:not([data-cat="addon"]){display:none;}
+  #tab-addon:checked ~ header label[for="tab-addon"]{background:var(--accent);border-color:var(--accent);color:var(--bg);border:0;}
+  .pills label.pill[hidden]{display:none !important;}
+  #tab-calc:checked ~ main .demo-panel:not([data-cat="calc"]){display:none;}
+  #tab-calc:checked ~ header label[for="tab-calc"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+
+  /* ---------- Подпись: тап "d.b wish" — контакты проявляются под ней ---------- */
+  .sig{border:none; padding:0; margin-top:8px; text-align:center;}
+  .sig-input{
+    position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0;
+    clip:rect(0 0 0 0); overflow:hidden; white-space:nowrap;
+  }
+  .sig-name{
+    display:inline-block; cursor:pointer; padding:4px 3px;
+    -webkit-tap-highlight-color:transparent;
+    transition:opacity .2s ease;
+  }
+  .sig-logo{height:24px; width:auto; display:block;}
+  @media (hover:hover){
+    .sig-name:hover{ opacity:.75; }
+  }
+  .sig-reveal{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    max-height:0; opacity:0; filter:blur(6px); transform:translateY(-4px) scale(.96);
+    overflow:hidden; pointer-events:none;
+    transition:max-height 1.15s cubic-bezier(.16,1,.3,1),
+               opacity 1.05s ease .12s,
+               filter 1.05s ease .12s,
+               transform 1.1s cubic-bezier(.16,1,.3,1) .08s;
+  }
+  .sig-input:checked ~ .sig-reveal{
+    max-height:70px; opacity:1; filter:blur(0); transform:translateY(0) scale(1);
+    pointer-events:auto; margin-top:6px;
+  }
+  .sig-tg{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:.8rem;
+    letter-spacing:.03em; color:var(--accent-ink); text-decoration:none;
+    border-bottom:1px dotted var(--line);
+  }
+  .sig-caption{
+    font-family:'Manrope',sans-serif; font-size:.66rem; color:var(--muted);
+    max-width:260px; line-height:1.45;
+  }
+  footer{
+    max-width:560px; margin:34px auto 0; padding:0 18px; color:var(--muted);
+    font-size:.74rem; line-height:1.5; text-align:center;
+  }
+
+  /* ---------- Премиксы Б/А: плашки как в чайной карте, в тёмной палитре ---------- */
+  #tab-premix:checked ~ main .demo-panel:not([data-cat="premix"]){display:none;}
+  #tab-premix:checked ~ header label[for="tab-premix"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  .cat-head{display:flex; align-items:center; gap:8px; margin:0 0 6px 2px;}
+  .cat-head .dot{width:10px; height:10px; border-radius:50%; background:var(--accent);}
+  .cat-head h2{font-size:1.08rem; font-weight:600; margin:0; letter-spacing:-.01em; color:var(--ink);}
+  .cat-head .n{font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--muted);}
+  .cat-note{font-size:.76rem; color:var(--muted); line-height:1.5; margin:0 2px 14px;}
+  details.card{
+    display:block; background:var(--surface); border:1px solid var(--line);
+    border-left:4px solid var(--dot); border-radius:8px; margin-bottom:9px; overflow:hidden;
+    transition:box-shadow .18s ease, transform .18s ease;
+  }
+  @media (hover:hover){ details.card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.35); transform:translateY(-1px);} }
+  summary.card-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    cursor:pointer; padding:12px 12px 10px; list-style:none; -webkit-tap-highlight-color:transparent;
+  }
+  summary.card-head::-webkit-details-marker{display:none;}
+  summary.card-head::marker{content:'';}
+  .card-name{font-family:'Fraunces',serif; font-size:1.02rem; font-weight:500; line-height:1.25;}
+  .prep-note{font-family:'Manrope',sans-serif; font-size:.76rem; font-weight:400; color:var(--muted); font-style:italic;}
+  .chev{font-family:'IBM Plex Mono',monospace; color:var(--muted); font-size:.85rem; transition:transform .15s ease; flex:0 0 auto;}
+  details.card[open] .chev{transform:rotate(180deg);}
+  .card-content{height:0; overflow:hidden; transition:height .32s cubic-bezier(.4,0,.2,1);}
+  details.card[open] .card-content{height:auto;}
+  .card-content-inner{overflow:hidden; contain:content;}
+  .badges{display:flex; flex-wrap:wrap; gap:5px; padding:0 12px 11px;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; font-weight:600;
+    color:var(--dot); border:1px solid var(--dot); border-radius:4px; padding:2px 7px;
+    background:color-mix(in srgb, var(--dot) 10%, transparent);
+  }
+  .ing-table{width:100%; border-collapse:collapse; font-size:.86rem;}
+  .ing-table th{
+    text-align:right; font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:.62rem;
+    color:var(--muted); padding:6px 8px; border-top:1px solid var(--line);
+    background:var(--surface-2); white-space:nowrap;
+  }
+  .ing-table th:first-child{text-align:left; padding-left:10px;}
+  .ing-table td{padding:8px; border-top:1px solid var(--line); vertical-align:top;}
+  .ing-table td:first-child{padding-left:10px;}
+  .ing-table tr:nth-child(odd) td{background:rgba(255,255,255,0.02);}
+  .ing-table tr.total td{font-weight:700; background:color-mix(in srgb, var(--dot) 9%, transparent);}
+  .ing-amt{font-family:'IBM Plex Mono',monospace; font-size:.82rem; text-align:right; white-space:nowrap; font-weight:500;}
+  .decor-box{margin:12px 12px 12px; padding:9px 11px; background:var(--surface-2); border-radius:6px; border:1px solid var(--line);}
+  .decor-title{font-family:'IBM Plex Mono',monospace; font-size:.64rem; font-weight:600; color:var(--dot); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;}
+  .decor-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px;}
+  .decor-list li{display:flex; justify-content:space-between; gap:10px; font-size:.83rem; line-height:1.4;}
+  .decor-val{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--muted); white-space:nowrap; text-align:right; flex:0 0 auto;}
+  .card-note{margin:0 12px 12px; font-size:.76rem; color:var(--muted); font-style:italic; line-height:1.45;}
+
+  /* аккуратные таблицы на узких экранах */
+  .ing-table{table-layout:fixed;}
+  .ing-table th, .ing-table td{overflow-wrap:anywhere;}
+  .ing-table th{white-space:normal; line-height:1.25; vertical-align:bottom;}
+  .ing-table th:first-child, .ing-table td:first-child{width:42%;}
+  .ing-table td:not(:first-child), .ing-table th:not(:first-child){padding-right:10px;}
+
+  /* ---------- Калькулятор ---------- */
+  .seg{display:flex; gap:6px; margin:0 0 14px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:4px;}
+  .seg-btn{flex:1; font:600 .92rem 'Manrope',sans-serif; color:var(--ink); background:transparent; border:0; border-radius:7px; padding:10px 8px; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .seg-btn.active{background:var(--accent); color:var(--bg);}
+  .calc-box{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 14px 16px;}
+  .calc-box[hidden]{display:none;}
+  .calc-info{font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--muted); margin:0 0 12px;}
+  .calc-label{font-family:'IBM Plex Mono',monospace; font-size:.66rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:14px 0 7px;}
+  .calc-label:first-child{margin-top:0;}
+  .stepper{display:flex; gap:8px; align-items:stretch;}
+  .step-btn{flex:0 0 52px; font:600 1.4rem 'Manrope',sans-serif; color:var(--ink); background:var(--surface-2); border:1px solid var(--line); border-radius:8px; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .step-btn:active{background:var(--accent); color:var(--bg);}
+  .num-in{width:100%; min-width:0; box-sizing:border-box; font:500 1.15rem 'IBM Plex Mono',monospace; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px; text-align:center; -moz-appearance:textfield;}
+  .num-in::-webkit-outer-spin-button,.num-in::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+  .num-in:focus{outline:none; border-color:var(--accent);}
+  .open-row{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  .open-row .num-in{text-align:left; padding:11px 12px;}
+  .chip{flex:0 0 auto; font:600 .8rem 'IBM Plex Mono',monospace; color:var(--muted); background:var(--surface-2); border:1px solid var(--line); border-radius:6px; padding:9px 8px; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .chip:active{background:var(--accent); color:var(--bg);}
+  .rm-open{flex:0 0 36px; height:40px; font-size:1.1rem; color:var(--muted); background:transparent; border:1px solid var(--line); border-radius:8px; cursor:pointer;}
+  .add-open{width:100%; font:600 .86rem 'Manrope',sans-serif; color:var(--accent); background:transparent; border:1px dashed var(--accent); border-radius:8px; padding:11px; cursor:pointer; margin-top:2px;}
+  .size-row{display:flex; gap:8px; margin-bottom:12px;}
+  .size-btn{flex:1; font:600 .95rem 'Manrope',sans-serif; color:var(--ink); background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:11px 6px; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .size-btn.active{background:var(--accent); border-color:var(--accent); color:var(--bg);}
+  .warn{margin-top:10px; font-size:.78rem; color:#E07A6A; line-height:1.4;}
+  .warn[hidden]{display:none;}
+  .result{margin-top:16px; padding:14px; background:var(--bg); border:1px solid var(--line); border-radius:8px; border-left:4px solid var(--accent);}
+  .res-main{display:flex; align-items:baseline; gap:10px;}
+  .res-num{font-family:'Fraunces',serif; font-size:2.6rem; font-weight:500; line-height:1; color:var(--accent);}
+  .res-unit{font-size:1rem; color:var(--ink);}
+  .res-lines{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:4px; font-size:.82rem; color:var(--muted);}
+  .res-lines b{color:var(--ink); font-weight:600; font-family:'IBM Plex Mono',monospace;}
+  .calc-reset{width:100%; margin-top:12px; font:600 .86rem 'Manrope',sans-serif; color:var(--muted); background:transparent; border:1px solid var(--line); border-radius:8px; padding:11px; cursor:pointer;}
+
+  /* ---------- Назад и переход между картами ---------- */
+  .brand{position:relative; --logo-h:28px;}
+  .back-btn{
+    position:absolute; left:-10px; top:calc((var(--logo-h) - 44px) / 2);
+    width:44px; height:44px; display:flex; align-items:center; justify-content:center;
+    color:var(--accent-ink); text-decoration:none; -webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease;
+  }
+  .back-btn svg{width:11px; height:19px; display:block; transition:opacity .55s cubic-bezier(.22,1,.36,1);}
+  .back-btn:active{transform:translateX(-2px);}
+  .nav-row{display:flex; justify-content:center; align-items:center; margin-top:2px;}
+  .nav-link{
+    display:inline-flex; align-items:center; gap:8px; padding:9px 12px;
+    color:var(--accent-ink); text-decoration:none; -webkit-tap-highlight-color:transparent;
+    transition:opacity .15s ease;
+  }
+  .nav-link:active{opacity:.5;}
+  .nav-logo{
+    display:block; height:14px; aspect-ratio:900/113; background-color:currentColor;
+    -webkit-mask:url("logo-chai-wide.png") center/contain no-repeat; mask:url("logo-chai-wide.png") center/contain no-repeat;
+  }
+  .nav-arr{font-family:'IBM Plex Mono',monospace; font-size:1rem; line-height:1;}
+  .foot-date{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--accent); margin-bottom:8px;
+  }
+  .nav-row{transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);}
+  html.entry-veil .nav-row{opacity:0; transform:translateY(10px);}
+  html.entry-veil .back-btn svg{opacity:0;}
+  /* ---------- Поиск по ингредиенту ---------- */
+  .search-row{position:relative; margin-bottom:10px; transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);}
+  html.entry-veil .search-row{opacity:0; transform:translateY(10px);}
+  .search-row::before{content:'⌕'; position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:1.2rem; font-weight:700; color:var(--accent-ink); pointer-events:none;}
+  #ingSearch{width:100%; font-family:'Manrope',sans-serif; font-size:1rem; font-weight:600; padding:12px 14px 12px 42px; border-radius:10px; border:1.5px solid var(--accent); background:var(--surface); color:var(--ink); outline:none; -webkit-appearance:none; appearance:none;}
+  #ingSearch:focus{border-color:var(--accent-ink); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);}
+  #ingSearch::placeholder{color:var(--muted); font-weight:500;}
+  .ing-empty{text-align:center; color:var(--muted); font-size:.85rem; padding:26px 0;}
+  .ing-empty[hidden]{display:none;}
+  /* ---------- Пересчёт премиксов ---------- */
+  .scale-btn{display:block; margin:14px auto 4px; background:none; border:1.5px solid var(--accent); color:var(--accent-ink); font:700 .8rem 'Manrope',sans-serif; border-radius:9px; padding:9px 14px; -webkit-tap-highlight-color:transparent;}
+  .scale-banner{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; padding:9px 12px; border:1px dashed var(--accent); border-radius:9px; font-size:.8rem; font-weight:600; color:var(--accent-ink);}
+  .scale-banner[hidden]{display:none;}
+  .scale-banner button{background:none; border:none; color:var(--muted); font:600 .76rem 'Manrope',sans-serif; text-decoration:underline; padding:4px;}
+  .sc-modal{position:fixed; inset:0; z-index:100; background:rgba(10,6,4,.62); display:flex; align-items:flex-end; justify-content:center;}
+  .sc-modal[hidden]{display:none;}
+  .sc-sheet{width:100%; max-width:520px; background:var(--bg); border:1px solid var(--line); border-bottom:0; border-radius:18px 18px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:12px;}
+  .sc-sheet h3{margin:0; font-family:'Fraunces',serif; font-weight:500; font-size:1.2rem;}
+  .sc-sheet p{margin:0; font-size:.8rem; color:var(--muted); line-height:1.4;}
+  .sc-chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .sc-chip{font:700 .9rem 'Manrope',sans-serif; padding:10px 14px; border-radius:10px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink);}
+  .sc-chip.on{background:var(--accent); border-color:var(--accent); color:var(--bg);}
+  .sc-custom{display:flex; gap:8px;}
+  .sc-custom input{flex:1; min-width:0; font:600 1rem 'IBM Plex Mono',monospace; padding:11px 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); -webkit-appearance:none; appearance:none;}
+  .sc-go{font:700 .95rem 'Manrope',sans-serif; padding:12px 16px; border-radius:10px; border:none; background:var(--accent); color:var(--bg);}
+  .sc-x{font:600 .85rem 'Manrope',sans-serif; background:none; border:none; color:var(--muted); padding:8px;}
+
+  /* ================= ДИЗАЙН-СИСТЕМА: общая для всех страниц ================= */
+  :root{--sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --h-ctl:46px; --h-pill:30px; --pad-x:16px;}
+  header.topbar{padding:var(--sp-5) var(--pad-x) var(--sp-3);}
+  .brand{gap:var(--sp-2); margin-bottom:var(--sp-3);}
+  .brand h1{margin:0; height:32px; display:flex; align-items:center; justify-content:center;}
+  .brand-logo{height:var(--logo-h); width:auto; display:block;}
+  .brand-title{line-height:32px;}
+  .back-btn{top:-6px;}
+  .nav-row{margin:0;}
+  .search-row, .search{position:relative; margin:0 0 var(--sp-3); padding:0;}
+  .search::before{content:'⌕'; position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:1.2rem; font-weight:700; color:var(--accent-ink); pointer-events:none;}
+  #search, #ingSearch, .search input{width:100%; height:var(--h-ctl); padding:0 14px 0 42px; border-radius:var(--r-md); border:1.5px solid var(--accent); background:var(--surface); color:var(--ink); font:600 1rem 'Manrope',sans-serif; box-sizing:border-box; outline:none; -webkit-appearance:none; appearance:none;}
+  #search:focus, #ingSearch:focus, .search input:focus{border-color:var(--accent-ink); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);}
+  .pills, .pills.scroll{display:flex; flex-wrap:wrap; justify-content:flex-start; gap:var(--sp-2); overflow:visible; padding:0;}
+  .pill, button.pill{display:inline-flex; align-items:center; gap:6px; height:var(--h-pill); padding:0 12px; border-radius:var(--r-sm); font:700 .72rem 'Manrope',sans-serif; box-sizing:border-box; border:1.5px solid var(--dot,var(--line)); background:var(--surface); color:var(--ink);}
+  main{padding:var(--sp-4) var(--pad-x) var(--sp-6); max-width:560px; margin:0 auto;}
+  .cat-head{display:flex; align-items:center; gap:var(--sp-2); margin:0 2px var(--sp-3);}
+  .cat-head h2{margin:0; font-size:1.08rem; font-weight:700; letter-spacing:-.01em;}
+  .cat-note{font-size:.78rem; line-height:1.45; margin:0 2px var(--sp-3);}
+  section.category, .demo-panel{margin-bottom:var(--sp-5);}
+  details.card, .group, .item, .ing-hit{border-radius:var(--r-md); margin-bottom:10px; border-left-width:4px;}
+  summary.card-head{padding:var(--sp-3) 14px;}
+  .item{padding:var(--sp-3) 14px;}
+  .group-title{padding:var(--sp-3) 14px 4px;}
+  .badges{padding:0 14px var(--sp-3);}
+  .decor-box{margin:14px 14px 14px;}
+  .ing-table th:first-child, .ing-table td:first-child, .group th:first-child, .group td:first-child{padding-left:14px;}
+  .ing-table th:last-child, .ing-table td:last-child, .group th:last-child, .group td:last-child{padding-right:14px;}
+  .inv-send, .sc-go{height:var(--h-ctl); padding:0 20px; border-radius:var(--r-md); font:700 .9rem 'Manrope',sans-serif;}
+  .scale-btn{height:40px; padding:0 16px; border-radius:var(--r-md);}
+  .sc-chip{height:42px; padding:0 14px; border-radius:var(--r-md);}
+  .inv-sheet button, .sc-x{border-radius:var(--r-md);}
+  .inv-sheet button{height:var(--h-ctl); padding:0 14px;}
+  .inv-sheet, .sc-sheet{border-radius:var(--r-xl) var(--r-xl) 0 0;}
+  .brand{--logo-h:27px;}
+  .cat-head h2{font-weight:700;}
+  /* поиск по месту: показываем все разделы, но только подходящие карточки */
+  body.ing-on main .demo-panel{display:block !important;}
+  body.ing-on main .demo-panel.js-empty{display:none !important;}
+  details.card.js-hidden{display:none !important;}
+  body.ing-on .cat-note, body.ing-on .scale-btn, body.ing-on .scale-banner{display:none !important;}
+  .card-name .hit{display:block; margin-top:3px; font-family:'Manrope',sans-serif; font-size:.74rem; font-weight:600; font-style:normal; color:var(--accent-ink); line-height:1.35;}
+  /* метка «сезонный» */
+  .season-tag{flex:0 0 auto; display:inline-flex; align-items:center; height:20px; margin:0 var(--sp-2); padding:0 var(--sp-2); border-radius:var(--r-sm); background:var(--dot); color:var(--bg); font:700 .62rem/1 'Manrope',sans-serif; letter-spacing:.06em; text-transform:uppercase;}
+  .badge.season{background:var(--dot); color:var(--bg);}
+  .prep-note.stack{display:block; margin-top:2px;}
+</style>
+<style id="nx">
+  /* ===== Вид «как в Notion»: плоские строки, чёткие разделители, маленькие скругления. Цвета и фоны — прежние. ===== */
+  :root{
+    --nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    --r-sm:4px; --r-md:6px; --r-lg:8px; --r-xl:10px; --h-ctl:40px; --h-pill:28px;
+    --row:rgba(244,236,223,.05); --row-line:rgba(232,181,126,.26); --field:rgba(244,236,223,.07);
+  }
+  *{font-family:var(--nf) !important; letter-spacing:normal;}
+  body{font-variant-numeric:tabular-nums;}
+  header.topbar{border-bottom:1px solid var(--row-line);}
+
+  /* поиск */
+  #search, #ingSearch, .search input{height:40px; padding-top:0; padding-bottom:0; border:0; border-radius:6px; background:var(--field); box-shadow:inset 0 0 0 1px var(--row-line); font-weight:400; font-size:.95rem; color:var(--ink);}
+  #search:focus, #ingSearch:focus, .search input:focus{border:0; box-shadow:0 0 0 2px var(--accent);}
+  #search::placeholder, #ingSearch::placeholder, .search input::placeholder{font-weight:400;}
+  .search::before, .search-row::before{color:var(--muted); font-weight:400;}
+
+  /* фильтры — «теги» */
+  .pill, button.pill{height:28px; padding:0 11px; border:0; border-radius:4px; background:var(--field); color:var(--ink); font-weight:500; font-size:.8rem; display:inline-flex; align-items:center;}
+  .pill.on{background:var(--accent); color:var(--bg);}
+  #tab-sets:checked ~ header label[for="tab-sets"], #tab-cocktail:checked ~ header label[for="tab-cocktail"], #tab-calc:checked ~ header label[for="tab-calc"], #tab-premix:checked ~ header label[for="tab-premix"], #tab-lemonade:checked ~ header label[for="tab-lemonade"], #tab-premixalc:checked ~ header label[for="tab-premixalc"]{border:0;}
+
+  /* разделы */
+  .cat-head{margin:6px 2px 8px;}
+  .cat-head h2{font-size:1.2rem; font-weight:700; letter-spacing:-.01em;}
+  .cat-head .dot{width:8px; height:8px;}
+  .cat-head .n{font-size:.8rem;}
+  .cat-note{margin:0 2px 10px;}
+
+  /* строки списка: сплошные, с отчётливой линией между ними и цветной меткой слева */
+  details.card, .item{background:var(--row); border:0; border-bottom:1px solid var(--row-line); border-left:3px solid var(--dot,var(--accent)); border-radius:0; margin:0; box-shadow:none; transform:none;}
+  details.card:hover{box-shadow:none; transform:none;}
+  .demo-panel{margin-bottom:22px;}
+  .demo-panel > :is(details.card,.item):first-of-type{border-top:1px solid var(--row-line); border-top-left-radius:6px;}
+  .cat-head ~ :is(details.card,.item):last-of-type{border-bottom-left-radius:6px;}
+  summary.card-head{padding:11px 12px;}
+  .card-name{font-weight:600; font-size:.98rem;}
+  .prep-note{font-style:normal; font-weight:400;}
+  .chev{color:var(--muted);}
+  .badges{padding:0 12px 10px;}
+  .badge{border:0; border-radius:3px; padding:1px 7px; font-weight:500; font-size:.7rem; background:color-mix(in srgb, var(--dot) 20%, transparent);}
+  .ing-table th{font-weight:500; text-transform:none; letter-spacing:0; background:rgba(244,236,223,.06); border-top:1px solid var(--row-line);}
+  .ing-table td{border-top:1px solid var(--row-line);}
+  .ing-table tr:nth-child(odd) td{background:rgba(244,236,223,.035);}
+  .decor-box{border-radius:6px; background:rgba(244,236,223,.05); border:1px solid var(--row-line);}
+  .decor-title{text-transform:none; letter-spacing:0; font-weight:600; font-size:.72rem;}
+
+  /* позиции банкетного меню */
+  .item{padding:10px 12px; gap:14px; align-items:center;}
+  .it-name{font-weight:600; font-size:.98rem; color:var(--ink);}
+  .it-sup{display:inline-block; align-self:flex-start; margin-top:2px; padding:0 6px; border-radius:3px; background:rgba(244,236,223,.1); color:var(--ink); font-weight:500; font-size:.72rem; line-height:1.5;}
+  .it-sub{font-size:.72rem; color:var(--muted); opacity:1;}
+  .it-note{margin-top:3px; padding:0 6px; border:0; border-radius:3px; background:color-mix(in srgb, var(--accent) 24%, transparent); color:var(--accent-ink); font-weight:500; font-size:.68rem; line-height:1.55;}
+  .it-price{font-weight:600; font-size:.9rem; color:var(--accent-ink);}
+
+  /* калькулятор и пересчёт */
+  .seg{border-radius:8px; background:var(--row); border-color:var(--row-line);}
+  .seg-btn{border-radius:6px; font-weight:500;}
+  .calc-box{border-radius:8px; background:var(--row); border-color:var(--row-line);}
+  .calc-label, .calc-info{text-transform:none; letter-spacing:0;}
+  .step-btn, .num-in, .size-btn, .rm-open, .add-open, .calc-reset, .scale-btn, .scale-banner, .chip{border-radius:6px; border-color:var(--row-line);}
+  .size-btn, .step-btn, .chip{background:var(--field);}
+  .result{border-radius:6px; border-color:var(--row-line);}
+  .res-num{font-weight:700;}
+  .sc-sheet{border-radius:12px 12px 0 0; border-color:var(--row-line);}
+  .sc-chip, .sc-custom input, .sc-go{border-radius:6px;}
+  .sc-chip{border-width:1px; border-color:var(--row-line); background:var(--field);}
+  .sc-chip.on{background:var(--accent); border-color:var(--accent);}
+  .sc-sheet h3{font-weight:700;}
+  .scale-btn{border-width:1px;}
+  .foot-date, .tagline{letter-spacing:0;}
+</style>
+<style id="nx2">
+  /* ===== Шаг 2: системный шрифт, ещё ближе к Notion ===== */
+  :root{--nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;}
+  body{line-height:1.45;}
+  /* жирное — названия; тонкое — составы и описания */
+  .card-name, .it-name, .group-title, .bq-it .nm, .bq-res .mn b, .bq-ev-h .d, .cat-head h2, .rest-name, .ix-head{font-weight:600;}
+  .prep-note, .ing-name, .ing-table td, .group td, .decor-name, .decor-list li, .it-sub, .bq-it .sb, .bq-ev-h .tt, .cat-note, .group-title .note{font-weight:400;}
+  .ing-amt, .decor-val{font-weight:500;}
+  .it-sup, .bq-grp, .bq-qty{font-weight:600;}
+  .bq-qty{font-weight:700;}
+  .badge, .it-note, .bq-when{font-weight:600;}
+
+  /* строки без цветных полос слева — как в базе Notion; цвет остаётся в заголовках и тегах */
+  details.card, .item, .group{border-left:0; border-radius:0; padding-left:0;}
+  details.card > summary.card-head{padding-left:4px;}
+  .item{padding-left:4px;}
+  .group-title{padding-left:4px;}
+  .badges{padding-left:4px;}
+  .cat-head .dot{width:10px; height:10px; border-radius:3px;}
+  .bq-res{border-left:0; padding-left:4px;}
+  .bq-ev{border-left:1px solid var(--row-line);}
+
+  /* стрелка раскрытия: ▸ → ▾ */
+  .chev{font-size:0 !important; width:18px; text-align:center;}
+  .chev::before{content:'▸'; font-size:.8rem; display:inline-block; color:var(--muted); transition:transform .15s ease;}
+  details.card[open] .chev{transform:none !important;}
+  details.card[open] .chev::before{transform:rotate(90deg);}
+
+  /* подсказки — «выноска» */
+  .cat-note{background:var(--row); border-radius:6px; padding:9px 12px; margin:0 0 10px; color:var(--muted);}
+
+  /* таблицы составов: полная сетка линий, как в таблице Notion */
+  .ing-table, .group table{border:1px solid var(--row-line); border-radius:4px; border-collapse:separate; border-spacing:0; overflow:hidden;}
+  .ing-table td, .ing-table th, .group td, .group th{border-top:0 !important; border-bottom:1px solid var(--row-line);}
+  .ing-table tr:last-child td, .group tr:last-child td{border-bottom:0;}
+  .ing-table td + td, .ing-table th + th, .group td + td, .group th + th{border-left:1px solid var(--row-line);}
+  .ing-table td:first-child{padding-left:10px;}
+  .ing-table th, .group th{font-weight:600; color:var(--muted);}
+  .ing-table tr.total td{font-weight:700;}
+  .card-content-inner{padding:0 10px 10px;}
+  .decor-box{margin:10px 0 0;}
+  .badges{padding:0 0 10px;}
+  .card-note{margin:8px 0 0;}
+
+  /* поля и кнопки: плоские, тонкая рамка */
+  .pill, button.pill{box-shadow:none;}
+  .bq-btn, .scale-btn, .seg-btn, .size-btn, .step-btn, .chip, .add-open, .calc-reset, .inv-send, .inv-sheet button{box-shadow:none;}
+  .bq-top, header.topbar{backdrop-filter:none;}
+
+  /* банкеты */
+  .bq-grp{background:transparent; padding-left:14px; color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em;}
+  .bq-it .nm{font-size:.96rem;}
+  .bq-qty{background:color-mix(in srgb, var(--accent) 22%, transparent); border-radius:4px;}
+</style>
+<style id="nx3">
+  /* ===== Шаг 3: списки от края до края, как в Notion. Цвета и фоны — прежние ===== */
+  :root{--bleed:16px;}
+  details.card, .item, .group{margin-left:calc(-1 * var(--bleed)); margin-right:calc(-1 * var(--bleed)); border-left:0; border-right:0; border-radius:0;}
+  details.card > summary.card-head{padding:12px var(--bleed);}
+  details.card > summary.card-head:active{background:rgba(128,128,128,.12);}
+  .item{padding:11px var(--bleed);}
+  .group-title{padding:12px var(--bleed) 4px;}
+  .card-content-inner{padding:0 0 12px;}
+  .badges{padding:0 var(--bleed) 10px;}
+  .decor-box{margin:12px var(--bleed) 0;}
+  .card-note{margin:8px var(--bleed) 0;}
+  .ing-table, .group table{border-left:0; border-right:0; border-radius:0;}
+  .ing-table td:first-child, .ing-table th:first-child, .group td:first-child, .group th:first-child{padding-left:var(--bleed);}
+  .ing-table td:last-child, .ing-table th:last-child, .group td:last-child, .group th:last-child{padding-right:var(--bleed);}
+  .inv-tare{margin-left:0;}
+
+  /* банкеты: карточка и строки — во всю ширину */
+  .bq-ev{margin:0 calc(-1 * var(--bleed)) 12px; border-left:0; border-right:0; border-radius:0;}
+  .bq-ev-h{padding:11px var(--bleed);}
+  .bq-ev-h:active{background:rgba(128,128,128,.12);}
+  .bq-grp{padding:10px var(--bleed) 4px;}
+  .bq-it{padding:9px var(--bleed);}
+  .bq-it.ed{padding:10px var(--bleed);}
+  .bq-edit{padding:12px var(--bleed);}
+  .bq-col .bq-act{padding:10px var(--bleed);}
+  .bq-col .bq-edit + .bq-act{padding-top:0;}
+  .bq-res{margin:0 calc(-1 * var(--bleed)); padding:10px var(--bleed);}
+  .bq-empty{padding-left:var(--bleed); padding-right:var(--bleed);}
+  details.bq-past > summary{margin-left:2px;}
+</style>
+<style id="nx4">
+  /* ===== Шаг 4: цветные метки категорий, крупнее фильтры, читаемее мелкий текст ===== */
+  details.card, .item, .group{border-left:3px solid var(--dot,transparent);}
+  details.card > summary.card-head{padding-left:calc(var(--bleed) - 3px);}
+  .item{padding-left:calc(var(--bleed) - 3px);}
+  .group-title{padding-left:calc(var(--bleed) - 3px);}
+  .bq-res{border-left:3px solid var(--dot,transparent); padding-left:calc(var(--bleed) - 3px);}
+
+  /* фильтры — удобнее попадать пальцем */
+  .pill, button.pill{height:36px; padding:0 14px; font-size:.86rem;}
+  .pills, .pills.scroll{gap:8px;}
+  .bq-chip{height:36px; padding:0 13px; font-size:.86rem;}
+  .pill .n{font-size:.74rem;}
+
+  /* мелкий текст крупнее и контрастнее */
+  .it-sub, .bq-it .sb{font-size:.78rem;}
+  .it-sup{font-size:.78rem;}
+  .it-note, .bq-it .sb b{font-size:.74rem;}
+  .prep-note, .card-note, .cat-note, .group-title .note{font-size:.82rem;}
+  .ing-table th, .group th{font-size:.72rem;}
+  .ing-table td, .group td{font-size:.9rem;}
+  .decor-list li{font-size:.88rem;}
+  .decor-val{font-size:.82rem;}
+  .badge{font-size:.76rem;}
+  .bq-ev-h .c, .bq-lbl{font-size:.8rem;}
+  .bq-grp{font-size:.74rem;}
+  .inv-fld label{font-size:.68rem;}
+  .inv-prog{font-size:.8rem;}
+  .count, #count{font-size:.8rem;}
+  :root{--muted:#C9B4A2;}
+</style>
+<style id="nx-tk">
+  /* кнопки сверху — только в админ-режиме */
+  .adm-only{display:none;}
+  body.hip-admin .adm-only{display:flex;}
+  body.edit .act-row{display:none !important;}
+  .act-row{gap:8px; margin:0 0 12px;}
+  .act-btn{flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:flex-start; gap:10px; height:40px; padding:0 14px; border:1px solid var(--row-line); border-radius:6px; background:var(--field); color:var(--ink); font:500 .92rem var(--nf); box-shadow:none; -webkit-tap-highlight-color:transparent;}
+  .act-btn svg{width:20px; height:20px; flex:0 0 auto; fill:none; stroke:var(--accent-ink); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;}
+  .act-btn span{flex:1; text-align:left;}
+  .act-btn i{font-style:normal; font-family:'IBM Plex Mono',monospace; color:var(--accent-ink);}
+  .act-btn:active{background:color-mix(in srgb, var(--accent) 16%, transparent);}
+
+  /* экран «Поставка» */
+  html.sp-lock{overflow:hidden;}
+  .sp{--sp-ext:160px; position:fixed; top:calc(-1 * var(--sp-ext)); left:0; right:0; bottom:0; z-index:200; color:var(--ink); font-family:var(--nf); background-color:var(--bg); background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-bar.jpg"); background-size:420px auto, 420px auto; background-position:top center, top center; -webkit-font-smoothing:antialiased;}
+  .sp[hidden]{display:none;}
+  .sp-sc{position:absolute; top:var(--sp-ext); left:0; right:0; bottom:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+  .sp-top{position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:8px; padding:8px 16px; background:color-mix(in srgb, var(--bg) 94%, transparent); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-bottom:1px solid var(--row-line);}
+  .sp-top h2{flex:1; margin:0; text-align:center; font:800 .95rem/1.2 var(--nf); letter-spacing:.05em; text-transform:uppercase;}
+  .sp-x{width:44px; height:44px; margin-left:-12px; display:flex; align-items:center; justify-content:center; border:0; background:none; color:var(--accent-ink); -webkit-tap-highlight-color:transparent;}
+  .sp-x svg{width:11px; height:19px;}
+  .sp-pad{width:32px;}
+  .sp-body{max-width:560px; margin:0 auto; padding:14px 16px 130px;}
+  .sp-hint{margin:6px 2px; color:var(--muted); font-size:.86rem;}
+  .sp-h{margin:18px 2px 8px; font:700 .74rem var(--nf); letter-spacing:.06em; text-transform:uppercase; color:var(--muted);}
+  .sp-row{display:flex; align-items:center; justify-content:space-between; gap:10px; width:calc(100% + 2 * var(--bleed)); margin:0 calc(-1 * var(--bleed)); padding:11px var(--bleed); border:0; border-bottom:1px solid var(--row-line); background:var(--row); color:var(--ink); text-align:left; font:600 .98rem var(--nf); -webkit-tap-highlight-color:transparent;}
+  .sp-row:active{background:color-mix(in srgb, var(--accent) 14%, transparent);}
+  .sp-n{min-width:0;}
+  .sp-g{flex:0 1 auto; max-width:62%; text-align:right; font-weight:400; font-size:.78rem; color:var(--muted);}
+  .sp-form{margin:0 calc(-1 * var(--bleed)); padding:14px var(--bleed) 16px; background:var(--row); border-top:1px solid var(--row-line); border-bottom:1px solid var(--row-line);}
+  .sp-fh{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px;}
+  .sp-fn{font-weight:700; font-size:1.05rem; line-height:1.25;}
+  .sp-cur{margin-top:3px; font-size:.82rem; color:var(--muted);}
+  .sp-link{flex:0 0 auto; padding:2px 0; border:0; background:none; color:var(--accent-ink); font:500 .84rem var(--nf); text-decoration:underline; text-underline-offset:2px;}
+  .sp-lbl{display:block; margin:12px 0 6px; font-size:.8rem; color:var(--muted);}
+  .sp-chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .sp-chip{height:38px; padding:0 14px; border:0; border-radius:4px; background:var(--field); color:var(--ink); font:500 .92rem var(--nf); -webkit-tap-highlight-color:transparent;}
+  .sp-chip.on{background:var(--accent); color:var(--bg); font-weight:600;}
+  .sp-in{width:100%; height:44px; padding:0 12px; border:1px solid var(--row-line); border-radius:6px; background:var(--field); color:var(--ink); font:600 1.05rem var(--nf); box-sizing:border-box; outline:none; -webkit-appearance:none; appearance:none;}
+  .sp-in:focus{border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);}
+  .sp-prev{min-height:1.4em; margin:10px 0 0; font:600 1rem var(--nf); color:var(--accent-ink);}
+  .sp-add, .sp-save{display:block; width:100%; height:44px; margin-top:12px; border:0; border-radius:6px; background:var(--accent); color:var(--bg); font:600 .95rem var(--nf);}
+  .sp-add[disabled]{opacity:.4;}
+  .sp-dr, .sp-lg{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 calc(-1 * var(--bleed)); padding:10px var(--bleed); border-bottom:1px solid var(--row-line); background:var(--row);}
+  .sp-dr .t, .sp-lg .t{min-width:0; display:flex; flex-direction:column; gap:2px; font-weight:600; font-size:.96rem; line-height:1.25;}
+  .sp-dr .t small, .sp-lg .t small{font-weight:400; font-size:.8rem; color:var(--muted);}
+  .sp-rm{flex:0 0 auto; width:36px; height:36px; border:0; border-radius:4px; background:none; color:var(--muted); font:400 1.3rem/1 var(--nf);}
+  .sp-undo{flex:0 0 auto; padding:6px 0 6px 10px; border:0; background:none; color:var(--accent-ink); font:500 .84rem var(--nf); text-decoration:underline; text-underline-offset:2px;}
+  .sp-lg .q{flex:0 0 auto; font:600 .95rem var(--nf); color:#9DC8A6;}
+  .sp-msg{margin:12px 2px 0; padding:9px 12px; border-radius:6px; background:color-mix(in srgb, #7FB08A 20%, transparent); font-size:.9rem;}
+  .sp-msg.err{background:color-mix(in srgb, #D8584E 22%, transparent);}
+  .sp-dock{position:absolute; left:0; right:0; bottom:0; z-index:4; padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(36,22,17,0), var(--bg) 40%);}
+  .sp-dock[hidden]{display:none;}
+  .sp-dock .sp-save{margin:0 auto; max-width:528px;}
+
+  /* ===== редактор ТТК ===== */
+  :root{--bleed:16px;}
+  .sp-top h2{font-size:.9rem;}
+  textarea.sp-in{height:auto; padding:10px 12px; font-weight:400; font-size:.95rem; line-height:1.4; resize:vertical;}
+  .tk-f{margin:0;}
+  .tk-st{margin:-14px calc(-1 * var(--bleed)) 0; padding:12px var(--bleed); background:var(--row); border-top:1px solid var(--row-line); border-bottom:1px solid var(--row-line); font-size:.9rem; line-height:1.45;}
+  .tk-add{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0;}
+  .tk-sw{display:flex; flex-wrap:wrap; gap:12px;}
+  .tk-sw button{width:30px; height:30px; padding:0; border-radius:50%; border:2px solid transparent; -webkit-tap-highlight-color:transparent;}
+  .tk-sw button.on{border-color:var(--ink); box-shadow:0 0 0 2px var(--bg) inset;}
+  .tk-ing{display:flex; align-items:center; gap:6px; margin:0 calc(-1 * var(--bleed)); padding:8px var(--bleed); border-bottom:1px solid var(--row-line); background:var(--row);}
+  .tk-ing .t{flex:1; min-width:0; font-weight:600; font-size:.94rem; line-height:1.25; overflow-wrap:anywhere;}
+  .tk-ing .t small{display:block; margin-top:2px; font-weight:400; font-size:.74rem; color:var(--muted);}
+  .tk-ing input{flex:0 0 74px; width:74px; min-width:0; height:38px; padding:0 8px; text-align:right; border:1px solid var(--row-line); border-radius:6px; background:var(--field); color:var(--ink); font:600 1rem var(--nf); outline:none; -webkit-appearance:none; appearance:none;}
+  .tk-ing input:focus{border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);}
+  .tk-ing input.bad{border-color:#D8584E;}
+  .tk-ing .u{flex:0 0 auto; min-width:24px; color:var(--muted); font:400 .84rem var(--nf); text-align:left;}
+  .tk-ing button.u{height:34px; padding:0 8px; border:0; border-radius:4px; background:var(--field); color:var(--accent-ink); font-weight:600;}
+  .tk-ing .mv{flex:0 0 auto; width:30px; height:36px; padding:0; border:0; background:none; color:var(--muted); font:400 1.25rem/1 var(--nf);}
+  .tk-pick{margin-top:10px; padding:10px 0 2px;}
+  .tk-res{margin:8px 0 2px;}
+  .tk-pv .sp-h{margin-top:16px;}
+  .tk-pl{display:flex; justify-content:space-between; gap:10px; margin:0 calc(-1 * var(--bleed)); padding:8px var(--bleed); border-bottom:1px solid var(--row-line); background:var(--row); font-size:.9rem;}
+  .tk-tot{font-weight:600;}
+  .tk-pm{display:block; margin-top:4px; padding:0; border:0; background:none; color:var(--accent-ink); font:600 .74rem var(--nf); text-align:left;}
+  .tk-pm.off{color:#E0A458;}
+  .tk-wl{margin:10px 0 6px; font-size:.78rem; color:var(--muted);}
+  .tk-wi{width:100%; height:40px; margin-top:8px; padding:0 10px; border:1px solid var(--row-line); border-radius:6px; background:var(--field); color:var(--ink); font:600 1rem var(--nf); outline:none; -webkit-appearance:none; appearance:none;}
+  .tk-src{margin:0 0 12px; padding:10px 0 0; border-top:1px solid var(--row-line);}
+  .tk-src:first-child{border-top:0; padding-top:0;}
+  .tk-src-r{display:flex; align-items:flex-end; gap:10px; margin-top:8px;}
+  .tk-src-r label{display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; font-size:.74rem; color:var(--muted);}
+  .tk-src-r input{width:100%; height:40px; padding:0 10px; border:1px solid var(--row-line); border-radius:6px; background:var(--field); color:var(--ink); font:600 1rem var(--nf); outline:none; -webkit-appearance:none; appearance:none;}
+  .tk-src-r input:focus{border-color:var(--accent);}
+  .tk-src-r .mv{flex:0 0 auto; width:34px; height:40px; padding:0; border:0; background:none; color:var(--muted); font:400 1.3rem/1 var(--nf);}
+  select.sp-in{width:100%; padding-right:30px; text-overflow:ellipsis;}
+  .tk-pl b{font-weight:600; color:var(--accent-ink); white-space:nowrap;}
+  .tk-acts{display:flex; gap:8px; margin:18px 0 0; flex-wrap:wrap;}
+  .tk-sub{display:none;}
+  /* вкладки в один ряд, без «съехавшей» последней; кнопка редактора с отступом */
+  .pills{flex-wrap:wrap; gap:5px;}
+  .pill, button.pill{flex:1 1 auto; justify-content:center; height:36px; padding:0 6px; font-size:.76rem;}
+  @media (max-width:340px){ .pill, button.pill{padding:0 4px; font-size:.7rem;} }
+  .pills + .act-row{margin:12px 0 0;}
+  header.topbar{padding-bottom:16px;}
+  /* ТТК у персонала */
+  body.ttk-live details.card:not(.ttk), body.ttk-live .demo-panel > .cat-note:not(.ttk-empty){display:none !important;}
+  body.ttk-live .demo-panel.ttk-none .scale-btn{display:none;}
+  .ttk-grp{font-size:.78rem; font-weight:600; color:var(--muted); margin:16px 2px 8px;}
+  .ttk-grp:first-of-type{margin-top:4px;}
+  body.ing-on .ttk-grp{display:none;}
+  details.card.ttk-first{border-top:1px solid var(--row-line); border-top-left-radius:6px;}
+  body.ing-on details.card.ttk-first{border-top:1px solid var(--row-line);}
+</style>
+<style id="nx-adm">
+  /* ===== админ-экраны: темнее фон, мельче и спокойнее ===== */
+  .sp{--row:rgba(255,255,255,.03); --row-line:rgba(255,255,255,.085); --field:rgba(255,255,255,.055);
+    background-image:linear-gradient(rgba(14,9,7,.93), rgba(14,9,7,.93)), url("bg-bar.jpg");}
+  .sp-top{padding:4px 16px; background:color-mix(in srgb, #0E0907 90%, transparent);}
+  .sp-top h2{font:700 .74rem/1.2 var(--nf); letter-spacing:.1em; color:var(--muted);}
+  .sp-x{width:40px; height:40px;}
+  .sp-x svg{width:9px; height:16px;}
+  .sp-body{padding:10px 16px 120px; font-size:.92rem;}
+  .sp-hint{margin:6px 2px; font-size:.76rem; line-height:1.4; color:var(--muted);}
+  .sp-h{margin:18px 2px 6px; font:600 .68rem var(--nf); letter-spacing:.09em;}
+  .sp-row{padding:9px var(--bleed); font:500 .92rem var(--nf);}
+  .sp-g{font-size:.74rem;}
+  .sp-lbl{margin:12px 0 5px; font-size:.74rem;}
+  .sp-chips{gap:6px;}
+  .sp-chip{height:32px; padding:0 12px; border-radius:6px; background:var(--field); color:var(--ink); font:500 .84rem var(--nf);}
+  .sp-chip.on{background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent-ink); font-weight:600; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);}
+  .sp-in{height:38px; padding:0 11px; font:500 .95rem var(--nf); border-radius:6px;}
+  textarea.sp-in{padding:8px 11px; font-size:.9rem;}
+  select.sp-in{padding-right:28px;}
+  .sp-add{height:36px; margin-top:6px; padding:0; border:0; border-radius:0; background:none; color:var(--accent-ink); font:600 .86rem var(--nf); text-align:left;}
+  .sp-save{height:42px; margin-top:10px; border-radius:6px; font:600 .9rem var(--nf);}
+  .sp-dock{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(14,9,7,0), #0E0907 45%);}
+  .sp-msg{font-size:.84rem;}
+  .sp-dr, .sp-lg{padding:8px var(--bleed);}
+  .sp-dr .t, .sp-lg .t{font-size:.9rem;}
+  .sp-form{padding:12px var(--bleed) 14px;}
+  /* редактор ТТК */
+  .tk-st{padding:10px var(--bleed); font-size:.84rem; background:var(--row);}
+  .tk-add{gap:6px; margin-top:12px;}
+  .tk-sw{gap:10px;}
+  .tk-sw button{width:26px; height:26px;}
+  .tk-ing{gap:6px; padding:6px var(--bleed);}
+  .tk-ing .t{font:500 .9rem/1.25 var(--nf);}
+  .tk-ing .t small{font-size:.7rem;}
+  .tk-ing input{flex-basis:66px; width:66px; height:34px; font:500 .92rem var(--nf);}
+  .tk-ing button.u{height:30px; font-size:.8rem;}
+  .tk-ing .u{font-size:.8rem;}
+  .tk-ing .mv{width:28px; height:32px; font-size:1.1rem; opacity:.7;}
+  .tk-pm{margin-top:3px; font:500 .7rem var(--nf); color:var(--muted);}
+  .tk-pm.off{color:#D9A15A;}
+  .tk-pl{padding:7px var(--bleed); font-size:.86rem;}
+  .tk-wl{font-size:.72rem; margin:8px 0 5px;}
+  .tk-wi, .tk-src-r input{height:36px; font:500 .92rem var(--nf);}
+  .tk-src-r label{font-size:.7rem;}
+  .tk-acts{margin-top:16px; gap:6px;}
+  .tk-f + .sp-chips{margin-top:10px;}
+  .tk-f > .tk-stack{margin-top:14px;}
+  .tk-stack > * + *{margin-top:12px;}
+  .tk-stack > .sp-hint{margin-top:10px;}
+  .tk-stack > .tk-f + .tk-f{margin-top:14px;}
+  .tk-pv{margin:20px 0 6px;}
+  .tk-src{margin-bottom:10px;}
+  /* кнопка редактора на главной */
+  .act-btn{height:36px; padding:0 12px; font:500 .86rem var(--nf); background:rgba(255,255,255,.04);}
+  .act-btn svg{width:18px; height:18px;}
+</style>
+</head>
+<body>
+<script>
+(function(){
+  // Если пришли по анимированному переходу с главной — логотип уже на месте,
+  // его не прячем вообще. Прячем только остальное содержимое (класс на <html>,
+  // задаётся синхронно до первой отрисовки) и мягко проявляем его чуть позже —
+  // без единого тёмного кадра поверх страницы.
+  var entering = false;
+  try{ entering = sessionStorage.getItem('fly:bar.html') === '1'; sessionStorage.removeItem('fly:bar.html'); }catch(e){}
+  if(entering){
+    document.documentElement.classList.add('entry-veil');
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function reveal(){ document.documentElement.classList.remove('entry-veil'); }
+    if(reduceMotion){ reveal(); }
+    else{
+      window.addEventListener('load', function(){
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(reveal, 90); }); });
+      });
+    }
+  }
+})();
+</script>
+<input checked="" class="tab-radio" id="tab-sets" name="barcat" type="radio"/><input class="tab-radio" id="tab-cocktail" name="barcat" type="radio"/><input class="tab-radio" id="tab-calc" name="barcat" type="radio"/><input class="tab-radio" id="tab-premix" name="barcat" type="radio"/><input class="tab-radio" id="tab-lemonade" name="barcat" type="radio"/><input class="tab-radio" id="tab-premixalc" name="barcat" type="radio"/><input class="tab-radio" id="tab-shots" name="barcat" type="radio"/><input class="tab-radio" id="tab-soft" name="barcat" type="radio"/><input class="tab-radio" id="tab-coffee" name="barcat" type="radio"/><input class="tab-radio" id="tab-addon" name="barcat" type="radio"/>
+<header class="topbar">
+<div class="brand">
+<a class="back-btn" id="backBtn" href="index.html" data-nav="home" aria-label="В меню"><svg viewBox="0 0 11 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9.5l7.5 8"/></svg></a>
+<h1><img alt="Барная карта" class="brand-logo" src="logo-bar-wide-light.png"/></h1>
+<nav class="nav-row" aria-label="Переход между картами">
+<a class="nav-link" href="chai.html" data-nav="chai" aria-label="Чайная карта"><span class="nav-logo" role="img" aria-label="Чайная карта"></span><span class="nav-arr">→</span></a>
+</nav>
+</div>
+<div class="search-row"><input id="ingSearch" type="text" autocomplete="off" placeholder="Найти по ингредиенту…"/></div>
+<nav class="pills">
+<label class="pill" for="tab-sets">Сеты</label>
+<label class="pill" for="tab-cocktail">Коктейли</label>
+<label class="pill" for="tab-lemonade" hidden>Лимонады Б/А</label>
+<label class="pill" for="tab-shots" hidden>Шоты</label>
+<label class="pill" for="tab-soft" hidden>Фреши и молочные</label>
+<label class="pill" for="tab-coffee" hidden>Кофе и горячее</label>
+<label class="pill" for="tab-addon" hidden>Добавки</label>
+<label class="pill" for="tab-premixalc" hidden>Премиксы</label>
+<label class="pill" for="tab-premix">Премиксы Б/А</label>
+<label class="pill" for="tab-calc">Калькулятор</label>
+</nav>
+<div class="act-row adm-only"><button class="act-btn" id="tkOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span>Редактор ТТК</span><i>→</i></button></div>
+</header>
+<main id="app">
+<section class="demo-panel" data-cat="sets">
+<div class="cat-head"><span class="dot"></span><h2>Сеты</h2><span class="n">4</span></div>
+<p class="cat-note">Премиксы для сетов шотов: без шейкера и льда, вода заменяет растаявший лёд. Перед розливом бутылку встряхнуть, хранить в холодильнике, подавать ледяным.</p>
+<details class="card" style="--dot:#C4455A">
+<summary class="card-head"><span class="card-name">Гранатовый<span class="prep-note"> · 1 л = 5 сетов · 20 шотов</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 1000мл</span><span class="badge">Сет 200мл = 4 × 50мл</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 сет</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Водка Арбени/Ануш</td><td class="ing-amt">80мл</td><td class="ing-amt">400мл</td></tr><tr><td class="ing-name">Наршараб микс ПФ</td><td class="ing-amt">20мл</td><td class="ing-amt">100мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">20мл</td><td class="ing-amt">100мл</td></tr><tr><td class="ing-name">Пюре Малина</td><td class="ing-amt">15мл</td><td class="ing-amt">75мл</td></tr><tr><td class="ing-name">Вода</td><td class="ing-amt">65мл</td><td class="ing-amt">325мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">200мл</td><td class="ing-amt">1000мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 сета</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">200 мл</span></li><li><span class="decor-name">Подача</span><span class="decor-val">4 шота по 50 мл</span></li><li><span class="decor-name">Гранат очищ. ПФ (на доску)</span><span class="decor-val">10 г</span></li></ul></div>
+
+</div></div></details><details class="card" style="--dot:#9DB86A">
+<summary class="card-head"><span class="card-name">Яблочный<span class="prep-note"> · 900 мл = 6 сетов · 24 шота</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 900мл</span><span class="badge">Сет 200мл = 4 × 50мл</span><span class="badge">Тоник отдельно</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 сет</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Джин Барристер/Нива</td><td class="ing-amt">60мл</td><td class="ing-amt">360мл</td></tr><tr><td class="ing-name">Ликёр Люксардо</td><td class="ing-amt">15мл</td><td class="ing-amt">90мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">10мл</td><td class="ing-amt">60мл</td></tr><tr><td class="ing-name">Сахарный сироп ПФ</td><td class="ing-amt">10мл</td><td class="ing-amt">60мл</td></tr><tr><td class="ing-name">Вода</td><td class="ing-amt">55мл</td><td class="ing-amt">330мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">150мл</td><td class="ing-amt">900мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 сета</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">150 мл</span></li><li><span class="decor-name">Тоник (лимонад ПЭТ д/коктейлей)</span><span class="decor-val">50 мл</span></li><li><span class="decor-name">Подача</span><span class="decor-val">4 шота по 50 мл</span></li><li><span class="decor-name">Яблоки (слайсы на доску)</span><span class="decor-val">20 г</span></li></ul></div>
+<p class="card-note">Тоник в бутылку не кладём: газ выдыхается. В мерный стакан 150 мл премикса + 50 мл тоника, аккуратно размешать, разлить на 4 шота.</p>
+</div></div></details><details class="card" style="--dot:#9A7BC0">
+<summary class="card-head"><span class="card-name">Бузинный<span class="prep-note"> · 1 л = 5 сетов · 20 шотов</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 1000мл</span><span class="badge">Сет 200мл = 4 × 50мл</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 сет</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Джин Барристер/Нива</td><td class="ing-amt">80мл</td><td class="ing-amt">400мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">20мл</td><td class="ing-amt">100мл</td></tr><tr><td class="ing-name">Сироп Алыча (Монин)</td><td class="ing-amt">15мл</td><td class="ing-amt">75мл</td></tr><tr><td class="ing-name">Сахарный сироп ПФ</td><td class="ing-amt">10мл</td><td class="ing-amt">50мл</td></tr><tr><td class="ing-name">Морс</td><td class="ing-amt">20мл</td><td class="ing-amt">100мл</td></tr><tr><td class="ing-name">Сок грейпфрут</td><td class="ing-amt">15мл</td><td class="ing-amt">75мл</td></tr><tr><td class="ing-name">Вода</td><td class="ing-amt">40мл</td><td class="ing-amt">200мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">200мл</td><td class="ing-amt">1000мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 сета</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">200 мл</span></li><li><span class="decor-name">Подача</span><span class="decor-val">4 шота по 50 мл</span></li><li><span class="decor-name">Грейпфрут (четвертинка слайса на доску)</span><span class="decor-val">~70 г</span></li></ul></div>
+
+</div></div></details><details class="card" style="--dot:#C28A5B">
+<summary class="card-head"><span class="card-name">Ореховый<span class="prep-note"> · 1 л = 5 сетов · 20 шотов</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 1000мл</span><span class="badge">Сет 200мл = 4 × 50мл</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 сет</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Ликёр Люксардо</td><td class="ing-amt">40мл</td><td class="ing-amt">200мл</td></tr><tr><td class="ing-name">Водка Арбени/Ануш</td><td class="ing-amt">40мл</td><td class="ing-amt">200мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">30мл</td><td class="ing-amt">150мл</td></tr><tr><td class="ing-name">Вермут россо</td><td class="ing-amt">30мл</td><td class="ing-amt">150мл</td></tr><tr><td class="ing-name">Вода</td><td class="ing-amt">60мл</td><td class="ing-amt">300мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">200мл</td><td class="ing-amt">1000мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 сета</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">200 мл</span></li><li><span class="decor-name">Подача</span><span class="decor-val">4 шота по 50 мл</span></li></ul></div>
+
+</div></div></details>
+</section>
+<section class="demo-panel" data-cat="cocktail">
+<div class="cat-head"><span class="dot"></span><h2>Коктейли</h2><span class="n">4</span></div>
+<p class="cat-note">Премиксы для коктейлей по ТТК из iiko. Хранить в холодильнике, перед розливом бутылку встряхнуть.</p>
+<details class="card" style="--dot:#7FB08A">
+<summary class="card-head"><span class="card-name">Грузинский лонг<span class="prep-note"> · 850 мл = 5 порций</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 850мл</span><span class="badge">Без шейкера</span><span class="badge">Вода вместо льда</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 коктейль</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Джин Барристер/Нива</td><td class="ing-amt">20мл</td><td class="ing-amt">100мл</td></tr><tr><td class="ing-name">Ликёр Трипл Сек</td><td class="ing-amt">20мл</td><td class="ing-amt">100мл</td></tr><tr><td class="ing-name">Чача Асканели платиновая</td><td class="ing-amt">20мл</td><td class="ing-amt">100мл</td></tr><tr><td class="ing-name">Наршараб микс ПФ</td><td class="ing-amt">30мл</td><td class="ing-amt">150мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">15мл</td><td class="ing-amt">75мл</td></tr><tr><td class="ing-name">Вода</td><td class="ing-amt">65мл</td><td class="ing-amt">325мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">170мл</td><td class="ing-amt">850мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 коктейля</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">170 мл</span></li><li><span class="decor-name">Лимонад 7up (в бокал)</span><span class="decor-val">100 мл</span></li><li><span class="decor-name">Лёд дроблёный</span><span class="decor-val">сверху</span></li><li><span class="decor-name">Мята зачищ. ПФ (украшение)</span><span class="decor-val">2 г</span></li><li><span class="decor-name">Лимон (украшение)</span><span class="decor-val">15 г</span></li></ul></div>
+<p class="card-note">Премикс в бокал со льдом, долить 7up, досыпать немного дроблёного льда.</p>
+</div></div></details><details class="card" style="--dot:#E08A4F">
+<summary class="card-head"><span class="card-name">Чачароль<span class="prep-note"> · 990 мл = 9 порций</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 990мл</span><span class="badge">Шейк со льдом</span><span class="badge">Без воды</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 коктейль</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Аперитив Апероль/Люксардо</td><td class="ing-amt">20мл</td><td class="ing-amt">180мл</td></tr><tr><td class="ing-name">Вермут</td><td class="ing-amt">30мл</td><td class="ing-amt">270мл</td></tr><tr><td class="ing-name">Чача Мураз/водка домашняя</td><td class="ing-amt">30мл</td><td class="ing-amt">270мл</td></tr><tr><td class="ing-name">Пюре Маракуя</td><td class="ing-amt">15мл</td><td class="ing-amt">135мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">15мл</td><td class="ing-amt">135мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">110мл</td><td class="ing-amt">990мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 коктейля</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">110 мл</span></li><li><span class="decor-name">Лёд п/ф (в шейкер)</span><span class="decor-val">80 г</span></li><li><span class="decor-name">Пенообразователь</span><span class="decor-val">2 капли</span></li><li><span class="decor-name">Российское шампанское</span><span class="decor-val">50 мл</span></li><li><span class="decor-name">Апельсиновые чипсы ПФ</span><span class="decor-val">5 г</span></li></ul></div>
+<p class="card-note">Премикс со льдом в шейкер, взбить, лёд убрать, добавить 2 капли пенообразователя и взбить ещё раз. Перелить в бокал Шале, долить игристое, сверху чипс апельсина. Пенообразователь в бутылку не кладём.</p>
+</div></div></details><details class="card" style="--dot:#C9A24A">
+<summary class="card-head"><span class="card-name">Лонг Айленд Айс Ти<span class="prep-note"> · 950 мл = 10 порций</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 950мл</span><span class="badge">Без шейкера</span><span class="badge">Без воды</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 коктейль</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Джин Барристер/Нива</td><td class="ing-amt">15мл</td><td class="ing-amt">150мл</td></tr><tr><td class="ing-name">Ром Барсело/Каладос Уайт</td><td class="ing-amt">15мл</td><td class="ing-amt">150мл</td></tr><tr><td class="ing-name">Ликёр Трипл Сек</td><td class="ing-amt">15мл</td><td class="ing-amt">150мл</td></tr><tr><td class="ing-name">Хаски</td><td class="ing-amt">15мл</td><td class="ing-amt">150мл</td></tr><tr><td class="ing-name">Буэн Амиго Сильвер</td><td class="ing-amt">15мл</td><td class="ing-amt">150мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">10мл</td><td class="ing-amt">100мл</td></tr><tr><td class="ing-name">Сахарный сироп ПФ</td><td class="ing-amt">10мл</td><td class="ing-amt">100мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">95мл</td><td class="ing-amt">950мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 коктейля</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">95 мл</span></li><li><span class="decor-name">Лёд п/ф (в хайбол)</span><span class="decor-val">100 г</span></li><li><span class="decor-name">Лимонад ПЭТ д/коктейлей (кола)</span><span class="decor-val">150 мл</span></li><li><span class="decor-name">Лимон (украшение)</span><span class="decor-val">15 г</span></li></ul></div>
+<p class="card-note">Хайбол со льдом, налить премикс, долить колу доверху, аккуратно размешать коктейльной ложкой, украсить лимоном.</p>
+</div></div></details>
+<details class="card" style="--dot:#C45B7A" data-tags="сезонный">
+<summary class="card-head"><span class="card-name">Имбирно-гранатовый сауэр<span class="prep-note stack">950 мл = 10 порций</span></span><span class="season-tag">Сезонный</span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 1000мл</span><span class="badge">В шейкер</span><span class="badge">Пенообразователь в шейкер</span><span class="badge season">Сезонный</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 коктейль</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Джин Хопперс Мандарин и Розмарин</td><td class="ing-amt">45мл</td><td class="ing-amt">450мл</td></tr><tr><td class="ing-name">Ликёр Трипл Сек</td><td class="ing-amt">15мл</td><td class="ing-amt">150мл</td></tr><tr><td class="ing-name">Сироп Монин гранатовый</td><td class="ing-amt">10мл</td><td class="ing-amt">100мл</td></tr><tr><td class="ing-name">Наршараб микс ПФ</td><td class="ing-amt">10мл</td><td class="ing-amt">100мл</td></tr><tr><td class="ing-name">Сироп Монин имбирный</td><td class="ing-amt">5мл</td><td class="ing-amt">50мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">10мл</td><td class="ing-amt">100мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">95мл</td><td class="ing-amt">950мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 коктейля</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">95 мл</span></li><li><span class="decor-name">Пенообразователь пищевой (в шейкер)</span><span class="decor-val">10 г</span></li><li><span class="decor-name">Шейкер</span><span class="decor-val">взбить</span></li><li><span class="decor-name">Подача</span><span class="decor-val">коктейльная рюмка</span></li><li><span class="decor-name">Украшение</span><span class="decor-val">нет</span></li></ul></div>
+<p class="card-note">В шейкер налить 95 мл премикса, добавить 10 г пенообразователя прямо перед шейком, взбить и подать в коктейльной рюмке, без украшения. Пенообразователь в премикс не добавлять. Перед розливом бутылку встряхнуть. Срок хранения подобрать пробой.</p>
+</div></div></details>
+</section>
+<section class="demo-panel" data-cat="lemonade">
+<div class="cat-head"><span class="dot"></span><h2>Лимонады Б/А</h2><span class="n">0</span></div>
+</section>
+<section class="demo-panel" data-cat="shots">
+<div class="cat-head"><span class="dot"></span><h2>Шоты с подачей</h2><span class="n">0</span></div>
+</section>
+<section class="demo-panel" data-cat="soft">
+<div class="cat-head"><span class="dot"></span><h2>Фреши, молочные, компоты</h2><span class="n">0</span></div>
+</section>
+<section class="demo-panel" data-cat="coffee">
+<div class="cat-head"><span class="dot"></span><h2>Кофе и горячее</h2><span class="n">0</span></div>
+</section>
+<section class="demo-panel" data-cat="addon">
+<div class="cat-head"><span class="dot"></span><h2>Добавки к напиткам</h2><span class="n">0</span></div>
+</section>
+<section class="demo-panel" data-cat="premixalc">
+<div class="cat-head"><span class="dot"></span><h2>Премиксы</h2><span class="n">0</span></div>
+</section>
+<section class="demo-panel" data-cat="premix">
+<div class="cat-head"><span class="dot"></span><h2>Премиксы Б/А</h2><span class="n">4</span></div>
+<p class="cat-note">В премиксе только основа: без воды, льда, украшений. Перед розливом бутылку встряхнуть, хранить в холодильнике.</p>
+<details class="card" style="--dot:#D4687A">
+<summary class="card-head"><span class="card-name">Малина-Гранат<span class="prep-note"> · 1 л = 5 порций</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 1000мл</span><span class="badge">Без воды и украшений</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 лимонад</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Пюре Малина</td><td class="ing-amt">70мл</td><td class="ing-amt">350мл</td></tr><tr><td class="ing-name">Сироп Клубника</td><td class="ing-amt">25мл</td><td class="ing-amt">125мл</td></tr><tr><td class="ing-name">Наршараб микс ПФ</td><td class="ing-amt">60мл</td><td class="ing-amt">300мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">30мл</td><td class="ing-amt">150мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">185мл</td><td class="ing-amt">925мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 лимонада</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">185 мл</span></li><li><span class="decor-name">Лёд п/ф</span><span class="decor-val">200 г</span></li><li><span class="decor-name">Газ-вода</span><span class="decor-val">до 1000 мл</span></li><li><span class="decor-name">Гранат очищ. ПФ (украшение)</span><span class="decor-val">6 г</span></li></ul></div>
+
+</div></div></details><details class="card" style="--dot:#E0A040">
+<summary class="card-head"><span class="card-name">Манго-Апельсин<span class="prep-note"> · 1 л = 5 порций</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 1000мл</span><span class="badge">Без воды и украшений</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 лимонад</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Пюре Манго</td><td class="ing-amt">60мл</td><td class="ing-amt">300мл</td></tr><tr><td class="ing-name">Сироп Spice Bazar</td><td class="ing-amt">50мл</td><td class="ing-amt">250мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">75мл</td><td class="ing-amt">375мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">185мл</td><td class="ing-amt">925мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 лимонада</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">185 мл</span></li><li><span class="decor-name">Сок розлив в асс. (отдельно)</span><span class="decor-val">120 мл</span></li><li><span class="decor-name">Лёд п/ф</span><span class="decor-val">200 г</span></li><li><span class="decor-name">Газ-вода</span><span class="decor-val">до 1000 мл</span></li><li><span class="decor-name">Апельсин (кольца)</span><span class="decor-val">10 г</span></li></ul></div>
+<p class="card-note">Сок в премикс не входит: его доливают отдельно в каждый лимонад.</p>
+</div></div></details><details class="card" style="--dot:#8FB07A">
+<summary class="card-head"><span class="card-name">Груша-Кинза<span class="prep-note"> · 1 л = 5 порций</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 1000мл</span><span class="badge">Без воды и украшений</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 лимонад</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Пюре Груша</td><td class="ing-amt">90мл</td><td class="ing-amt">450мл</td></tr><tr><td class="ing-name">Сироп Бузина</td><td class="ing-amt">25мл</td><td class="ing-amt">125мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">50мл</td><td class="ing-amt">250мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">165мл</td><td class="ing-amt">825мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 лимонада</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">165 мл</span></li><li><span class="decor-name">Лёд п/ф</span><span class="decor-val">200 г</span></li><li><span class="decor-name">Газ-вода</span><span class="decor-val">до 1000 мл</span></li><li><span class="decor-name">Кинза зачищ. ПФ (украшение)</span><span class="decor-val">15 г</span></li><li><span class="decor-name">Груша (украшение)</span><span class="decor-val">40 г</span></li></ul></div>
+
+</div></div></details><details class="card" style="--dot:#B889B8">
+<summary class="card-head"><span class="card-name">Маракуя-Роза<span class="prep-note"> · 900 мл = 6 порций</span></span><span class="chev">⌄</span></summary>
+<div class="card-content"><div class="card-content-inner">
+<div class="badges"><span class="badge">Бутылка 900мл</span><span class="badge">Без воды и украшений</span></div>
+<table class="ing-table"><thead><tr><th>Ингредиент</th><th>На 1 лимонад</th><th>На бутылку</th></tr></thead><tbody><tr><td class="ing-name">Пюре Маракуя</td><td class="ing-amt">60мл</td><td class="ing-amt">360мл</td></tr><tr><td class="ing-name">Сироп Роза</td><td class="ing-amt">50мл</td><td class="ing-amt">300мл</td></tr><tr><td class="ing-name">Лимонная основа</td><td class="ing-amt">40мл</td><td class="ing-amt">240мл</td></tr><tr class="total"><td class="ing-name">Итого премикса</td><td class="ing-amt">150мл</td><td class="ing-amt">900мл</td></tr></tbody></table>
+<div class="decor-box"><div class="decor-title">Сборка 1 лимонада</div><ul class="decor-list"><li><span class="decor-name">Премикс</span><span class="decor-val">150 мл</span></li><li><span class="decor-name">Лёд п/ф</span><span class="decor-val">200 г</span></li><li><span class="decor-name">Газ-вода</span><span class="decor-val">до 1000 мл</span></li><li><span class="decor-name">Огурец св. (пробить в блендере)</span><span class="decor-val">120 г</span></li><li><span class="decor-name">Мята св. (украшение)</span><span class="decor-val">2 г</span></li></ul></div>
+
+</div></div></details>
+</section>
+<section class="demo-panel" data-cat="calc">
+<div class="cat-head"><span class="dot"></span><h2>Калькулятор</h2></div>
+<p class="cat-note">Считает порции из целых и открытых бутылок. Остаток открытой бутылки вводите в мл.</p>
+<div class="seg" id="calcMode">
+  <button type="button" class="seg-btn active" data-mode="wine">Вино</button>
+  <button type="button" class="seg-btn" data-mode="spirits">Крепкий</button>
+</div>
+
+<div class="calc-box" id="calc-wine" data-bottle="750" data-portion="150" data-one="бокал" data-few="бокала" data-many="бокалов">
+  <div class="calc-info">Бутылка 750 мл · бокал 150 мл</div>
+  <div class="calc-label">Целые бутылки</div>
+  <div class="stepper">
+    <button type="button" class="step-btn" data-step="-1" aria-label="Меньше">−</button>
+    <input class="num-in full-in" type="number" inputmode="numeric" min="0" step="1" placeholder="0">
+    <button type="button" class="step-btn" data-step="1" aria-label="Больше">+</button>
+  </div>
+  <div class="calc-label">Открытые бутылки, остаток в мл</div>
+  <div class="open-list"></div>
+  <button type="button" class="add-open">+ Добавить открытую бутылку</button>
+  <div class="warn" hidden></div>
+  <div class="result">
+    <div class="res-main"><span class="res-num">0</span><span class="res-unit">бокалов</span></div>
+    <ul class="res-lines"></ul>
+  </div>
+</div>
+
+<div class="calc-box" id="calc-spirits" data-bottle="700" data-portion="50" data-one="порция" data-few="порции" data-many="порций" hidden>
+  <div class="calc-label">Объём бутылки</div>
+  <div class="size-row">
+    <button type="button" class="size-btn" data-size="500">0,5 л</button>
+    <button type="button" class="size-btn active" data-size="700">0,7 л</button>
+    <button type="button" class="size-btn" data-size="1000">1 л</button>
+  </div>
+  <div class="calc-info">Порция 50 мл</div>
+  <div class="calc-label">Целые бутылки</div>
+  <div class="stepper">
+    <button type="button" class="step-btn" data-step="-1" aria-label="Меньше">−</button>
+    <input class="num-in full-in" type="number" inputmode="numeric" min="0" step="1" placeholder="0">
+    <button type="button" class="step-btn" data-step="1" aria-label="Больше">+</button>
+  </div>
+  <div class="calc-label">Открытые бутылки, остаток в мл</div>
+  <div class="open-list"></div>
+  <button type="button" class="add-open">+ Добавить открытую бутылку</button>
+  <div class="warn" hidden></div>
+  <div class="result">
+    <div class="res-main"><span class="res-num">0</span><span class="res-unit">порций</span></div>
+    <ul class="res-lines"></ul>
+  </div>
+</div>
+
+<button type="button" class="calc-reset" id="calcReset">Сбросить</button>
+</section>
+<div class="ing-empty" id="ingEmpty" hidden>Такого ингредиента нет ни в одной позиции</div>
+</main>
+<footer>
+  <div class="foot-date">Актуально на 05.10.2026</div>
+  Премиксы в этой карте рассчитаны по ТТК из iiko. Если на вашей точке уже используются премиксы, отличающиеся от указанных, и вы хотите хранить их в таком же формате — можете отправить заявку на добавление под вашу точку.
+</footer>
+
+<footer class="sig">
+  <input type="checkbox" id="sig-toggle" class="sig-input"/>
+  <label for="sig-toggle" class="sig-name"><img alt="d.b wish" class="sig-logo" src="sig-wish-dark.png"/></label>
+  <div class="sig-reveal">
+    <a class="sig-tg" href="https://t.me/wish_adc" target="_blank" rel="noopener">@wish_adc</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Аккордеон как в чайной карте: открытая плашка закрывает остальные.
+  var cards=Array.prototype.slice.call(document.querySelectorAll('details.card'));
+  function contentOf(d){return d.querySelector(':scope > .card-content');}
+  function closeCard(d){
+    if(!d.hasAttribute('open'))return;
+    var c=contentOf(d);
+    c.style.transition='none'; c.style.height=c.scrollHeight+'px'; c.getBoundingClientRect();
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      c.style.transition='height .3s cubic-bezier(.4,0,.2,1)'; c.style.height='0px';
+    });});
+    var onEnd=function(e){
+      if(e.target!==c||e.propertyName!=='height')return;
+      c.removeEventListener('transitionend',onEnd);
+      d.removeAttribute('open'); c.style.transition=''; c.style.height='';
+    };
+    c.addEventListener('transitionend',onEnd);
+  }
+  function openCard(d){
+    if(d.hasAttribute('open'))return;
+    d.setAttribute('open','');
+    var c=contentOf(d);
+    c.style.transition='none'; c.style.height='0px'; c.getBoundingClientRect();
+    var target=c.scrollHeight;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      c.style.transition='height .36s cubic-bezier(.4,0,.2,1)'; c.style.height=target+'px';
+    });});
+    var onEnd=function(e){
+      if(e.target!==c||e.propertyName!=='height')return;
+      c.removeEventListener('transitionend',onEnd);
+      c.style.transition=''; c.style.height='auto';
+      var r=d.getBoundingClientRect(), h=window.innerHeight;
+      var top=r.height<=h?(h-r.height)/2:10, delta=r.top-top;
+      if(Math.abs(delta)>4)window.scrollBy({top:delta,behavior:'smooth'});
+    };
+    c.addEventListener('transitionend',onEnd);
+  }
+  function bind(){
+    cards=Array.prototype.slice.call(document.querySelectorAll('details.card'));
+    cards.forEach(function(d){
+      if(d.__acc)return; d.__acc=1;
+      var sm=d.querySelector(':scope > summary'); if(!sm)return;
+      sm.addEventListener('click',function(e){
+        e.preventDefault();
+        if(!d.hasAttribute('open')){cards.forEach(function(o){if(o!==d)closeCard(o);});openCard(d);}
+        else closeCard(d);
+      });
+    });
+  }
+  bind(); window.__tkAcc=bind;
+})();
+</script>
+<script>
+(function(){
+  function fmt(n){return Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ');}
+  function plural(n,one,few,many){
+    var a=n%10,b=n%100;
+    if(a===1&&b!==11)return one;
+    if(a>=2&&a<=4&&(b<12||b>14))return few;
+    return many;
+  }
+  function num(v){var x=parseFloat(v);return isFinite(x)&&x>0?x:0;}
+
+  function Calc(box){
+    var self=this;
+    this.box=box;
+    this.portion=+box.dataset.portion;
+    this.bottle=+box.dataset.bottle;
+    this.full=box.querySelector('.full-in');
+    this.list=box.querySelector('.open-list');
+    this.warn=box.querySelector('.warn');
+    this.num=box.querySelector('.res-num');
+    this.unit=box.querySelector('.res-unit');
+    this.lines=box.querySelector('.res-lines');
+    this.words=[box.dataset.one,box.dataset.few,box.dataset.many];
+
+    box.querySelectorAll('.step-btn').forEach(function(b){
+      b.addEventListener('click',function(){
+        var v=Math.max(0,Math.floor(num(self.full.value))+(+b.dataset.step));
+        self.full.value=v?v:'';
+        self.update();
+      });
+    });
+    this.full.addEventListener('input',function(){self.update();});
+    box.querySelector('.add-open').addEventListener('click',function(){self.addRow();});
+    box.querySelectorAll('.size-btn').forEach(function(b){
+      b.addEventListener('click',function(){
+        box.querySelectorAll('.size-btn').forEach(function(x){x.classList.remove('active');});
+        b.classList.add('active');
+        self.bottle=+b.dataset.size;
+        self.update();
+      });
+    });
+    this.addRow();
+    this.update();
+  }
+  Calc.prototype.addRow=function(){
+    var self=this;
+    var row=document.createElement('div'); row.className='open-row';
+    var inp=document.createElement('input');
+    inp.className='num-in open-in'; inp.type='number'; inp.inputMode='numeric'; inp.min='0'; inp.placeholder='мл';
+    inp.addEventListener('input',function(){self.update();});
+    row.appendChild(inp);
+    [['¼',0.25],['½',0.5],['¾',0.75]].forEach(function(p){
+      var c=document.createElement('button'); c.type='button'; c.className='chip'; c.textContent=p[0];
+      c.addEventListener('click',function(){inp.value=Math.round(self.bottle*p[1]); self.update();});
+      row.appendChild(c);
+    });
+    var rm=document.createElement('button'); rm.type='button'; rm.className='rm-open'; rm.textContent='×'; rm.setAttribute('aria-label','Убрать');
+    rm.addEventListener('click',function(){
+      if(self.list.children.length>1){self.list.removeChild(row);} else {inp.value='';}
+      self.update();
+    });
+    row.appendChild(rm);
+    this.list.appendChild(row);
+  };
+  Calc.prototype.update=function(){
+    var bottle=this.bottle, p=this.portion;
+    var full=Math.floor(num(this.full.value));
+    var over=false, open=0, count=0;
+    this.list.querySelectorAll('.open-in').forEach(function(i){
+      var v=num(i.value);
+      if(v>bottle){v=bottle; over=true;}
+      if(v>0){open+=v; count++;}
+    });
+    var total=full*bottle+open;
+    var n=Math.floor(total/p), rest=total-n*p;
+    this.num.textContent=fmt(n);
+    this.unit.textContent=plural(n,this.words[0],this.words[1],this.words[2]);
+    var L=[];
+    L.push('Всего в бутылках: <b>'+fmt(total)+' мл</b>');
+    if(full) L.push('Целые: <b>'+full+' × '+fmt(bottle)+' мл</b> = '+fmt(full*bottle)+' мл');
+    if(count) L.push('Открытые: <b>'+fmt(open)+' мл</b> ('+count+' шт.)');
+    if(total>0) L.push('Остаток после последней порции: <b>'+fmt(rest)+' мл</b>');
+    this.lines.innerHTML=L.map(function(x){return '<li>'+x+'</li>';}).join('');
+    if(over){this.warn.hidden=false; this.warn.textContent='Остаток больше объёма бутылки ('+fmt(bottle)+' мл): учтено '+fmt(bottle)+' мл.';}
+    else this.warn.hidden=true;
+  };
+
+  var wine=new Calc(document.getElementById('calc-wine'));
+  var spirits=new Calc(document.getElementById('calc-spirits'));
+  var mode='wine';
+  function show(m){
+    mode=m;
+    document.getElementById('calc-wine').hidden=(m!=='wine');
+    document.getElementById('calc-spirits').hidden=(m!=='spirits');
+    document.querySelectorAll('#calcMode .seg-btn').forEach(function(b){b.classList.toggle('active',b.dataset.mode===m);});
+  }
+  document.querySelectorAll('#calcMode .seg-btn').forEach(function(b){
+    b.addEventListener('click',function(){show(b.dataset.mode);});
+  });
+  document.getElementById('calcReset').addEventListener('click',function(){
+    [wine,spirits].forEach(function(c){
+      c.full.value='';
+      c.list.innerHTML=''; c.addRow(); c.update();
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  // ---------- Плавный переход между страницами: перелив цвета ----------
+  // Уходя со страницы: поверх неё плавно проступает цвет (и узор) карты, в которую
+  // идём. Приходя: страница стартует закрытой этим же цветом и плавно проявляется.
+  var OWN = 'bar';
+  var KEY = 'navfade';
+  var FADE_IN = 480, FADE_OUT = 650, OVERSCAN = 24;
+  var SKINS = {
+    chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
+    bar:  { bg:'#241611', img:'bg-bar.jpg',  tint:'rgba(27,18,13,0.55)',    size:'420px auto', theme:'#241611' },
+    home: { bg:'#B39B85', img:'bg-autumn.jpg', tint:'rgba(179,155,133,0)', size:'cover', theme:'#B39B85' }
+  };
+  var root = document.documentElement;
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var ownTheme = themeMeta ? themeMeta.getAttribute('content') : null;
+  var leaving = false;
+
+  function reduceMotion(){
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function makeVeil(to){
+    var c = SKINS[to], v = document.createElement('div'), st = v.style;
+    v.className = 'nav-veil';
+    st.position = 'fixed';
+    st.top = st.left = st.right = st.bottom = (-OVERSCAN) + 'px';
+    st.zIndex = '2147483000'; st.opacity = '0'; st.pointerEvents = 'none';
+    st.backgroundColor = c.bg;
+    if(c.img){
+      st.backgroundImage = 'linear-gradient(' + c.tint + ',' + c.tint + '), url("' + c.img + '")';
+      st.backgroundSize = c.size + ', ' + c.size;
+      st.backgroundPosition = 'center ' + OVERSCAN + 'px, center ' + OVERSCAN + 'px';
+      st.backgroundRepeat = 'repeat';
+    }
+    root.appendChild(v);
+    return v;
+  }
+  function dropVeil(v){ if(v && v.parentNode) v.parentNode.removeChild(v); }
+
+  // ----- Горизонтальное смещение (как открытие чата в Telegram) -----
+  // Поверх страницы въезжает «лист» с цветом и узором целевой страницы, а сама страница
+  // чуть уезжает в противоположную сторону и темнеет. dir: 1 — лист едет справа, -1 — слева.
+  var SLIDE_MS = 520;
+  function slideOut(to, dir, done){
+    var v = makeVeil(to), st = v.style;
+    v.classList.add('nav-sheet');
+    st.opacity = '1'; st.pointerEvents = 'auto';
+    st.transform = 'translateX(' + (dir * 100) + '%)';
+    st.boxShadow = (dir > 0 ? '-14px' : '14px') + ' 0 36px rgba(0,0,0,.18)';
+    var b = document.body;
+    b.style.transition = 'transform ' + SLIDE_MS + 'ms cubic-bezier(.32,.08,.24,1), filter ' + SLIDE_MS + 'ms ease';
+    void v.offsetHeight;
+    st.transition = 'transform ' + SLIDE_MS + 'ms cubic-bezier(.32,.08,.24,1)';
+    requestAnimationFrame(function(){
+      st.transform = 'translateX(0)';
+      b.style.transform = 'translateX(' + (-dir * 20) + '%)'; b.style.filter = 'brightness(.86)';
+    });
+    setTimeout(done, SLIDE_MS + 40);
+  }
+  function resetBody(){
+    var bd = document.body; bd.style.transition = 'none'; bd.style.transform = ''; bd.style.filter = '';
+    void bd.offsetHeight; bd.style.transition = '';
+  }
+
+  // ----- Приход -----
+  var flag = null;
+  try{ flag = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); }catch(e){}
+  if(flag){
+    var parts = String(flag).split('|');
+    var fresh = (Date.now() - (parseInt(parts[1], 10) || 0)) < 15000;
+    if(parts[0] === OWN && fresh && !reduceMotion()){
+      var inVeil = makeVeil(OWN);
+      inVeil.style.opacity = '1'; inVeil.style.pointerEvents = 'auto';
+      root.classList.add('entry-veil');
+      var revealed = false;
+      var reveal = function(){
+        if(revealed) return; revealed = true;
+        inVeil.style.transition = 'opacity ' + FADE_OUT + 'ms ease';
+        root.classList.remove('entry-veil');
+        inVeil.style.opacity = '0';
+        setTimeout(function(){ dropVeil(inVeil); }, FADE_OUT + 80);
+      };
+      window.addEventListener('load', function(){
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(reveal, 140); }); });
+      });
+      setTimeout(reveal, 3500); // страховка, если load задержался
+    }
+  }
+
+  // ----- Уход -----
+  function onNavClick(e){
+    var a = e.currentTarget;
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if(reduceMotion()) return;
+    var to = a.getAttribute('data-nav');
+    if(!SKINS[to]) return;
+    e.preventDefault();
+    if(leaving) return;
+    leaving = true;
+    var href = a.getAttribute('href');
+    if(themeMeta) themeMeta.setAttribute('content', SKINS[to].theme);
+    try{ sessionStorage.setItem(KEY, to + '|' + Date.now()); if(to !== 'home') sessionStorage.setItem('lastCard', to); }catch(err){}
+    // между картами — replace: в истории остаётся «главная → карта», и стрелка «назад» всегда ведёт на главную
+    slideOut(to, to === 'home' ? -1 : 1, function(){ if(to === 'home'){ window.location.href = href; } else { window.location.replace(href); } });
+  }
+  var links = document.querySelectorAll('a[data-nav]:not(#backBtn)');
+  for(var i = 0; i < links.length; i++){ links[i].addEventListener('click', onNavClick); }
+
+
+  // Стрелка «назад»: если пришли с главной — это ровно «назад» в браузере,
+  // поэтому главная возвращается со своей анимацией (карточка сжимается обратно).
+  var backBtn = document.getElementById('backBtn');
+  if(backBtn){
+    backBtn.addEventListener('click', function(e){
+      if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var viaHome = false;
+      try{ viaHome = sessionStorage.getItem('fromHome') === '1'; }catch(err){}
+      if(viaHome && window.history.length > 1){
+        e.preventDefault();
+        try{ sessionStorage.setItem(KEY, 'home|' + Date.now()); }catch(err){}
+        window.history.back();
+      } else {
+        onNavClick.call(backBtn, e); // открыли карту напрямую — обычный переход в меню
+      }
+    });
+  }
+
+  // Кнопка «назад» вернула страницу из кэша браузера, пока поверх был цвет —
+  // плавно убираем его и возвращаем свой цвет системной шторки.
+  window.addEventListener('pageshow', function(ev){
+    if(!ev.persisted) return;
+    leaving = false; resetBody();
+    try{ sessionStorage.removeItem(KEY); }catch(err){}
+    if(themeMeta && ownTheme) themeMeta.setAttribute('content', ownTheme);
+    var old = document.querySelectorAll('.nav-veil');
+    for(var j = 0; j < old.length; j++){
+      (function(v){
+        v.style.pointerEvents = 'none';
+        v.style.transition = 'opacity .45s ease';
+        v.style.opacity = '0';
+        setTimeout(function(){ dropVeil(v); }, 520);
+      })(old[j]);
+    }
+  });
+})();
+</script>
+<div class="sc-modal" id="scModal" hidden><div class="sc-sheet">
+<h3>Пересчёт под объём</h3>
+<p>Выбери, какой объём нужен, и количества во всех карточках этой вкладки пересчитаются. Пересчёт у каждой вкладки свой, при перезагрузке страницы сбрасывается.</p>
+<div class="sc-chips" id="scChips"></div>
+<div class="sc-custom"><input id="scIn" type="text" inputmode="decimal" autocomplete="off" placeholder="Другой объём, л"/><button type="button" class="sc-go" id="scGo">Пересчитать</button></div>
+<button type="button" class="sc-x" id="scX">Отмена</button>
+</div></div>
+<script>
+(function(){
+  // ---------- Поиск по ингредиенту: карточки фильтруются прямо на месте, как в чайной ----------
+  var inp=document.getElementById('ingSearch'), empty=document.getElementById('ingEmpty');
+  if(!inp) return;
+  function norm(s){ return (s||'').toLowerCase().replace(/ё/g,'е'); }
+  var items=[], panels=document.querySelectorAll('.demo-panel[data-cat]');
+  function build(){ items=[];
+  panels.forEach(function(panel){
+    panel.querySelectorAll('details.card').forEach(function(card){
+      if(document.body.classList.contains('ttk-live')!==card.classList.contains('ttk')) return;
+      var c=card.querySelector('.card-name').cloneNode(true), pn=c.querySelector('.prep-note'); if(pn) pn.remove();
+      var rows=[];
+      card.querySelectorAll('.ing-table').forEach(function(t){
+        var heads=Array.prototype.map.call(t.querySelectorAll('thead th'),function(th){ return th.textContent.trim().toLowerCase(); });
+        t.querySelectorAll('tbody tr').forEach(function(tr){
+          if(tr.classList.contains('total')) return; var tds=tr.querySelectorAll('td'); if(tds.length<2) return;
+          var parts=[]; for(var i=1;i<tds.length;i++){ parts.push((heads[i]||'')+' '+tds[i].textContent.trim()); }
+          rows.push({n:tds[0].textContent.trim(), a:parts.join(' · ')});
+        });
+      });
+      card.querySelectorAll('.decor-list li').forEach(function(li){
+        var a=li.querySelector('.decor-name'), v=li.querySelector('.decor-val'); if(!a) return;
+        var n=a.textContent.trim(); if(/^(премикс|подача)$/i.test(n)) return;
+        rows.push({n:n, a:'в сборке '+(v?v.textContent.trim():'')});
+      });
+      items.push({card:card, name:norm(c.textContent+' '+(card.getAttribute('data-tags')||'')), rows:rows});
+    });
+  });
+  }
+  build();
+  function render(){
+    var tokens=norm(inp.value.trim()).split(/\s+/).filter(Boolean), on=tokens.length>0, any=false;
+    document.body.classList.toggle('ing-on',on);
+    items.forEach(function(it){
+      var nm=it.card.querySelector('.card-name'), old=nm.querySelector('.hit'); if(old) old.remove();
+      if(!on){ it.card.classList.remove('js-hidden'); return; }
+      var hay=it.name+' '+it.rows.map(function(r){ return norm(r.n); }).join(' ');
+      var ok=tokens.every(function(t){ return hay.indexOf(t)>-1; });
+      it.card.classList.toggle('js-hidden',!ok);
+      if(!ok) return; any=true;
+      var hits=it.rows.filter(function(r){ var k=norm(r.n); return tokens.some(function(t){ return k.indexOf(t)>-1; }); });
+      if(hits.length){ var h=document.createElement('span'); h.className='hit'; h.textContent='В составе: '+hits.map(function(r){ return r.n+' — '+r.a; }).join(' · '); nm.appendChild(h); }
+    });
+    panels.forEach(function(p){ p.classList.toggle('js-empty', on && !p.querySelector('details.card:not(.js-hidden)')); });
+    if(empty) empty.hidden=!(on&&!any);
+  }
+  window.__tkSearch=function(){ build(); render(); };
+  inp.addEventListener('input',render);
+  inp.addEventListener('focus',function(){ if(inp.value){ inp.value=''; render(); } });
+  document.querySelectorAll('input.tab-radio').forEach(function(r){ r.addEventListener('change',function(){ if(inp.value){ inp.value=''; render(); } }); });
+})();
+(function(){
+  // ---------- Пересчёт под выбранный объём: у каждой вкладки свой ----------
+  var modal=document.getElementById('scModal'), chips=document.getElementById('scChips'), inp=document.getElementById('scIn');
+  if(!modal) return;
+  var LBL='⚖ Пересчитать под другой объём', insts=[], active=null;
+  function fmt(x){ return String(Math.round(x*10)/10).replace('.',','); }
+  function vol(ml){ return ml%1000===0 ? (ml/1000)+' л' : (ml>=1000 ? fmt(ml/1000)+' л' : ml+' мл'); }
+  function make(panel){
+    var inst={cur:0,cards:[]};
+    var btn=document.createElement('button'); btn.type='button'; btn.className='scale-btn'; btn.textContent=LBL;
+    var banner=document.createElement('div'); banner.className='scale-banner'; banner.hidden=true;
+    var txt=document.createElement('span'), rs=document.createElement('button'); rs.type='button'; rs.textContent='Сбросить'; banner.appendChild(txt); banner.appendChild(rs);
+    var ref=panel.querySelector('.cat-note')||panel.querySelector('.cat-head'); panel.insertBefore(banner,ref?ref.nextSibling:panel.firstChild); panel.appendChild(btn);
+    inst.collect=function(){
+      inst.cards=Array.prototype.slice.call(panel.querySelectorAll('details.card'));
+      inst.cards.forEach(function(c){
+        if(c._cells) return;
+        var bd=c.querySelector('.badge'), m=bd&&bd.textContent.match(/(\d+)\s*мл/); c._base=c.getAttribute('data-base')?+c.getAttribute('data-base'):(m?+m[1]:1000);
+        c._cells=[]; c.querySelectorAll('.ing-table tbody tr').forEach(function(tr){ var td=tr.children[tr.children.length-1]; if(td&&tr.children.length>1) c._cells.push([td,td.textContent]); });
+        var ths=c.querySelectorAll('.ing-table thead th'), th=ths[ths.length-1]; c._th=th?[th,th.textContent]:null;
+        c._badge=(bd&&m)?[bd,bd.textContent,/^Выход/.test(bd.textContent)?'Выход ':'Объём ']:null;
+        var pn=c.querySelector('.prep-note'); c._pn=pn?[pn,pn.textContent]:null;
+      });
+    };
+    inst.apply=function(ml){
+      inst.cur=ml;
+      inst.cards.forEach(function(c){
+        var f=ml?ml/c._base:1;
+        c._cells.forEach(function(p){ var m=p[1].match(/^\s*(\d+(?:[.,]\d+)?)(.*)$/); p[0].textContent=(ml&&m)?fmt(parseFloat(m[1].replace(',','.'))*f)+m[2]:p[1]; });
+        if(c._th) c._th[0].textContent=ml?'На '+vol(ml):c._th[1];
+        if(c._badge) c._badge[0].textContent=ml?c._badge[2]+vol(ml):c._badge[1];
+        if(c._pn){ var m2=c._pn[1].match(/(\d+)\s*(?:л|мл)\s*=\s*(\d+(?:[.,]\d+)?)\s*порц/); c._pn[0].textContent=(ml&&m2)?' · '+vol(ml)+' = '+fmt(parseFloat(m2[2].replace(',','.'))*f)+' порц.':c._pn[1]; }
+      });
+      banner.hidden=!ml; txt.textContent=ml?'Пересчитано под '+vol(ml)+': количества в карточках изменены':'';
+      btn.textContent=ml?'⚖ Объём: '+vol(ml)+' · изменить':LBL;
+    };
+    btn.addEventListener('click',function(){ active=inst; chips.querySelectorAll('.sc-chip').forEach(function(b){ b.classList.toggle('on',+b.getAttribute('data-ml')===inst.cur); }); inp.value=''; modal.hidden=false; });
+    rs.addEventListener('click',function(){ inst.apply(0); });
+    inst.collect(); insts.push(inst);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.demo-panel[data-cat]'),function(p){ if(p.getAttribute('data-cat')!=='calc') make(p); });
+  function close(){ modal.hidden=true; }
+  [500,1000,2000,3000,5000,10000].forEach(function(ml){ var b=document.createElement('button'); b.type='button'; b.className='sc-chip'; b.textContent=vol(ml); b.setAttribute('data-ml',ml); b.addEventListener('click',function(){ if(active) active.apply(ml); close(); }); chips.appendChild(b); });
+  window.__tkScale=function(){ insts.forEach(function(i){ i.collect(); i.apply(i.cur); }); };
+  document.getElementById('scX').addEventListener('click',close);
+  modal.addEventListener('click',function(e){ if(e.target===modal) close(); });
+  document.getElementById('scGo').addEventListener('click',function(){
+    var l=parseFloat(String(inp.value).replace(',','.')); if(!isFinite(l)||l<=0){ inp.focus(); return; }
+    if(active) active.apply(Math.max(100,Math.min(100000,Math.round(l*1000)))); close();
+  });
+})();
+</script>
+<div class="sp" id="tk" hidden role="dialog" aria-label="Редактор ТТК"><div class="sp-sc" id="tkSc">
+  <div class="sp-top"><button class="sp-x" id="tkBack" type="button" aria-label="Назад"><svg viewBox="0 0 11 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9.5l7.5 8"/></svg></button><h2 id="tkTitle">Редактор ТТК</h2><span class="sp-pad"></span></div>
+  <div class="sp-body" id="tkBody"></div>
+</div><div class="sp-dock" id="tkDock" hidden><button class="sp-save" id="tkSave" type="button">Сохранить</button></div></div>
+<script src="core.js"></script>
+<script>
+(function(){
+  // ---------- ТТК: карточки из общего файла data/ttk.json + админ-редактор ----------
+  if(!window.HIP) return;
+  var PATH=HIP.ttkPath;
+  function $(id){ return document.getElementById(id); }
+  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function norm(s){ return (s||'').toLowerCase().replace(/ё/g,'е'); }
+  var fmt=HIP.fmt;
+  var COLORS=['#C4455A','#E08A4F','#C9A24A','#9DB86A','#7FB08A','#5FA3A8','#6C8EBF','#9A7BC0','#B889B8','#C28A5B'];
+  var TYPES=[['cocktail','Коктейль'],['set','Сет'],['lemonade','Лимонад Б/А'],['shots','Шоты'],['soft','Фреши, молочные'],['coffee','Кофе и горячее'],['addon','Добавка'],['premix','Премикс'],['premixba','Премикс Б/А']];
+  function kindOf(c){ return c.type==='premix'?(c.ba?'premixba':'premix'):c.type; }
+  function setKind(d,k){ if(k==='premixba'){ d.type='premix'; d.ba=1; } else { d.type=k; if(k==='premix') d.ba=0; else delete d.ba; } }
+  var ORDER=['set','cocktail','shots','lemonade','soft','coffee','addon','premix','premixba'], PANEL={set:'sets',cocktail:'cocktail',shots:'shots',lemonade:'lemonade',soft:'soft',coffee:'coffee',addon:'addon',premix:'premixalc',premixba:'premix'}, TNAME={set:'Сеты',cocktail:'Коктейли',shots:'Шоты с подачей',lemonade:'Лимонады Б/А',soft:'Фреши, молочные, компоты',coffee:'Кофе и горячее',addon:'Добавки к напиткам',premix:'Премиксы',premixba:'Премиксы Б/А'}, TONE={set:'Сет',cocktail:'Коктейль',shots:'Шот',lemonade:'Лимонад Б/А',soft:'Напиток Б/А',coffee:'Кофе',addon:'Добавка',premix:'Премикс',premixba:'Премикс Б/А'};
+  function vis(c){ return !c.draft||HIP.isAdmin(); }   // черновики видит только админ
+  var UNITS=['мл','г','шт'];
+
+  var ttk=HIP.cached(PATH)||{cards:[]}; if(!ttk.cards) ttk.cards=[];
+  var preview=false;
+  function card(id,t){ var a=(t||ttk).cards||[]; for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return null; }
+  function plural(n){ var a=n%10,b=n%100; return (a===1&&b!==11)?'порция':((a>=2&&a<=4&&(b<10||b>=20))?'порции':'порций'); }
+  function volText(ml){ return ml>=1000 ? fmt(ml/1000)+' л' : fmt(ml)+' мл'; }
+  function amt(q,u){ return q==null?'—':(fmt(Math.round(q*10)/10)+(u||'')); }
+
+  // ---------- карточки для персонала ----------
+  function res(c){ return HIP.ttkRes(ttk,c); }
+  function portTxt(n){ return (Math.round(n)===n)?(n+' '+plural(n)):(fmt(Math.round(n*10)/10)+' порц.'); }
+  function lines(c,factor,seen){
+    var out=[];
+    (c.ings||[]).forEach(function(x){
+      if(x.p){ var sub=res(card(x.p)); if(!sub||seen.indexOf(x.p)>-1) return; var v=HIP.ttkVol(sub); if(!(v>0)||!(x.q>0)) return; lines(sub,factor*x.q/v,seen.concat([x.p])).forEach(function(r){ out.push(r); }); }
+      else out.push({n:x.n,q:x.q==null?null:x.q*factor,u:x.u||''});
+    });
+    return out;
+  }
+  function cardEl(c){
+    c=res(c);
+    var d=document.createElement('details'); d.className='card ttk'; d.style.setProperty('--dot',c.color||COLORS[0]); d.setAttribute('data-id',c.id);
+    if(c.season) d.setAttribute('data-tags','сезонный');
+    var prem=c.type==='premix', v=HIP.ttkVol(c), pn='';
+    if(prem&&v>0){ pn=' · '+volText(v)+(c.portions>0?' = '+portTxt(c.portions):''); d.setAttribute('data-base',Math.round(v)); }
+    else if(!prem){ var mls=0; (c.ings||[]).forEach(function(x){ if(x.q>0&&(x.p||x.u==='мл')) mls+=x.q; }); var bs=c.out>0?c.out:mls; if(bs>0) d.setAttribute('data-base',Math.round(bs)); }
+    var html='<summary class="card-head"><span class="card-name">'+esc(c.name)+(pn?'<span class="prep-note">'+esc(pn)+'</span>':'')+'</span>'+(c.season?'<span class="season-tag">Сезонный</span>':'')+'<span class="chev">⌄</span></summary><div class="card-content"><div class="card-content-inner">';
+    var badges=[]; if(prem&&v>0) badges.push('Объём '+fmt(Math.round(v))+'мл'); if(!prem&&c.out>0) badges.push('Выход '+fmt(c.out)+'мл'); (c.tags||[]).forEach(function(t){ badges.push(t); }); if(c.season) badges.push('Сезонный'); if(c.draft) badges.unshift('Черновик: персонал не видит');
+    if(badges.length){ html+='<div class="badges">'+badges.map(function(b,i){ return '<span class="badge'+(c.season&&b==='Сезонный'?' season':'')+'">'+esc(b)+'</span>'; }).join('')+'</div>'; }
+    html+='<table class="ing-table"><thead><tr><th>Ингредиент</th><th>'+(prem?'На партию':'На порцию')+'</th></tr></thead><tbody>';
+    (c.ings||[]).forEach(function(x){
+      if(x.p){
+        var sub=res(card(x.p)); html+='<tr><td class="ing-name">Премикс «'+esc(sub?sub.name:x.n)+'»</td><td class="ing-amt">'+amt(x.q,'мл')+'</td></tr>';
+        var sv=sub?HIP.ttkVol(sub):0; if(sub&&sv>0&&x.q>0) lines(sub,x.q/sv,[c.id,x.p]).forEach(function(r){ html+='<tr class="tk-sub"><td class="ing-name">'+esc(r.n)+'</td><td class="ing-amt">'+amt(r.q,r.u)+'</td></tr>'; });
+      } else html+='<tr><td class="ing-name">'+esc(x.n)+'</td><td class="ing-amt">'+amt(x.q,x.u)+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    if(prem&&c.sep&&c.sep.length) html+='<p class="card-note">Подают отдельно (на 1 порцию): '+c.sep.map(function(g){ return esc(g.n)+' — '+g.items.map(function(x){ return esc(x.n)+' '+amt(x.q,x.u); }).join(', '); }).join('; ')+'.</p>';
+    if(c.note) html+='<p class="card-note">'+esc(c.note).replace(/\n/g,'<br>')+'</p>';
+    html+='</div></div>';
+    d.innerHTML=html; return d;
+  }
+  // премиксы делим на подразделы по тому, из чего они сделаны
+  function grpOf(c){
+    if(c.type!=='premix') return null;
+    var s=HIP.ttkSrcs(c), src=(s&&s[0])?card(s[0].c):null, k=src?kindOf(src):'';
+    return k==='set'?['a','Сеты']:(k==='cocktail'?['b','Коктейли']:(k==='lemonade'?['c','Лимонады']:['z','Прочие']));
+  }
+  function isLive(){ return !!(ttk.published||(HIP.isAdmin()&&preview)); }
+  function renderLive(){
+    Array.prototype.forEach.call(document.querySelectorAll('details.card.ttk, .ttk-empty, #tkPrev, .ttk-grp'),function(n){ n.parentNode.removeChild(n); });
+    var live=isLive(); document.body.classList.toggle('ttk-live',live);
+    ORDER.forEach(function(t){
+      var panel=document.querySelector('.demo-panel[data-cat="'+PANEL[t]+'"]'); if(!panel) return;
+      var n=panel.querySelector('.cat-head .n'); if(n&&!n.hasAttribute('data-orig')) n.setAttribute('data-orig',n.textContent);
+      panel.classList.remove('ttk-none');
+      if(!live){ if(n) n.textContent=n.getAttribute('data-orig'); return; }
+      var list=ttk.cards.filter(function(c){ return kindOf(c)===t&&vis(c); }), ref=panel.querySelector('.scale-btn');
+      var gi=list.map(function(c){ return grpOf(c); }), gset={}; gi.forEach(function(g){ if(g) gset[g[0]]=1; });
+      if(Object.keys(gset).length>1){ list=list.map(function(c,i){ return {c:c,g:gi[i],i:i}; }).sort(function(a,b){ return a.g[0]<b.g[0]?-1:(a.g[0]>b.g[0]?1:a.i-b.i); }); }
+      else list=list.map(function(c,i){ return {c:c,g:null,i:i}; });
+      var lastG=null;
+      list.forEach(function(o,i){
+        var e=cardEl(o.c), put=function(n){ if(ref) panel.insertBefore(n,ref); else panel.appendChild(n); };
+        if(o.g&&o.g[0]!==lastG){ lastG=o.g[0]; put(el('div','ttk-grp',o.g[1])); e.classList.add('ttk-first'); }
+        else if(i===0) e.classList.add('ttk-first');
+        put(e);
+      });
+      list=list.map(function(o){ return o.c; });
+      if(!list.length){ panel.classList.add('ttk-none'); var p=el('p','cat-note ttk-empty','Пока нет карточек.'); if(ref) panel.insertBefore(p,ref); else panel.appendChild(p); }
+      if(n) n.textContent=list.length;
+    });
+    if(HIP.isAdmin()&&!ttk.published){
+      var b=el('div','scale-banner'); b.id='tkPrev';
+      if(live){ b.appendChild(el('span','','Предпросмотр: так карточки увидит персонал после публикации.')); var x=el('button','','Выйти'); x.type='button'; x.addEventListener('click',function(){ preview=false; renderLive(); }); b.appendChild(x); }
+      else { b.appendChild(el('span','','Только для админа: персонал пока видит старые карточки. Новые не опубликованы.')); var y=el('button','','Редактор'); y.type='button'; y.addEventListener('click',function(){ var o=$('tkOpen'); if(o) o.click(); }); b.appendChild(y); }
+      var m=$('app'); m.insertBefore(b,m.firstChild);
+    }
+    [['lemonade','lemonade'],['shots','shots'],['soft','soft'],['coffee','coffee'],['addon','addon'],['premixalc','premix']].forEach(function(p){
+      var lb=document.querySelector('label[for="tab-'+p[0]+'"]'); if(!lb) return;
+      var has=ttk.cards.some(function(c){ return kindOf(c)===p[1]&&vis(c); }); lb.hidden=!(live&&has);
+    });
+    var cur=document.querySelector('input.tab-radio:checked'), cl=cur&&document.querySelector('label[for="'+cur.id+'"]');
+    if(cl&&cl.hidden){ var first=$('tab-sets'); if(first) first.checked=true; }
+    if(window.__tkAcc) window.__tkAcc(); if(window.__tkScale) window.__tkScale(); if(window.__tkSearch) window.__tkSearch();
+  }
+
+  // ---------- редактор (только админ) ----------
+  var T=$('tk'); if(!T){ renderLive(); return; }
+  document.documentElement.appendChild(T);   // вне body: body прячется, пока открыт редактор
+  var SC=$('tkSc'), BODY=$('tkBody'), DOCK=$('tkDock'), SAVE=$('tkSave'), TITLE=$('tkTitle');
+  var layer=0, pushed=0, selfPop=false, anim=null, st=null, draft=null, isNew=false, saving=false, rowsBox=null, addBtnEl=null, prevBox=null, msgBox=null, pickBox=null, pickIn=null, pickRes=null;
+  var MS=300, EASE='cubic-bezier(.32,.72,0,1)', SHADOW='-12px 0 32px rgba(0,0,0,.45)';
+  function reduce(){ return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function reset(){ T.style.transition=''; T.style.transform=''; T.style.boxShadow=''; }
+  function settle(){ if(anim){ var f=anim; anim=null; clearTimeout(f.t); f.fin(); } }
+  function lock(){ document.documentElement.classList.toggle('sp-lock',layer>0); }
+  function slideIn(){
+    settle(); T.hidden=false; var b=document.body;
+    if(reduce()){ b.style.visibility='hidden'; return; }
+    b.style.visibility=''; T.style.transition='none'; T.style.transform='translateX(100%)'; T.style.boxShadow=SHADOW; void T.offsetHeight;
+    var f={fin:function(){ reset(); b.style.visibility='hidden'; }}; anim=f; f.t=setTimeout(function(){ if(anim===f){ anim=null; f.fin(); } },MS+40);
+    requestAnimationFrame(function(){ if(anim!==f) return; T.style.transition='transform '+MS+'ms '+EASE; T.style.transform='translateX(0)'; });
+  }
+  function slideOut(){
+    settle(); var b=document.body;
+    function end(){ T.hidden=true; reset(); b.style.visibility=''; lock(); }
+    if(reduce()){ end(); return; }
+    b.style.visibility=''; T.style.transition='none'; T.style.transform='translateX(0)'; T.style.boxShadow=SHADOW; void T.offsetHeight;
+    var f={fin:end}; anim=f; f.t=setTimeout(function(){ if(anim===f){ anim=null; f.fin(); } },MS+40);
+    requestAnimationFrame(function(){ if(anim!==f) return; T.style.transition='transform '+MS+'ms '+EASE; T.style.transform='translateX(100%)'; });
+  }
+  function uiBack(){ if(pushed>0){ pushed--; selfPop=true; try{ history.back(); return; }catch(e){ selfPop=false; } } pop(); }
+  function pop(){ if(layer===2){ layer=1; showList(); } else if(layer===1){ layer=0; slideOut(); } }
+  window.addEventListener('popstate',function(){ if(!selfPop&&pushed>0) pushed--; selfPop=false; pop(); });
+  $('tkBack').addEventListener('click',uiBack);
+
+  // позиции из остатков
+  function stockOpts(){
+    var out=[], it=(st&&st.baseline&&st.baseline.items)||{}, hid=(st&&st.hidden)||{};
+    Object.keys(it).map(function(c){ return [c,it[c]]; }).sort(function(a,b){ return (a[1].o||0)-(b[1].o||0); }).forEach(function(p){
+      var c=p[0], x=p[1];
+      if(x.sub&&x.sub.length) x.sub.forEach(function(s){ var k=c+'::'+s.n; if(!hid[k]) out.push({k:k,n:x.n+' · '+s.n,u:x.u,g:x.g}); });
+      else if(!hid[c]) out.push({k:c,n:x.n,u:x.u,g:x.g});
+    });
+    return out;
+  }
+  function stockMap(){ var m={}; stockOpts().forEach(function(o){ m[o.k]=o; }); return m; }
+  function runit(u){ return u==='л'?'мл':(u==='кг'?'г':'шт'); }
+  function loadStock(){
+    HIP.read().then(function(s){ st=s; if(layer===1) showList(); else if(layer===2){ renderRows(); renderPrev(); pickResults(); } }).catch(function(){});
+  }
+  function usedBy(id){ return ttk.cards.filter(function(c){ return c.id!==id&&((HIP.ttkSrcs(c)||[]).some(function(r){ return r.c===id; })||(c.ings||[]).some(function(x){ return x.p===id; })); }); }
+  function dependsOn(id,target,seen){ // есть ли в рецепте id (прямо или через премиксы) ссылка на target
+    seen=seen||[]; if(seen.indexOf(id)>-1) return false; seen.push(id); var c=id===draft.id?draft:card(id); if(!c) return false;
+    if((HIP.ttkSrcs(c)||[]).some(function(r){ return r.c&&(r.c===target||dependsOn(r.c,target,seen)); })) return true;
+    return (c.ings||[]).some(function(x){ return x.p&&(x.p===target||dependsOn(x.p,target,seen)); });
+  }
+  function uid(){ return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+  // ----- список -----
+  function showList(){
+    layer=1; draft=null; DOCK.hidden=true; TITLE.textContent='Редактор ТТК'; BODY.innerHTML='';
+    var smap=st?stockMap():null, n=ttk.cards.filter(function(c){ return !c.draft; }).length;
+    var box=el('div','tk-st'); BODY.appendChild(box);
+    if(ttk.published){
+      box.appendChild(el('div','',n?'Сейчас персонал видит новые карточки ('+n+'). Старые скрыты.':'Старые карточки скрыты. Новых пока нет, поэтому у персонала разделы пустые.'));
+      var off=el('button','sp-chip','Снять с публикации'); off.type='button'; off.style.marginTop='10px';
+      off.addEventListener('click',function(){ setPub(false,off); }); box.appendChild(off);
+    } else {
+      box.appendChild(el('div','',(n?'Пока персонал видит старые карточки. Новые — только у тебя. ':'Здесь пока пусто. Начни с премиксов, потом коктейли смогут на них ссылаться. Персонал пока видит старые карточки. ')+'Нажми «Опубликовать» — старые скроются у всех'+(n?'.':', даже если новых ещё нет (разделы будут пустыми).')));
+      var row=el('div','sp-chips'); row.style.marginTop='10px';
+      if(n){ var pv=el('button','sp-chip','Посмотреть как у персонала'); pv.type='button'; pv.addEventListener('click',function(){ preview=true; renderLive(); uiBack(); }); row.appendChild(pv); }
+      var pub=el('button','sp-chip on','Опубликовать'); pub.type='button'; var armed=false;
+      pub.addEventListener('click',function(){ if(!armed){ armed=true; pub.textContent='Точно? Старые карточки скроются'; return; } setPub(true,pub); });
+      row.appendChild(pub); box.appendChild(row);
+    }
+    var nd=ttk.cards.filter(function(c){ return c.draft; }).length;
+    if(nd){
+      var db=el('div','tk-st'); db.appendChild(el('div','','Черновиков: '+nd+'. Они импортированы из iiko, персонал их не видит. Открой карточку и нажми «Показывать персоналу», либо опубликуй сразу все.'));
+      var pa=el('button','sp-chip','Показать персоналу все черновики'); pa.type='button'; pa.style.marginTop='10px'; var ar2=false;
+      pa.addEventListener('click',function(){ if(!ar2){ ar2=true; pa.textContent='Точно? Все '+nd+' станут видны персоналу'; pa.classList.add('on'); return; }
+        pa.disabled=true; HIP.update(function(t){ (t.cards||[]).forEach(function(c){ delete c.draft; }); return t; },PATH).then(function(r){ ttk=r; if(!ttk.cards) ttk.cards=[]; renderLive(); if(layer===1) showList(); }).catch(function(e){ pa.disabled=false; pa.textContent='Не получилось, повтори'; }); });
+      db.appendChild(pa); BODY.appendChild(db);
+    }
+    var add=el('div','tk-add'); BODY.appendChild(add);
+    TYPES.forEach(function(t){ var b=el('button','sp-chip','+ '+t[1]); b.type='button'; b.addEventListener('click',function(){ var d={id:uid(),type:'cocktail',name:'',color:COLORS[(ttk.cards.length)%COLORS.length],ings:[],tags:[],note:''}; setKind(d,t[0]); showEdit(d,true); }); add.appendChild(b); });
+    ORDER.forEach(function(t){
+      var list=ttk.cards.filter(function(c){ return kindOf(c)===t; }); if(!list.length) return;
+      BODY.appendChild(el('div','sp-h',TNAME[t]+' · '+list.length));
+      list.forEach(function(c){
+        var warn=[], free=0; (c.ings||[]).forEach(function(x){ if(x.k){ if(smap&&!smap[x.k]) warn.push(x.n); } else if(x.p){ if(!card(x.p)) warn.push('премикс'); } else free++; });
+        var b=el('button','sp-row'); b.type='button'; b.style.borderLeft='3px solid '+(c.color||COLORS[0]);
+        var nm=el('span','sp-n',c.name||'(без названия)'); b.appendChild(nm);
+        var rcc=HIP.ttkRes(ttk,c), sl=HIP.ttkSrcs(c), g=el('span','sp-g',(sl?'из ТТК: '+sl.map(function(r){ var q=card(r.c); return q?q.name:'?'; }).join(' + ')+(rcc.portions>0?' · '+portTxt(rcc.portions):''):(c.ings||[]).length+' ингр.')+(free?' · '+free+' без привязки':'')+(c.draft?' · черновик':'')); if(warn.length){ g.textContent+=' · ⚠ нет в остатках: '+warn.length; g.style.color='#E0A458'; }
+        b.appendChild(g); b.addEventListener('click',function(){ showEdit(JSON.parse(JSON.stringify(c)),false); }); BODY.appendChild(b);
+      });
+    });
+    if(!st) BODY.appendChild(el('p','sp-hint','Загружаю список позиций из остатков…'));
+    else if(!st.baseline) BODY.appendChild(el('p','sp-hint','Остатки ещё не отправлены (инвента бар): привязывать ингредиенты будет не к чему, пока их нет.'));
+  }
+  function setPub(v,btn){
+    btn.disabled=true; var old=btn.textContent; btn.textContent='Сохраняю…';
+    HIP.update(function(t){ t.published=!!v; return t; },PATH).then(function(r){ ttk=r; if(!ttk.cards) ttk.cards=[]; preview=false; renderLive(); if(layer===1) showList(); })
+    .catch(function(e){ btn.disabled=false; btn.textContent=old; var m=el('div','sp-msg err',(e&&e.message)||'Не получилось сохранить.'); BODY.insertBefore(m,BODY.firstChild); });
+  }
+
+  // ----- редактор карточки -----
+  function showMsg(t,err){ if(!msgBox) return; msgBox.textContent=t||''; msgBox.className='sp-msg'+(err?' err':''); msgBox.hidden=!t; if(t) SC.scrollTop=0; }
+  function keep(fn){ var y=SC.scrollTop; fn(); if(SC.scrollTop!==y) SC.scrollTop=y; }   // перерисовка не должна сбрасывать прокрутку
+  function field(label,node){ var w=el('div','tk-f'); if(label) w.appendChild(el('label','sp-lbl',label)); w.appendChild(node); return w; }
+  function textIn(val,ph,fn){ var i=el('input','sp-in'); i.type='text'; i.value=val||''; i.placeholder=ph||''; i.autocomplete='off'; i.addEventListener('input',function(){ fn(i.value); }); return i; }
+  function showEdit(c,fresh){
+    var from=layer; layer=2; draft=c; isNew=!!fresh; if(typeof draft.src==='string'){ draft.srcs=HIP.ttkSrcs(draft); delete draft.src; delete draft.water; } saving=false; if(!draft.ings) draft.ings=[]; if(!draft.tags) draft.tags=[];
+    if(from===1){ try{ history.pushState({tk:2},''); pushed++; }catch(e){} }
+    TITLE.textContent=fresh?'Новая карточка':'Карточка'; BODY.innerHTML=''; DOCK.hidden=false; SAVE.disabled=false; SAVE.textContent='Сохранить'; SC.scrollTop=0;
+    msgBox=el('div','sp-msg'); msgBox.hidden=true; BODY.appendChild(msgBox);
+    BODY.appendChild(field('Название',textIn(draft.name,'Например: Грузинский лонг',function(v){ draft.name=v; })));
+    // тип
+    var tp=el('div','sp-chips'); TYPES.forEach(function(t){ var b=el('button','sp-chip'+(kindOf(draft)===t[0]?' on':''),t[1]); b.type='button';
+      b.addEventListener('click',function(){ if(draft.type==='premix'&&t[0]!=='premix'&&t[0]!=='premixba'&&usedBy(draft.id).length){ showMsg('Этот премикс уже используется в «'+usedBy(draft.id)[0].name+'», тип менять нельзя.',true); return; }
+        setKind(draft,t[0]); Array.prototype.forEach.call(tp.children,function(x,i){ x.classList.toggle('on',TYPES[i][0]===kindOf(draft)); }); syncMode(); renderRows(); renderPrev(); });
+      tp.appendChild(b); }); BODY.appendChild(field('Тип',tp));
+    // премикс: как делаем
+    var premBox=el('div','tk-f');
+    var md=el('div','sp-chips'), mb1=el('button','sp-chip','Вручную'), mb2=el('button','sp-chip','Из коктейля'); mb1.type=mb2.type='button'; md.appendChild(mb1); md.appendChild(mb2);
+    premBox.appendChild(field('Как считаем премикс',md));
+    function setMode(der){ if(der){ if(!Array.isArray(draft.srcs)) draft.srcs=[{c:'',x:1,wm:'none'}]; if(!draft.make) draft.make={by:'v',x:draft.vol||1000}; } else delete draft.srcs; syncMode(); renderPrev(); }
+    mb1.addEventListener('click',function(){ setMode(false); }); mb2.addEventListener('click',function(){ setMode(true); });
+    // вручную
+    var manBox=el('div','tk-f tk-stack');
+    var vi=textIn(draft.vol?fmt(draft.vol):'','1000',function(v){ var x=HIP.parse(v); draft.vol=x>0?x:null; renderPrev(); }); vi.inputMode='decimal';
+    var pi=textIn(draft.portions?String(draft.portions):'','например 5',function(v){ var x=parseInt(v,10); draft.portions=x>0?x:null; }); pi.inputMode='numeric';
+    manBox.appendChild(field('Выход партии, мл',vi));
+    var fl=el('div','sp-chips'), fb=el('button','sp-chip'+(draft.fill?' on':''),'Долить водой до выхода'); fb.type='button'; fb.addEventListener('click',function(){ draft.fill=!draft.fill; fb.classList.toggle('on',draft.fill); renderPrev(); }); fl.appendChild(fb); manBox.appendChild(fl);
+    manBox.appendChild(field('Порций в партии (необязательно)',pi));
+    premBox.appendChild(manBox);
+    // из коктейля (можно несколько версий: например 350 и 1000 мл)
+    var derBox=el('div','tk-f tk-stack');
+    var srcBox=el('div','tk-srcs'); derBox.appendChild(field('Из каких ТТК считаем (на 1 порцию)',srcBox));
+    var addSrc=el('button','sp-add','+ Ещё версия (например 1000 мл)'); addSrc.type='button'; addSrc.addEventListener('click',function(){ keep(function(){ draft.srcs.push({c:'',x:1,wm:'none'}); renderSrcs(); }); renderPrev(); }); derBox.appendChild(addSrc);
+    function fillSel(sel,val){ sel.innerHTML=''; var o0=el('option','','— выбери коктейль, сет или лимонад —'); o0.value=''; sel.appendChild(o0);
+      ttk.cards.forEach(function(c){ if(c.type==='premix'||c.id===draft.id||dependsOn(c.id,draft.id)) return; var o=el('option','',(c.type==='set'?'Сет · ':(c.type==='lemonade'?'Лимонад · ':''))+c.name); o.value=c.id; sel.appendChild(o); });
+      sel.value=val||''; }
+    function numIn(val,ph,fn){ var i=el('input'); i.type='text'; i.inputMode='decimal'; i.autocomplete='off'; i.placeholder=ph; i.value=val>0?fmt(val):''; i.addEventListener('input',function(){ var x=HIP.parse(i.value); fn(x>0?x:0); renderPrev(); }); return i; }
+    function renderSrcs(){
+      srcBox.innerHTML=''; var by=(draft.make&&draft.make.by)||'v', tt={cards:ttk.cards.filter(function(c){ return c.id!==draft.id; }).concat([draft])};
+      draft.srcs.forEach(function(r,idx){
+        if(!r.wm) r.wm=r.w>0?'own':'none';
+        var w=el('div','tk-src'), sel=el('select','sp-in'); sel.setAttribute('aria-label','ТТК-основа'); fillSel(sel,r.c);
+        sel.addEventListener('change',function(){ r.c=sel.value; var sc=card(r.c), pt1=sc?HIP.ttkPortion({cards:ttk.cards},{c:r.c}):null; if(pt1&&sc.out>0&&r.wm==='none'&&!pt1.sep.some(function(x){ return x.p||x.u==='мл'; })) r.wm='out'; keep(renderSrcs); renderPrev(); }); w.appendChild(sel);
+        var ln=el('div','tk-src-r');
+        var a=el('label','',by==='n'?'порций':'доля'), xi=numIn(r.x,'1',function(v){ r.x=v; }); a.appendChild(xi); ln.appendChild(a);
+        if(draft.srcs.length>1){ var rm=el('button','mv','×'); rm.type='button'; rm.setAttribute('aria-label','Убрать версию'); rm.addEventListener('click',function(){ keep(function(){ draft.srcs.splice(idx,1); renderSrcs(); }); renderPrev(); }); ln.appendChild(rm); }
+        w.appendChild(ln);
+        // вода
+        var wl=el('div','tk-wl','Вода вместо растаявшего льда'); w.appendChild(wl);
+        var wc=el('div','sp-chips'); [['out','по выходу ТТК'],['none','без воды'],['own','своя, мл']].forEach(function(m){ var b=el('button','sp-chip'+(r.wm===m[0]?' on':''),m[1]); b.type='button'; b.addEventListener('click',function(){ r.wm=m[0]; keep(renderSrcs); renderPrev(); }); wc.appendChild(b); }); w.appendChild(wc);
+        if(r.wm==='own'){ var wi=numIn(r.w,'мл на порцию',function(v){ r.w=v; }); wi.className='tk-wi'; w.appendChild(wi); }
+        var pt=r.c?HIP.ttkPortion(tt,r):null, h='';
+        if(pt){
+          if(r.wm==='out'){ h=pt.card.out>0?(pt.w>0?'Вода: '+fmt(pt.w)+' мл на порцию (выход ТТК '+fmt(pt.card.out)+' − ингредиенты '+fmt(Math.round(pt.mlAll*10)/10)+').':'Выход ТТК не больше суммы ингредиентов, воды не будет.'):'В этой ТТК не указан выход: открой её и впиши «Выход после шейка».'; }
+          if(pt.sep.length) h+=(h?' ':'')+'Отдельно, не в бутылку: '+pt.sep.map(function(x){ return x.n; }).join(', ')+'.';
+        }
+        if(h) w.appendChild(el('p','sp-hint',h));
+        srcBox.appendChild(w);
+      });
+    }
+    var mk=el('div','sp-chips'), m1=el('button','sp-chip','по порциям'), m2=el('button','sp-chip','по объёму, мл'); mk.type='button'; m1.type=m2.type='button'; mk.appendChild(m1); mk.appendChild(m2);
+    var xi=textIn('','',function(v){ var x=HIP.parse(v); draft.make=draft.make||{by:'v',x:0}; draft.make.x=x>0?x:0; renderPrev(); }); xi.inputMode='decimal';
+    function mkSync(){ var by=(draft.make&&draft.make.by)||'v'; m1.classList.toggle('on',by==='n'); m2.classList.toggle('on',by==='v'); xi.hidden=by==='n'; xi.placeholder='например 1000'; }
+    function setBy(by){ draft.make=draft.make||{x:0}; draft.make.by=by; mkSync(); keep(renderSrcs); renderPrev(); }
+    m1.addEventListener('click',function(){ setBy('n'); }); m2.addEventListener('click',function(){ setBy('v'); });
+    derBox.appendChild(field('Сколько делаем',mk)); derBox.appendChild(xi);
+    derBox.appendChild(el('p','sp-hint','По порциям: ровно столько порций каждой версии. По объёму: версии делят общий объём по долям. Состав обновляется вместе с ТТК.'));
+    premBox.appendChild(derBox); BODY.appendChild(premBox);
+    function syncMode(){
+      var prem=draft.type==='premix', der=prem&&Array.isArray(draft.srcs);
+      outBox.hidden=prem; premBox.hidden=!prem; manBox.hidden=der; derBox.hidden=!der; mb1.classList.toggle('on',!der); mb2.classList.toggle('on',der);
+      if(compBox) compBox.hidden=der;
+      if(der){ mkSync(); renderSrcs(); if(document.activeElement!==xi) xi.value=(draft.make&&draft.make.x)?fmt(draft.make.x):''; }
+    }
+    var compBox=null;
+    // выход готового напитка (коктейль/сет)
+    var outBox=el('div','tk-f'); outBox.hidden=draft.type==='premix';
+    var oi=textIn(draft.out?fmt(draft.out):'','например 150',function(v){ var x=HIP.parse(v); draft.out=x>0?x:null; renderPrev(); }); oi.inputMode='decimal';
+    outBox.appendChild(field('Готовый выход после шейка, мл (необязательно)',oi)); outBox.appendChild(el('p','sp-hint','Нужен для премикса: вода = выход − жидкие ингредиенты. Лёд и газ-воду отмечай «отдельно».')); BODY.appendChild(outBox);
+    // цвет
+    var sw=el('div','tk-sw'); COLORS.forEach(function(col){ var b=el('button',draft.color===col?'on':''); b.type='button'; b.style.background=col; b.setAttribute('aria-label','Цвет'); b.addEventListener('click',function(){ draft.color=col; Array.prototype.forEach.call(sw.children,function(x){ x.classList.toggle('on',x===b); }); }); sw.appendChild(b); }); BODY.appendChild(field('Цвет метки',sw));
+    // состав
+    compBox=el('div'); BODY.appendChild(compBox);
+    compBox.appendChild(el('div','sp-h','Состав'));
+    rowsBox=el('div','tk-rows'); compBox.appendChild(rowsBox);
+    var addBtn=el('button','sp-add','+ Добавить в состав'); addBtn.type='button'; addBtn.style.marginTop='10px'; addBtnEl=addBtn;
+    addBtn.addEventListener('click',function(){ pickBox.hidden=false; addBtn.hidden=true; pickIn.value=''; pickResults(); focusNoJump(pickIn); }); compBox.appendChild(addBtn);
+    pickBox=el('div','tk-pick'); pickBox.hidden=true;
+    pickIn=el('input','sp-in'); pickIn.type='text'; pickIn.placeholder='Остатки, премикс или свой'; pickIn.autocomplete='off'; pickIn.addEventListener('input',pickResults);
+    pickRes=el('div','tk-res'); var cl=el('button','sp-link','Закрыть поиск'); cl.type='button'; cl.addEventListener('click',function(){ keep(function(){ pickBox.hidden=true; addBtn.hidden=false; }); });
+    pickBox.appendChild(pickIn); pickBox.appendChild(pickRes); pickBox.appendChild(cl); compBox.appendChild(pickBox);
+    prevBox=el('div','tk-pv'); BODY.appendChild(prevBox);
+    syncMode();
+    // метки, сезон, заметка
+    BODY.appendChild(field('Метки (через запятую)',textIn((draft.tags||[]).join(', '),'Шейк со льдом, Бокал Шале',function(v){ draft.tags=v.split(',').map(function(x){ return x.trim(); }).filter(Boolean); })));
+    var sz=el('div','sp-chips'); var sb=el('button','sp-chip'+(draft.season?' on':''),'Сезонный'); sb.type='button'; sb.addEventListener('click',function(){ draft.season=!draft.season; sb.classList.toggle('on',draft.season); }); sz.appendChild(sb); var vb=el('button','sp-chip'+(draft.draft?'':' on'),'Показывать персоналу'); vb.type='button'; vb.addEventListener('click',function(){ draft.draft=!draft.draft; vb.classList.toggle('on',!draft.draft); }); sz.appendChild(vb); BODY.appendChild(sz);
+    var ta=el('textarea','sp-in tk-ta'); ta.rows=4; ta.value=draft.note||''; ta.placeholder='Подача: как собрать, какой бокал, чем украсить'; ta.addEventListener('input',function(){ draft.note=ta.value; }); BODY.appendChild(field('Подача и заметки',ta));
+    // действия
+    var act=el('div','tk-acts'); BODY.appendChild(act);
+    if(!fresh){
+      var cp=el('button','sp-chip','Сделать копию'); cp.type='button'; cp.addEventListener('click',function(){ var n=JSON.parse(JSON.stringify(draft)); n.id=uid(); n.name=(n.name||'')+' (копия)'; showEdit(n,true); });
+      var dl=el('button','sp-chip','Удалить'); dl.type='button'; var armed=false;
+      dl.addEventListener('click',function(){
+        var u=usedBy(draft.id); if(u.length){ showMsg('Нельзя удалить: премикс используется в «'+u.map(function(x){ return x.name; }).join('», «')+'». Сначала убери его оттуда.',true); return; }
+        if(!armed){ armed=true; dl.textContent='Точно удалить?'; dl.classList.add('on'); return; }
+        dl.disabled=true; var id=draft.id;
+        HIP.update(function(t){ t.cards=(t.cards||[]).filter(function(x){ return x.id!==id; }); return t; },PATH).then(function(r){ ttk=r; renderLive(); uiBack(); }).catch(function(e){ dl.disabled=false; showMsg((e&&e.message)||'Не получилось удалить.',true); });
+      });
+      act.appendChild(cp); act.appendChild(dl);
+    }
+    renderRows(); renderPrev();
+    if(fresh) setTimeout(function(){ var f=BODY.querySelector('input.sp-in'); if(f) try{ f.focus({preventScroll:true}); }catch(e){ f.focus(); } },320);
+  }
+  function renderRows(){ keep(renderRows0); }
+  function renderRows0(){
+    if(!rowsBox) return; rowsBox.innerHTML=''; var smap=st?stockMap():null;
+    if(!draft.ings.length) rowsBox.appendChild(el('p','sp-hint','Пока пусто. Нажми «Добавить в состав» и найди позицию из остатков.'));
+    draft.ings.forEach(function(x,i){
+      var r=el('div','tk-ing'), t=el('div','t'); t.appendChild(document.createTextNode(x.p?'Премикс «'+((card(x.p)||{}).name||x.n)+'»':x.n));
+      var sm=el('small'); if(x.k){ var o=smap&&smap[x.k]; sm.textContent=smap?(o?o.g+' · из остатков':'⚠ нет в остатках, спишется только после отправки инвенты'):'из остатков'; if(smap&&!o) sm.style.color='#E0A458'; }
+      else if(x.p){ sm.textContent=card(x.p)?'премикс · списывает его состав пропорционально':'⚠ премикс удалён'; if(!card(x.p)) sm.style.color='#E0A458'; }
+      else sm.textContent='без привязки · на остатки не влияет'; t.appendChild(sm);
+      if(draft.type!=='premix'){ var pm=el('button','tk-pm'+(x.nop?' off':''),x.nop?'✕ отдельно, не в премикс':'✓ идёт в премикс'); pm.type='button'; pm.addEventListener('click',function(){ x.nop=x.nop?0:1; pm.textContent=x.nop?'✕ отдельно, не в премикс':'✓ идёт в премикс'; pm.classList.toggle('off',!!x.nop); renderPrev(); }); t.appendChild(pm); }
+      r.appendChild(t);
+      var inp=el('input'); inp.type='text'; inp.inputMode='decimal'; inp.autocomplete='off'; inp.placeholder='0'; inp.value=x.q==null?'':fmt(x.q); inp.setAttribute('aria-label','Количество');
+      inp.addEventListener('input',function(){ var v=HIP.parse(inp.value); x.q=(v!=null&&v>=0)?v:null; inp.classList.toggle('bad',inp.value.trim()!==''&&v==null); renderPrev(); }); r.appendChild(inp);
+      if(!x.k&&!x.p){ var ub=el('button','u',x.u||'мл'); ub.type='button'; ub.addEventListener('click',function(){ x.u=UNITS[(UNITS.indexOf(x.u||'мл')+1)%UNITS.length]; ub.textContent=x.u; }); r.appendChild(ub); }
+      else r.appendChild(el('span','u',x.p?'мл':x.u));
+      if(i>0){ var up=el('button','mv','↑'); up.type='button'; up.setAttribute('aria-label','Выше'); up.addEventListener('click',function(){ var a=draft.ings; var t2=a[i-1]; a[i-1]=a[i]; a[i]=t2; renderRows(); }); r.appendChild(up); }
+      var rm=el('button','mv','×'); rm.type='button'; rm.setAttribute('aria-label','Убрать'); rm.addEventListener('click',function(){ draft.ings.splice(i,1); renderRows(); renderPrev(); }); r.appendChild(rm);
+      rowsBox.appendChild(r);
+    });
+  }
+  function renderPrev(){ keep(renderPrev0); }
+  function renderPrev0(){
+    if(!prevBox) return; prevBox.innerHTML='';
+    var others=ttk.cards.filter(function(c){ return c.id!==draft.id; }), t={cards:others.concat([draft])};
+    if(draft.type==='premix'){
+      var rc=HIP.ttkRes(t,draft), v=HIP.ttkVol(rc), der=Array.isArray(draft.srcs);
+      prevBox.appendChild(el('div','sp-h','Расчёт партии'));
+      if(der&&!draft.srcs.some(function(r){ return r.c; })){ prevBox.appendChild(el('p','sp-hint','Выбери ТТК, из которой считаем.')); return; }
+      if(der&&!(v>0)){ prevBox.appendChild(el('p','sp-hint','Укажи, сколько делаем (порций или мл); в выбранных ТТК должны быть ингредиенты в мл.')); return; }
+      var sum=0; (rc.ings||[]).forEach(function(x){ if(x.q>0&&(x.p||x.u==='мл')) sum+=x.q; });
+      (rc.ings||[]).forEach(function(x){ var l=el('div','tk-pl'); l.appendChild(el('span','',x.p?'Премикс «'+((card(x.p)||{}).name||x.n)+'»':x.n)); l.appendChild(el('b','',amt(x.q,x.p?'мл':x.u))); prevBox.appendChild(l); });
+      var tot=v>0?v:sum, tl=el('div','tk-pl tk-tot'); tl.appendChild(el('span','','Итого'+(rc.portions>0?' · '+portTxt(rc.portions):''))); tl.appendChild(el('b','',tot>0?fmt(Math.round(tot*10)/10)+'мл':'—')); prevBox.appendChild(tl);
+      if(!der&&draft.vol>0&&!draft.fill&&sum>0&&Math.abs(sum-draft.vol)>1) prevBox.appendChild(el('p','sp-hint','Сумма жидких частей '+fmt(Math.round(sum*10)/10)+' мл, а выход '+fmt(draft.vol)+' мл. Включи «Долить водой до выхода», чтобы разницу добавить водой.'));
+      if(der&&draft.srcs.filter(function(r){ return r.c&&r.x>0; }).length>1&&v>0){
+        // насколько общий состав «врёт» для каждой версии, если брать из общей бутылки
+        var shares={}; (rc.ings||[]).forEach(function(x){ if(x.q>0&&!(x.n==='Вода'&&!x.k&&!x.p)) shares[x.k?'k:'+x.k:(x.p?'p:'+x.p:'n:'+x.n+'|'+x.u)]=x.q/v; });
+        var info=[]; draft.srcs.forEach(function(r){ var sc=card(r.c); if(!sc||!(r.x>0)) return; var pt0=HIP.ttkPortion(t,r), per=pt0?pt0.per:[], unit=pt0?pt0.unit:0;
+          var bad=[]; per.forEach(function(x){ var key=x.k?'k:'+x.k:(x.p?'p:'+x.p:'n:'+x.n+'|'+x.u), got=(shares[key]||0)*unit, d=(got-x.q)/x.q*100; if(Math.abs(d)>=1) bad.push(x.n+' '+(d>0?'+':'−')+Math.round(Math.abs(d))+'%'); });
+          info.push('«'+sc.name+'»: '+(bad.length?bad.join(', '):'совпадает с ТТК')); });
+        prevBox.appendChild(el('p','sp-hint','Если наливать из общей бутылки, состав порции отличается от её ТТК так: '+info.join('; ')+'.'));
+      }
+      return;
+    }
+    var ex=HIP.ttkExpand(t,draft.id,1).filter(function(r){ return !r.free; });
+    if(!ex.length) return;
+    prevBox.appendChild(el('div','sp-h','Спишется со склада при 1 продаже'));
+    var merged={}, order=[]; ex.forEach(function(r){ if(!merged[r.k]){ merged[r.k]={n:r.n,q:0,u:r.u}; order.push(r.k); } merged[r.k].q+=r.q; });
+    order.forEach(function(k){ var m=merged[k], l=el('div','tk-pl'); l.appendChild(el('span','',m.n)); l.appendChild(el('b','',amt(m.q,m.u))); prevBox.appendChild(l); });
+  }
+  function pickResults(){ keep(pickResults0); }
+  function pickResults0(){
+    if(!pickRes) return; pickRes.innerHTML=''; var raw=pickIn.value.trim(), q=norm(raw).split(/\s+/).filter(Boolean);
+    if(!q.length){ pickRes.appendChild(el('p','sp-hint','Начни вводить название.')); return; }
+    var n=0;
+    function row(name,side,fn){ var b=el('button','sp-row'); b.type='button'; b.appendChild(el('span','sp-n',name)); b.appendChild(el('span','sp-g',side)); b.addEventListener('click',fn); pickRes.appendChild(b); n++; }
+    ttk.cards.forEach(function(c){
+      if(c.type!=='premix'||c.id===draft.id||dependsOn(c.id,draft.id)) return;
+      var hay=norm(c.name); if(!q.every(function(x){ return hay.indexOf(x)>-1; })) return;
+      row(c.name,'премикс',function(){ addIng({p:c.id,n:c.name,u:'мл',q:null}); });
+    });
+    if(st&&st.baseline){ var c2=0; stockOpts().forEach(function(o){ if(c2>=30) return; var hay=norm(o.n+' '+o.g); if(!q.every(function(x){ return hay.indexOf(x)>-1; })) return; c2++; row(o.n,o.g+' · '+o.u,function(){ addIng({k:o.k,n:o.n,u:runit(o.u),q:null}); }); }); }
+    else pickRes.appendChild(el('p','sp-hint',st?'Остатки ещё не отправлены — можно добавить только свой ингредиент или премикс.':'Загружаю остатки…'));
+    var fb=el('button','sp-row'); fb.type='button'; fb.appendChild(el('span','sp-n','Без привязки: «'+raw+'»')); fb.appendChild(el('span','sp-g','не списывается')); fb.addEventListener('click',function(){ addIng({n:raw,u:/л[её]д|ice/i.test(raw)?'г':'мл',q:null,nop:1}); }); pickRes.appendChild(fb);
+  }
+  // фокус без прыжка страницы: сдвигаем прокрутку только если поле не видно (с запасом под кнопку «Сохранить»)
+  function focusNoJump(inp){
+    try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); }
+    var r=inp.getBoundingClientRect(), top=SC.getBoundingClientRect().top+60, bottom=(window.innerHeight||700)-150;
+    if(r.bottom>bottom) SC.scrollTop+=r.bottom-bottom; else if(r.top<top) SC.scrollTop-=top-r.top;
+  }
+  function addIng(o){
+    var ex=-1; draft.ings.forEach(function(x,i){ if((o.k&&x.k===o.k)||(o.p&&x.p===o.p)) ex=i; });
+    keep(function(){
+      pickIn.value=''; pickBox.hidden=true; if(addBtnEl) addBtnEl.hidden=false;
+      if(ex<0){ draft.ings.push(o); ex=draft.ings.length-1; renderRows(); renderPrev(); }
+    });
+    var inputs=rowsBox.querySelectorAll('.tk-ing input'); if(inputs[ex]) focusNoJump(inputs[ex]);
+  }
+  function validate(){
+    if(!(draft.name||'').trim()) return 'Укажи название.';
+    if(draft.type==='premix'&&Array.isArray(draft.srcs)){ if(!draft.srcs.some(function(r){ return r.c&&r.x>0; })) return 'Выбери ТТК, из которой считаем, и укажи её долю или порции.'; if(draft.make&&draft.make.by==='v'&&!(draft.make.x>0)) return 'Укажи общий объём партии, мл.'; return ''; }
+    for(var i=0;i<draft.ings.length;i++){ var x=draft.ings[i]; if((x.k||x.p)&&!(x.q>0)) return 'Укажи количество: '+(x.p?'премикс «'+((card(x.p)||{}).name||x.n)+'»':x.n)+'.'; }
+    if(!draft.ings.length) return 'Добавь хотя бы один ингредиент.';
+    return '';
+  }
+  SAVE.addEventListener('click',function(){
+    if(saving||layer!==2) return; var er=validate(); if(er){ showMsg(er,true); return; }
+    var c={id:draft.id,type:draft.type,name:draft.name.trim(),color:draft.color||COLORS[0],ings:draft.ings.map(function(x){ var o={n:x.n,u:x.u,q:x.q}; if(x.k) o.k=x.k; if(x.p) o.p=x.p; if(x.nop&&draft.type!=='premix') o.nop=1; return o; })};
+    if(draft.type!=='premix'&&draft.out>0) c.out=draft.out;
+    if(draft.type==='premix'){
+      if(draft.ba) c.ba=1;
+      if(Array.isArray(draft.srcs)){ c.srcs=draft.srcs.filter(function(r){ return r.c&&r.x>0; }).map(function(r){ var o={c:r.c,x:r.x,wm:r.wm||'none'}; if(o.wm==='own') o.w=r.w>0?r.w:0; return o; }); c.ings=[]; c.make=(draft.make&&draft.make.by==='n')?{by:'n'}:{by:'v',x:(draft.make&&draft.make.x)||0}; }
+      else { if(draft.vol>0) c.vol=draft.vol; if(draft.portions>0) c.portions=draft.portions; if(draft.fill) c.fill=true; }
+    }
+    if(draft.tags&&draft.tags.length) c.tags=draft.tags; if(draft.season) c.season=true; if(draft.draft) c.draft=1; if(draft.from) c.from=draft.from; if(draft.no) c.no=draft.no; if((draft.note||'').trim()) c.note=draft.note.trim();
+    saving=true; SAVE.disabled=true; SAVE.textContent='Сохраняю…'; showMsg('');
+    HIP.update(function(t){ t.cards=t.cards||[]; var i=-1; t.cards.forEach(function(x,j){ if(x.id===c.id) i=j; }); if(i<0) t.cards.push(c); else t.cards[i]=c; if(t.published==null) t.published=false; t.v=1; return t; },PATH)
+    .then(function(r){ ttk=r; if(!ttk.cards) ttk.cards=[]; saving=false; renderLive(); uiBack(); })
+    .catch(function(e){ saving=false; SAVE.disabled=false; SAVE.textContent='Сохранить'; showMsg((e&&e.message)||'Не получилось сохранить.',true); });
+  });
+  function open(){
+    if(layer) return;
+    if(!HIP.isAdmin()){ HIP.adminDialog(open); return; }
+    layer=1; lock(); showList(); loadStock(); slideIn(); SC.scrollTop=0;
+    try{ history.pushState({tk:1},''); pushed++; }catch(e){}
+  }
+  $('tkOpen').addEventListener('click',open);
+  var prevChange=HIP.onChange; HIP.onChange=function(){ if(typeof prevChange==='function') prevChange(); if(!HIP.isAdmin()){ preview=false; } renderLive(); };
+
+  renderLive();
+  HIP.read(PATH).then(function(d){ if(d){ ttk=d; if(!ttk.cards) ttk.cards=[]; } renderLive(); if(layer===1) showList(); }).catch(function(){});
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+</body>
+</html>

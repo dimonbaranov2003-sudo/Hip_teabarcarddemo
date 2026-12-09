@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, maximum-scale=1" name="viewport"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="ХиП Бар"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta content="#241611" name="theme-color"/>
+<title>Инвента бар</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#241611; --surface:#241811; --surface-2:#2C2015; --ink:#F4ECDF; --muted:#B49C89;
+    --line:rgba(200,138,78,0.28); --accent:#C88A4E; --accent-ink:#E8B57E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--bg);
+    background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-bar.jpg");
+    background-size:420px auto, 420px auto;
+    background-position:top center, top center;
+    background-repeat:repeat, repeat;
+    color:var(--ink);
+    font-family:'Manrope',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:48px;
+    min-height:100vh;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif;}
+
+  /* Скрытые радио, управляющие вкладками-фильтрами — работают даже без JS. */
+  .tab-radio{
+    position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0;
+    clip:rect(0 0 0 0); overflow:hidden; white-space:nowrap;
+  }
+
+  header.topbar{
+    border-bottom:1px solid var(--line);
+    padding:20px 16px 16px;
+  }
+  .brand{display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:10px; text-align:center;}
+  .brand h1{margin:0;}
+  .brand-logo{height:28px; width:auto; display:block;}
+  .brand .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.09em;
+    color:var(--accent); text-transform:uppercase;
+  }
+  .tagline{
+    display:block; text-align:center; font-family:'Manrope',sans-serif; font-size:.76rem;
+    color:var(--muted); line-height:1.5; margin:0 auto 16px; max-width:340px;
+  }
+
+  /* ---------- Вход по анимированному переходу с главной ---------- */
+  /* Логотип уже "долетел" на своё место и виден сразу — остальное содержимое
+     мягко проявляется вокруг него, без тёмного экрана поверх страницы. */
+  .tagline, .pills, main, footer{
+    transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);
+  }
+  .pills{ transition-delay:.06s; }
+  main{ transition-delay:.12s; }
+  footer{ transition-delay:.18s; }
+  html.entry-veil .tagline,
+  html.entry-veil .pills,
+  html.entry-veil main,
+  html.entry-veil footer{
+    opacity:0; transform:translateY(10px);
+  }
+
+  .pills{display:flex; flex-wrap:wrap; justify-content:center; gap:8px;}
+  .pill{
+    flex:0 0 auto; font-family:'Manrope',sans-serif; font-size:.76rem; font-weight:700;
+    padding:9px 14px; border-radius:9px; border:1.5px solid var(--line);
+    background:var(--surface); color:var(--ink); white-space:nowrap; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  @media (hover:hover){
+    .pill:hover{border-color:var(--accent);}
+  }
+
+  main{padding:26px 16px 8px; max-width:560px; margin:0 auto;}
+
+  .demo-box{
+    border:1.5px dashed var(--line); border-radius:18px;
+    padding:56px 22px 50px; text-align:center;
+    background:rgba(244,236,223,0.025);
+  }
+  .demo-eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:.66rem; letter-spacing:.13em;
+    text-transform:uppercase; color:var(--accent); margin:0 0 14px;
+  }
+  .demo-title{
+    font-family:'Fraunces',serif; font-weight:500; font-size:1.34rem;
+    color:var(--ink); margin:0 0 12px; letter-spacing:-.01em;
+  }
+  .demo-text{
+    font-family:'Manrope',sans-serif; font-size:.85rem; color:var(--muted);
+    line-height:1.6; max-width:300px; margin:0 auto;
+  }
+
+  /* ---------- Вкладки-фильтры на чистом CSS ---------- */
+  #tab-sets:checked ~ main .demo-panel:not([data-cat="sets"]){display:none;}
+  #tab-sets:checked ~ header label[for="tab-sets"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  #tab-cocktail:checked ~ main .demo-panel:not([data-cat="cocktail"]){display:none;}
+  #tab-cocktail:checked ~ header label[for="tab-cocktail"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  #tab-calc:checked ~ main .demo-panel:not([data-cat="calc"]){display:none;}
+  #tab-calc:checked ~ header label[for="tab-calc"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+
+  /* ---------- Подпись: тап "d.b wish" — контакты проявляются под ней ---------- */
+  .sig{border:none; padding:0; margin-top:8px; text-align:center;}
+  .sig-input{
+    position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0;
+    clip:rect(0 0 0 0); overflow:hidden; white-space:nowrap;
+  }
+  .sig-name{
+    display:inline-block; cursor:pointer; padding:4px 3px;
+    -webkit-tap-highlight-color:transparent;
+    transition:opacity .2s ease;
+  }
+  .sig-logo{height:24px; width:auto; display:block;}
+  @media (hover:hover){
+    .sig-name:hover{ opacity:.75; }
+  }
+  .sig-reveal{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    max-height:0; opacity:0; filter:blur(6px); transform:translateY(-4px) scale(.96);
+    overflow:hidden; pointer-events:none;
+    transition:max-height 1.15s cubic-bezier(.16,1,.3,1),
+               opacity 1.05s ease .12s,
+               filter 1.05s ease .12s,
+               transform 1.1s cubic-bezier(.16,1,.3,1) .08s;
+  }
+  .sig-input:checked ~ .sig-reveal{
+    max-height:70px; opacity:1; filter:blur(0); transform:translateY(0) scale(1);
+    pointer-events:auto; margin-top:6px;
+  }
+  .sig-tg{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:.8rem;
+    letter-spacing:.03em; color:var(--accent-ink); text-decoration:none;
+    border-bottom:1px dotted var(--line);
+  }
+  .sig-caption{
+    font-family:'Manrope',sans-serif; font-size:.66rem; color:var(--muted);
+    max-width:260px; line-height:1.45;
+  }
+  footer{
+    max-width:560px; margin:34px auto 0; padding:0 18px; color:var(--muted);
+    font-size:.74rem; line-height:1.5; text-align:center;
+  }
+
+  /* ---------- Премиксы Б/А: плашки как в чайной карте, в тёмной палитре ---------- */
+  #tab-premix:checked ~ main .demo-panel:not([data-cat="premix"]){display:none;}
+  #tab-premix:checked ~ header label[for="tab-premix"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  .cat-head{display:flex; align-items:center; gap:8px; margin:0 0 6px 2px;}
+  .cat-head .dot{width:10px; height:10px; border-radius:50%; background:var(--accent);}
+  .cat-head h2{font-size:1.08rem; font-weight:600; margin:0; letter-spacing:-.01em; color:var(--ink);}
+  .cat-head .n{font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--muted);}
+  .cat-note{font-size:.76rem; color:var(--muted); line-height:1.5; margin:0 2px 14px;}
+  details.card{
+    display:block; background:var(--surface); border:1px solid var(--line);
+    border-left:4px solid var(--dot); border-radius:8px; margin-bottom:9px; overflow:hidden;
+    transition:box-shadow .18s ease, transform .18s ease;
+  }
+  @media (hover:hover){ details.card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.35); transform:translateY(-1px);} }
+  summary.card-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    cursor:pointer; padding:12px 12px 10px; list-style:none; -webkit-tap-highlight-color:transparent;
+  }
+  summary.card-head::-webkit-details-marker{display:none;}
+  summary.card-head::marker{content:'';}
+  .card-name{font-family:'Fraunces',serif; font-size:1.02rem; font-weight:500; line-height:1.25;}
+  .prep-note{font-family:'Manrope',sans-serif; font-size:.76rem; font-weight:400; color:var(--muted); font-style:italic;}
+  .chev{font-family:'IBM Plex Mono',monospace; color:var(--muted); font-size:.85rem; transition:transform .15s ease; flex:0 0 auto;}
+  details.card[open] .chev{transform:rotate(180deg);}
+  .card-content{height:0; overflow:hidden; transition:height .32s cubic-bezier(.4,0,.2,1);}
+  details.card[open] .card-content{height:auto;}
+  .card-content-inner{overflow:hidden; contain:content;}
+  .badges{display:flex; flex-wrap:wrap; gap:5px; padding:0 12px 11px;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; font-weight:600;
+    color:var(--dot); border:1px solid var(--dot); border-radius:4px; padding:2px 7px;
+    background:color-mix(in srgb, var(--dot) 10%, transparent);
+  }
+  .ing-table{width:100%; border-collapse:collapse; font-size:.86rem;}
+  .ing-table th{
+    text-align:right; font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:.62rem;
+    color:var(--muted); padding:6px 8px; border-top:1px solid var(--line);
+    background:var(--surface-2); white-space:nowrap;
+  }
+  .ing-table th:first-child{text-align:left; padding-left:10px;}
+  .ing-table td{padding:8px; border-top:1px solid var(--line); vertical-align:top;}
+  .ing-table td:first-child{padding-left:10px;}
+  .ing-table tr:nth-child(odd) td{background:rgba(255,255,255,0.02);}
+  .ing-table tr.total td{font-weight:700; background:color-mix(in srgb, var(--dot) 9%, transparent);}
+  .ing-amt{font-family:'IBM Plex Mono',monospace; font-size:.82rem; text-align:right; white-space:nowrap; font-weight:500;}
+  .decor-box{margin:12px 12px 12px; padding:9px 11px; background:var(--surface-2); border-radius:6px; border:1px solid var(--line);}
+  .decor-title{font-family:'IBM Plex Mono',monospace; font-size:.64rem; font-weight:600; color:var(--dot); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;}
+  .decor-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px;}
+  .decor-list li{display:flex; justify-content:space-between; gap:10px; font-size:.83rem; line-height:1.4;}
+  .decor-val{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--muted); white-space:nowrap; text-align:right; flex:0 0 auto;}
+  .card-note{margin:0 12px 12px; font-size:.76rem; color:var(--muted); font-style:italic; line-height:1.45;}
+
+  /* аккуратные таблицы на узких экранах */
+  .ing-table{table-layout:fixed;}
+  .ing-table th, .ing-table td{overflow-wrap:anywhere;}
+  .ing-table th{white-space:normal; line-height:1.25; vertical-align:bottom;}
+  .ing-table th:first-child, .ing-table td:first-child{width:42%;}
+  .ing-table td:not(:first-child), .ing-table th:not(:first-child){padding-right:10px;}
+
+  /* ---------- Назад и переход между картами ---------- */
+  .brand{position:relative; --logo-h:28px;}
+  .back-btn{
+    position:absolute; left:-10px; top:calc((var(--logo-h) - 44px) / 2);
+    width:44px; height:44px; display:flex; align-items:center; justify-content:center;
+    color:var(--accent-ink); text-decoration:none; -webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease;
+  }
+  .back-btn svg{width:11px; height:19px; display:block; transition:opacity .55s cubic-bezier(.22,1,.36,1);}
+  .back-btn:active{transform:translateX(-2px);}
+  .nav-row{display:flex; justify-content:center; align-items:center; margin-top:2px;}
+  .nav-link{
+    display:inline-flex; align-items:center; gap:8px; padding:9px 12px;
+    color:var(--accent-ink); text-decoration:none; -webkit-tap-highlight-color:transparent;
+    transition:opacity .15s ease;
+  }
+  .nav-link:active{opacity:.5;}
+  .nav-logo{
+    display:block; height:14px; aspect-ratio:900/113; background-color:currentColor;
+    -webkit-mask:url("logo-chai-wide.png") center/contain no-repeat; mask:url("logo-chai-wide.png") center/contain no-repeat;
+  }
+  .nav-arr{font-family:'IBM Plex Mono',monospace; font-size:1rem; line-height:1;}
+  .foot-date{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--accent); margin-bottom:8px;
+  }
+  .nav-row{transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);}
+  html.entry-veil .nav-row{opacity:0; transform:translateY(10px);}
+  html.entry-veil .back-btn svg{opacity:0;}
+
+  /* ---------- Банкетный алкоголь ---------- */
+  .brand{--logo-h:24px;}
+  .brand-logo{height:24px;}
+  .brand-title{margin:0; font-family:'Fraunces',serif; font-weight:500; font-size:1.15rem; line-height:30px; letter-spacing:-.01em; color:var(--ink);}
+  .search{padding:0 0 12px;}
+  .search input{
+    width:100%; font:500 .95rem 'Manrope',sans-serif; color:var(--ink); background:var(--surface);
+    border:1.5px solid var(--line); border-radius:10px; padding:11px 14px; -webkit-appearance:none; appearance:none;
+  }
+  .search input::placeholder{color:var(--muted);}
+  .search input:focus{outline:none; border-color:var(--accent);}
+  .pills.scroll{flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;}
+  .pills.scroll::-webkit-scrollbar{display:none;}
+  button.pill{font-family:'Manrope',sans-serif;}
+  .pill.on{background:var(--accent); border-color:var(--accent); color:var(--bg);}
+  .search, .pills{transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);}
+  html.entry-veil .search{opacity:0; transform:translateY(10px);}
+  .demo-panel{margin-bottom:22px;}
+  .item{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+    background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--dot); border-radius:8px;
+    padding:11px 12px; margin-bottom:8px;
+  }
+  .it-main{display:flex; flex-direction:column; gap:3px; min-width:0;}
+  .it-name{font-family:'Fraunces',serif; font-size:1rem; font-weight:500; line-height:1.25;}
+  .it-sub{font-size:.68rem; color:var(--muted); line-height:1.35; opacity:.9;}
+  .it-sup{font-family:'Manrope',sans-serif; font-size:.86rem; font-weight:700; color:var(--accent-ink); line-height:1.25;}
+  .it-note{align-self:flex-start; margin-top:2px; font-family:'IBM Plex Mono',monospace; font-size:.64rem; font-weight:600; color:var(--accent-ink); border:1px solid var(--accent); border-radius:4px; padding:2px 6px;}
+  .it-price{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:.92rem; color:var(--accent-ink); white-space:nowrap; flex:0 0 auto;}
+  .empty{text-align:center; color:var(--muted); font-size:.85rem; padding:30px 0;}
+  .empty[hidden]{display:none;}
+  .item[hidden]{display:none !important;}
+
+  /* ---------- Инвента ---------- */
+  .brand{--logo-h:30px;}
+  .inv-meta{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 0 10px;}
+  .inv-meta input{font:500 .9rem 'Manrope',sans-serif; color:var(--ink); background:var(--surface); border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; width:100%; min-width:0; -webkit-appearance:none; appearance:none;}
+  .inv-meta input:focus{outline:none; border-color:var(--accent-ink);}
+  .inv-mode{display:flex; align-items:center; gap:10px; margin:0 0 16px; font-size:.8rem; color:var(--muted); line-height:1.35;}
+  .inv-mode input{width:20px; height:20px; accent-color:var(--accent-ink); flex:0 0 auto;}
+  .item{flex-wrap:wrap; align-items:center;}
+  .it-main{flex:1 1 120px; min-width:0;}
+  .inv-fields{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; flex:0 0 auto; align-items:flex-start;}
+  .inv-fld{display:flex; flex-direction:column; gap:3px; align-items:flex-end;}
+  .inv-fld label{font-family:'IBM Plex Mono',monospace; font-size:.56rem; letter-spacing:.04em; color:var(--muted);}
+  .inv-in{width:88px; font:600 1rem 'IBM Plex Mono',monospace; text-align:right; color:var(--ink); background:var(--bg); border:1.5px solid var(--line); border-radius:8px; padding:9px 10px; -webkit-appearance:none; appearance:none;}
+  .inv-in:focus{outline:none; border-color:var(--accent-ink); background:var(--surface);}
+  .inv-in.has{border-color:var(--accent-ink); background:var(--surface);}
+  .inv-row{display:flex; gap:6px; align-items:center;}
+  .inv-plus{width:36px; height:42px; font:700 1.2rem 'Manrope',sans-serif; line-height:1; color:var(--accent-ink); background:var(--surface); border:1.5px solid var(--line); border-radius:8px; padding:0; -webkit-tap-highlight-color:transparent;}
+  .inv-plus:active{background:var(--surface-2);}
+  .v-sum{min-height:.9rem; font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; color:var(--accent-ink);}
+  .inv-bd{display:none;} body.monthly .inv-bd{display:flex;}
+  .inv-tare-btn{align-self:flex-start; margin-top:4px; font:600 .7rem 'Manrope',sans-serif; color:var(--accent-ink); background:none; border:1px solid var(--accent); border-radius:6px; padding:3px 8px;}
+  .inv-tare{flex:1 0 100%; display:flex; gap:10px; align-items:flex-end; padding-top:10px; margin-top:10px; border-top:1px dashed var(--line);}
+  .inv-tare[hidden]{display:none;}
+  .inv-res{margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:.8rem; color:var(--accent-ink); padding-bottom:10px;}
+  .inv-reset{display:block; margin:8px auto 0; background:none; border:none; color:var(--muted); font:600 .78rem 'Manrope',sans-serif; text-decoration:underline; padding:10px;}
+  main{padding-bottom:130px;}
+  .inv-dock{position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; gap:12px; align-items:center; justify-content:space-between; padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(36,22,17,0), var(--bg) 38%);}
+  .inv-prog{font-family:'IBM Plex Mono',monospace; font-size:.74rem; color:var(--muted);}
+  .inv-send{font:700 .95rem 'Manrope',sans-serif; color:var(--bg); background:var(--accent-ink); border:none; border-radius:12px; padding:13px 20px; box-shadow:0 8px 18px -8px rgba(50,35,35,.55);}
+  .inv-modal{position:fixed; inset:0; z-index:100; background:rgba(40,28,28,.45); display:flex; align-items:flex-end; justify-content:center;}
+  .inv-modal[hidden]{display:none;}
+  .inv-sheet{width:100%; max-width:520px; background:var(--bg); border-radius:18px 18px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:10px;}
+  .inv-sheet h3{margin:0; font-family:'Fraunces',serif; font-weight:500; font-size:1.2rem;}
+  .inv-sheet p{margin:0 0 4px; font-size:.84rem; color:var(--muted); line-height:1.4; word-break:break-word;}
+  .inv-sheet button{font:700 .95rem 'Manrope',sans-serif; border-radius:12px; padding:13px; border:1.5px solid var(--accent-ink); background:var(--surface); color:var(--accent-ink);}
+  .inv-sheet button.main{background:var(--accent-ink); color:var(--bg);}
+  .inv-kp{position:fixed; left:0; right:0; bottom:0; z-index:90; background:var(--bg); border-top:1px solid var(--line); padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px)); box-shadow:0 -10px 24px -14px rgba(50,35,35,.5); user-select:none; -webkit-user-select:none;}
+  .inv-kp[hidden]{display:none;}
+  .kp-top{display:flex; align-items:center; gap:10px; padding:2px 4px 8px;}
+  .kp-name{flex:1; min-width:0; font-family:'Fraunces',serif; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .kp-sum{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:.85rem; color:var(--accent-ink);}
+  .kp-done{font:700 .85rem 'Manrope',sans-serif; color:var(--accent-ink); background:none; border:none; padding:6px 8px;}
+  .kp-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:7px;}
+  .kp-grid button{font:600 1.35rem 'IBM Plex Mono',monospace; height:50px; border-radius:11px; border:1px solid var(--line); background:var(--surface); color:var(--ink); touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
+  .kp-grid button:active{background:var(--surface-2);}
+  .kp-grid .op{color:var(--accent-ink); background:var(--surface-2);}
+  .kp-grid .next{grid-column:span 2; background:var(--accent-ink); color:var(--bg); border-color:var(--accent-ink); font:700 1rem 'Manrope',sans-serif;}
+  body.kp-open .inv-dock{display:none;}
+  body.kp-open main{padding-bottom:360px;}
+  .inv-in.act{border-color:var(--accent-ink); background:var(--surface); box-shadow:0 0 0 3px rgba(107,88,88,.2);}
+  /* ---------- Как в чайной карте: компактные позиции ---------- */
+  main{padding:14px 14px 130px;}
+  body.kp-open main{padding-bottom:300px;}
+  .search input{padding:9px 12px; font-size:.9rem; border-radius:9px;}
+  .pills.scroll{flex-wrap:wrap; overflow:visible; gap:7px;}
+  .pill{font-size:.68rem; padding:5px 9px; border-radius:7px; border:1.5px solid var(--line);}
+  .pill.on{border-color:var(--accent-ink);}
+  .cat-head{margin:0 0 10px 2px;}
+  .cat-head h2{font-size:1.08rem; font-weight:700; letter-spacing:-.01em;}
+  .cat-head .n{font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--muted);}
+  .demo-panel{margin-bottom:18px;}
+  .item{padding:8px 10px 8px 12px; margin-bottom:9px; border-radius:8px; align-items:center; gap:10px;}
+  .it-name{font-size:1.02rem; line-height:1.25;}
+  .inv-fields{gap:6px; align-items:center;}
+  .inv-fld{align-items:flex-end; gap:2px;}
+  .inv-in{width:76px; font-size:.92rem; padding:6px 9px; border-radius:7px;}
+  .inv-in::placeholder{color:var(--muted); opacity:.55; font-weight:500;}
+  .v-sum{min-height:0; font-size:.7rem;}
+  .inv-mode{font-size:.76rem; margin:0 0 14px;}
+  .inv-send{padding:11px 18px; font-size:.9rem;}
+  .kp-grid{gap:6px;} .kp-grid button{height:44px; font-size:1.2rem;}
+  .kp-top{padding:0 4px 6px;}
+  .it-expr{display:block; margin-top:3px; font-family:'IBM Plex Mono',monospace; font-size:.74rem; font-weight:600; color:var(--accent-ink); line-height:1.35; word-break:break-word;}
+  .it-expr:empty{display:none;}
+  .kp-line{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding:2px 6px 10px; min-height:32px;}
+  .kp-expr{flex:1; min-width:0; max-height:3.9em; overflow-y:auto; font:600 1.15rem/1.3 'IBM Plex Mono',monospace; word-break:break-all; color:var(--ink);}
+  .kp-expr:empty::before{content:'введите число'; font-family:'Manrope',sans-serif; font-size:.85rem; font-weight:500; color:var(--muted); opacity:.7;}
+  .kp-sum{font-size:1.15rem; font-weight:700; white-space:nowrap;}
+  body.kp-open main{padding-bottom:340px;}
+  .inv-sheet .hint{font-size:.76rem; color:var(--muted); margin:0;}
+  .brand-title{font-family:'Manrope',sans-serif; font-weight:800; font-size:20px; line-height:30px; letter-spacing:.02em; text-transform:uppercase; color:#F4ECDF;}
+
+  /* ================= ДИЗАЙН-СИСТЕМА: общая для всех страниц ================= */
+  :root{--sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --h-ctl:46px; --h-pill:30px; --pad-x:16px;}
+  header.topbar{padding:var(--sp-5) var(--pad-x) var(--sp-3);}
+  .brand{gap:var(--sp-2); margin-bottom:var(--sp-3);}
+  .brand h1{margin:0; height:32px; display:flex; align-items:center; justify-content:center;}
+  .brand-logo{height:var(--logo-h); width:auto; display:block;}
+  .brand-title{line-height:32px;}
+  .back-btn{top:-6px;}
+  .nav-row{margin:0;}
+  .search-row, .search{position:relative; margin:0 0 var(--sp-3); padding:0;}
+  .search::before{content:'⌕'; position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:1.2rem; font-weight:700; color:var(--accent-ink); pointer-events:none;}
+  #search, #ingSearch, .search input{width:100%; height:var(--h-ctl); padding:0 14px 0 42px; border-radius:var(--r-md); border:1.5px solid var(--accent); background:var(--surface); color:var(--ink); font:600 1rem 'Manrope',sans-serif; box-sizing:border-box; outline:none; -webkit-appearance:none; appearance:none;}
+  #search:focus, #ingSearch:focus, .search input:focus{border-color:var(--accent-ink); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);}
+  .pills, .pills.scroll{display:flex; flex-wrap:wrap; justify-content:flex-start; gap:var(--sp-2); overflow:visible; padding:0;}
+  .pill, button.pill{display:inline-flex; align-items:center; gap:6px; height:var(--h-pill); padding:0 12px; border-radius:var(--r-sm); font:700 .72rem 'Manrope',sans-serif; box-sizing:border-box; border:1.5px solid var(--dot,var(--line)); background:var(--surface); color:var(--ink);}
+  main{padding:var(--sp-4) var(--pad-x) var(--sp-6); max-width:560px; margin:0 auto;}
+  .cat-head{display:flex; align-items:center; gap:var(--sp-2); margin:0 2px var(--sp-3);}
+  .cat-head h2{margin:0; font-size:1.08rem; font-weight:700; letter-spacing:-.01em;}
+  .cat-note{font-size:.78rem; line-height:1.45; margin:0 2px var(--sp-3);}
+  section.category, .demo-panel{margin-bottom:var(--sp-5);}
+  details.card, .group, .item, .ing-hit{border-radius:var(--r-md); margin-bottom:10px; border-left-width:4px;}
+  summary.card-head{padding:var(--sp-3) 14px;}
+  .item{padding:var(--sp-3) 14px;}
+  .group-title{padding:var(--sp-3) 14px 4px;}
+  .badges{padding:0 14px var(--sp-3);}
+  .decor-box{margin:14px 14px 14px;}
+  .ing-table th:first-child, .ing-table td:first-child, .group th:first-child, .group td:first-child{padding-left:14px;}
+  .ing-table th:last-child, .ing-table td:last-child, .group th:last-child, .group td:last-child{padding-right:14px;}
+  .inv-send, .sc-go{height:var(--h-ctl); padding:0 20px; border-radius:var(--r-md); font:700 .9rem 'Manrope',sans-serif;}
+  .scale-btn{height:40px; padding:0 16px; border-radius:var(--r-md);}
+  .sc-chip{height:42px; padding:0 14px; border-radius:var(--r-md);}
+  .inv-sheet button, .sc-x{border-radius:var(--r-md);}
+  .inv-sheet button{height:var(--h-ctl); padding:0 14px;}
+  .inv-sheet, .sc-sheet{border-radius:var(--r-xl) var(--r-xl) 0 0;}
+  .brand-title{font-size:20px;}
+  main{padding-bottom:130px;}
+  .item{padding:10px 14px;}
+  /* ================= Инвента бар ================= */
+  .item{padding:6px 10px 6px 14px; margin-bottom:8px; gap:8px; align-items:center; flex-wrap:nowrap;}
+  .it-name{font-size:.98rem; line-height:1.22;}
+  .it-main{flex:1 1 0; min-width:0;}
+  .fld2{display:flex; align-items:center; gap:6px; flex:0 0 auto;}
+  .inv-in{width:84px; height:34px; padding:0 9px; font-size:.9rem; border-radius:var(--r-sm);}
+  .u{flex:0 0 26px; font:600 .68rem 'IBM Plex Mono',monospace; color:var(--muted);}
+  .split-btn{align-self:flex-start; text-align:left; margin-top:3px; padding:0; background:none; border:none; color:var(--accent-ink); font:600 .72rem 'Manrope',sans-serif; text-decoration:underline; text-underline-offset:2px;}
+  .item.grp{display:block; padding:8px 10px 10px 14px;}
+  .grp-head{display:flex; align-items:center; gap:8px;}
+  .tot-v{min-width:84px; text-align:right; font:600 .95rem 'IBM Plex Mono',monospace; color:var(--accent-ink);}
+  .subs{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+  .sub{display:grid; grid-template-columns:1fr 30px; align-items:center; gap:4px 6px; padding-bottom:6px; border-bottom:1px dashed var(--line);}
+  .sub:last-child{border-bottom:none; padding-bottom:0;}
+  .sub-line{grid-column:1 / -1; display:flex; align-items:center; gap:6px;}
+  .sub-n{min-width:0; width:100%; height:34px; padding:0 10px; font:500 .88rem 'Manrope',sans-serif; color:var(--ink); background:var(--bg); border:1.5px solid var(--line); border-radius:var(--r-sm); -webkit-appearance:none; appearance:none;}
+  .sub-n:focus{outline:none; border-color:var(--accent-ink);}
+  .sub-n::placeholder{color:var(--muted); opacity:.7;}
+  .sub-x{flex:0 0 30px; height:34px; padding:0; background:none; border:none; color:var(--muted); font:400 1.3rem/1 'Manrope',sans-serif;}
+  .sub-expr{flex:1 1 auto; padding-left:6px; font:600 .72rem 'IBM Plex Mono',monospace; color:var(--accent-ink); line-height:1.3; padding-left:2px;}
+  .sub-expr:empty{display:none;}
+  .grp-actions{display:flex; gap:16px; margin-top:8px;}
+  .grp-actions button{padding:2px 0; background:none; border:none; color:var(--accent-ink); font:600 .74rem 'Manrope',sans-serif; text-decoration:underline; text-underline-offset:2px;}
+  .send-stock{display:block; width:100%; height:var(--h-ctl); margin:18px 0 0; border-radius:var(--r-md); border:1.5px solid var(--accent-ink); background:var(--surface); color:var(--accent-ink); font:700 .9rem 'Manrope',sans-serif;}
+  .clear-all{display:block; margin:18px auto 0; padding:10px; background:none; border:none; color:var(--muted); font:600 .76rem 'Manrope',sans-serif; text-decoration:underline;}
+  .demo-panel{margin-bottom:16px;}
+</style>
+<style id="nx">
+  /* ===== Вид «как в Notion»: плоские строки, чёткие разделители, маленькие скругления. Цвета и фоны — прежние. ===== */
+  :root{
+    --nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    --r-sm:4px; --r-md:6px; --r-lg:8px; --r-xl:10px; --h-ctl:40px; --h-pill:28px;
+    --row:rgba(244,236,223,.05); --row-line:rgba(232,181,126,.26); --field:rgba(244,236,223,.07);
+  }
+  *{font-family:var(--nf) !important; letter-spacing:normal;}
+  body{font-variant-numeric:tabular-nums;}
+  header.topbar{border-bottom:1px solid var(--row-line);}
+
+  /* поиск */
+  #search, #ingSearch, .search input{height:40px; padding-top:0; padding-bottom:0; border:0; border-radius:6px; background:var(--field); box-shadow:inset 0 0 0 1px var(--row-line); font-weight:400; font-size:.95rem; color:var(--ink);}
+  #search:focus, #ingSearch:focus, .search input:focus{border:0; box-shadow:0 0 0 2px var(--accent);}
+  #search::placeholder, #ingSearch::placeholder, .search input::placeholder{font-weight:400;}
+  .search::before, .search-row::before{color:var(--muted); font-weight:400;}
+
+  /* фильтры — «теги» */
+  .pill, button.pill{height:28px; padding:0 11px; border:0; border-radius:4px; background:var(--field); color:var(--ink); font-weight:500; font-size:.8rem; display:inline-flex; align-items:center;}
+  .pill.on{background:var(--accent); color:var(--bg);}
+  #tab-sets:checked ~ header label[for="tab-sets"], #tab-cocktail:checked ~ header label[for="tab-cocktail"], #tab-calc:checked ~ header label[for="tab-calc"], #tab-premix:checked ~ header label[for="tab-premix"]{border:0;}
+
+  /* разделы */
+  .cat-head{margin:6px 2px 8px;}
+  .cat-head h2{font-size:1.2rem; font-weight:700; letter-spacing:-.01em;}
+  .cat-head .dot{width:8px; height:8px;}
+  .cat-head .n{font-size:.8rem;}
+  .cat-note{margin:0 2px 10px;}
+
+  /* строки списка: сплошные, с отчётливой линией между ними и цветной меткой слева */
+  details.card, .item{background:var(--row); border:0; border-bottom:1px solid var(--row-line); border-left:3px solid var(--dot,var(--accent)); border-radius:0; margin:0; box-shadow:none; transform:none;}
+  details.card:hover{box-shadow:none; transform:none;}
+  .demo-panel{margin-bottom:22px;}
+  .demo-panel > :is(details.card,.item):first-of-type{border-top:1px solid var(--row-line); border-top-left-radius:6px;}
+  .cat-head ~ :is(details.card,.item):last-of-type{border-bottom-left-radius:6px;}
+  summary.card-head{padding:11px 12px;}
+  .card-name{font-weight:600; font-size:.98rem;}
+  .prep-note{font-style:normal; font-weight:400;}
+  .chev{color:var(--muted);}
+  .badges{padding:0 12px 10px;}
+  .badge{border:0; border-radius:3px; padding:1px 7px; font-weight:500; font-size:.7rem; background:color-mix(in srgb, var(--dot) 20%, transparent);}
+  .ing-table th{font-weight:500; text-transform:none; letter-spacing:0; background:rgba(244,236,223,.06); border-top:1px solid var(--row-line);}
+  .ing-table td{border-top:1px solid var(--row-line);}
+  .ing-table tr:nth-child(odd) td{background:rgba(244,236,223,.035);}
+  .decor-box{border-radius:6px; background:rgba(244,236,223,.05); border:1px solid var(--row-line);}
+  .decor-title{text-transform:none; letter-spacing:0; font-weight:600; font-size:.72rem;}
+
+  /* позиции банкетного меню */
+  .item{padding:10px 12px; gap:14px; align-items:center;}
+  .it-name{font-weight:600; font-size:.98rem; color:var(--ink);}
+  .it-sup{display:inline-block; align-self:flex-start; margin-top:2px; padding:0 6px; border-radius:3px; background:rgba(244,236,223,.1); color:var(--ink); font-weight:500; font-size:.72rem; line-height:1.5;}
+  .it-sub{font-size:.72rem; color:var(--muted); opacity:1;}
+  .it-note{margin-top:3px; padding:0 6px; border:0; border-radius:3px; background:color-mix(in srgb, var(--accent) 24%, transparent); color:var(--accent-ink); font-weight:500; font-size:.68rem; line-height:1.55;}
+  .it-price{font-weight:600; font-size:.9rem; color:var(--accent-ink);}
+
+  /* калькулятор и пересчёт */
+  .seg{border-radius:8px; background:var(--row); border-color:var(--row-line);}
+  .seg-btn{border-radius:6px; font-weight:500;}
+  .calc-box{border-radius:8px; background:var(--row); border-color:var(--row-line);}
+  .calc-label, .calc-info{text-transform:none; letter-spacing:0;}
+  .step-btn, .num-in, .size-btn, .rm-open, .add-open, .calc-reset, .scale-btn, .scale-banner, .chip{border-radius:6px; border-color:var(--row-line);}
+  .size-btn, .step-btn, .chip{background:var(--field);}
+  .result{border-radius:6px; border-color:var(--row-line);}
+  .res-num{font-weight:700;}
+  .sc-sheet{border-radius:12px 12px 0 0; border-color:var(--row-line);}
+  .sc-chip, .sc-custom input, .sc-go{border-radius:6px;}
+  .sc-chip{border-width:1px; border-color:var(--row-line); background:var(--field);}
+  .sc-chip.on{background:var(--accent); border-color:var(--accent);}
+  .sc-sheet h3{font-weight:700;}
+  .scale-btn{border-width:1px;}
+  .foot-date, .tagline{letter-spacing:0;}
+</style>
+<style id="nx-inv">
+  .inv-meta input{border:1px solid var(--row-line); border-radius:6px; background:var(--field); font-weight:400;}
+  .inv-meta input:focus{border-color:var(--accent);}
+  .inv-in{border:1px solid var(--row-line); border-radius:6px; background:var(--field); font-weight:600;}
+  .inv-in.has, .inv-in:focus, .inv-in.act{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); box-shadow:none;}
+  .inv-plus{border:1px solid var(--row-line); border-radius:6px; background:var(--field);}
+  .inv-fld label{text-transform:none; letter-spacing:0;}
+  .inv-tare{border-top:1px solid var(--row-line);}
+  .inv-tare-btn{border-width:1px; border-color:var(--row-line); border-radius:4px;}
+  .inv-kp{border-top:1px solid var(--row-line);}
+  .inv-dock{border-top:0;}
+  .inv-send{border-radius:6px; background:var(--accent); font-weight:600;}
+  .inv-sheet{border-radius:12px 12px 0 0; border-top:1px solid var(--row-line);}
+  .inv-sheet button{border-radius:6px; border-width:1px; border-color:var(--row-line); font-weight:500;}
+  .inv-sheet button.main{background:var(--accent); border-color:transparent; color:var(--bg); font-weight:600;}
+  .inv-sheet h3{font-weight:700;}
+  .inv-kp button{border-radius:6px;}
+  .clear-all{border-radius:6px; min-height:36px;}
+  .split-btn{min-height:32px; padding:0; margin-top:0;}
+  .it-expr{color:var(--accent-ink);}
+</style>
+<style id="nx2">
+  /* ===== Шаг 2: системный шрифт, ещё ближе к Notion ===== */
+  :root{--nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;}
+  body{line-height:1.45;}
+  /* жирное — названия; тонкое — составы и описания */
+  .card-name, .it-name, .group-title, .bq-it .nm, .bq-res .mn b, .bq-ev-h .d, .cat-head h2, .rest-name, .ix-head{font-weight:600;}
+  .prep-note, .ing-name, .ing-table td, .group td, .decor-name, .decor-list li, .it-sub, .bq-it .sb, .bq-ev-h .tt, .cat-note, .group-title .note{font-weight:400;}
+  .ing-amt, .decor-val{font-weight:500;}
+  .it-sup, .bq-grp, .bq-qty{font-weight:600;}
+  .bq-qty{font-weight:700;}
+  .badge, .it-note, .bq-when{font-weight:600;}
+
+  /* строки без цветных полос слева — как в базе Notion; цвет остаётся в заголовках и тегах */
+  details.card, .item, .group{border-left:0; border-radius:0; padding-left:0;}
+  details.card > summary.card-head{padding-left:4px;}
+  .item{padding-left:4px;}
+  .group-title{padding-left:4px;}
+  .badges{padding-left:4px;}
+  .cat-head .dot{width:10px; height:10px; border-radius:3px;}
+  .bq-res{border-left:0; padding-left:4px;}
+  .bq-ev{border-left:1px solid var(--row-line);}
+
+  /* стрелка раскрытия: ▸ → ▾ */
+  .chev{font-size:0 !important; width:18px; text-align:center;}
+  .chev::before{content:'▸'; font-size:.8rem; display:inline-block; color:var(--muted); transition:transform .15s ease;}
+  details.card[open] .chev{transform:none !important;}
+  details.card[open] .chev::before{transform:rotate(90deg);}
+
+  /* подсказки — «выноска» */
+  .cat-note{background:var(--row); border-radius:6px; padding:9px 12px; margin:0 0 10px; color:var(--muted);}
+
+  /* таблицы составов: полная сетка линий, как в таблице Notion */
+  .ing-table, .group table{border:1px solid var(--row-line); border-radius:4px; border-collapse:separate; border-spacing:0; overflow:hidden;}
+  .ing-table td, .ing-table th, .group td, .group th{border-top:0 !important; border-bottom:1px solid var(--row-line);}
+  .ing-table tr:last-child td, .group tr:last-child td{border-bottom:0;}
+  .ing-table td + td, .ing-table th + th, .group td + td, .group th + th{border-left:1px solid var(--row-line);}
+  .ing-table td:first-child{padding-left:10px;}
+  .ing-table th, .group th{font-weight:600; color:var(--muted);}
+  .ing-table tr.total td{font-weight:700;}
+  .card-content-inner{padding:0 10px 10px;}
+  .decor-box{margin:10px 0 0;}
+  .badges{padding:0 0 10px;}
+  .card-note{margin:8px 0 0;}
+
+  /* поля и кнопки: плоские, тонкая рамка */
+  .pill, button.pill{box-shadow:none;}
+  .bq-btn, .scale-btn, .seg-btn, .size-btn, .step-btn, .chip, .add-open, .calc-reset, .inv-send, .inv-sheet button{box-shadow:none;}
+  .bq-top, header.topbar{backdrop-filter:none;}
+
+  /* банкеты */
+  .bq-grp{background:transparent; padding-left:14px; color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em;}
+  .bq-it .nm{font-size:.96rem;}
+  .bq-qty{background:color-mix(in srgb, var(--accent) 22%, transparent); border-radius:4px;}
+</style>
+<style id="nx3">
+  /* ===== Шаг 3: списки от края до края, как в Notion. Цвета и фоны — прежние ===== */
+  :root{--bleed:16px;}
+  details.card, .item, .group{margin-left:calc(-1 * var(--bleed)); margin-right:calc(-1 * var(--bleed)); border-left:0; border-right:0; border-radius:0;}
+  details.card > summary.card-head{padding:12px var(--bleed);}
+  details.card > summary.card-head:active{background:rgba(128,128,128,.12);}
+  .item{padding:11px var(--bleed);}
+  .group-title{padding:12px var(--bleed) 4px;}
+  .card-content-inner{padding:0 0 12px;}
+  .badges{padding:0 var(--bleed) 10px;}
+  .decor-box{margin:12px var(--bleed) 0;}
+  .card-note{margin:8px var(--bleed) 0;}
+  .ing-table, .group table{border-left:0; border-right:0; border-radius:0;}
+  .ing-table td:first-child, .ing-table th:first-child, .group td:first-child, .group th:first-child{padding-left:var(--bleed);}
+  .ing-table td:last-child, .ing-table th:last-child, .group td:last-child, .group th:last-child{padding-right:var(--bleed);}
+  .inv-tare{margin-left:0;}
+
+  /* банкеты: карточка и строки — во всю ширину */
+  .bq-ev{margin:0 calc(-1 * var(--bleed)) 12px; border-left:0; border-right:0; border-radius:0;}
+  .bq-ev-h{padding:11px var(--bleed);}
+  .bq-ev-h:active{background:rgba(128,128,128,.12);}
+  .bq-grp{padding:10px var(--bleed) 4px;}
+  .bq-it{padding:9px var(--bleed);}
+  .bq-it.ed{padding:10px var(--bleed);}
+  .bq-edit{padding:12px var(--bleed);}
+  .bq-col .bq-act{padding:10px var(--bleed);}
+  .bq-col .bq-edit + .bq-act{padding-top:0;}
+  .bq-res{margin:0 calc(-1 * var(--bleed)); padding:10px var(--bleed);}
+  .bq-empty{padding-left:var(--bleed); padding-right:var(--bleed);}
+  details.bq-past > summary{margin-left:2px;}
+</style>
+<style id="nx4">
+  /* ===== Шаг 4: цветные метки категорий, крупнее фильтры, читаемее мелкий текст ===== */
+  details.card, .item, .group{border-left:3px solid var(--dot,transparent);}
+  details.card > summary.card-head{padding-left:calc(var(--bleed) - 3px);}
+  .item{padding-left:calc(var(--bleed) - 3px);}
+  .group-title{padding-left:calc(var(--bleed) - 3px);}
+  .bq-res{border-left:3px solid var(--dot,transparent); padding-left:calc(var(--bleed) - 3px);}
+
+  /* фильтры — удобнее попадать пальцем */
+  .pill, button.pill{height:36px; padding:0 14px; font-size:.86rem;}
+  .pills, .pills.scroll{gap:8px;}
+  .bq-chip{height:36px; padding:0 13px; font-size:.86rem;}
+  .pill .n{font-size:.74rem;}
+
+  /* мелкий текст крупнее и контрастнее */
+  .it-sub, .bq-it .sb{font-size:.78rem;}
+  .it-sup{font-size:.78rem;}
+  .it-note, .bq-it .sb b{font-size:.74rem;}
+  .prep-note, .card-note, .cat-note, .group-title .note{font-size:.82rem;}
+  .ing-table th, .group th{font-size:.72rem;}
+  .ing-table td, .group td{font-size:.9rem;}
+  .decor-list li{font-size:.88rem;}
+  .decor-val{font-size:.82rem;}
+  .badge{font-size:.76rem;}
+  .bq-ev-h .c, .bq-lbl{font-size:.8rem;}
+  .bq-grp{font-size:.74rem;}
+  .inv-fld label{font-size:.68rem;}
+  .inv-prog{font-size:.8rem;}
+  .count, #count{font-size:.8rem;}
+  :root{--muted:#C9B4A2;}
+</style>
+<style id="nx-send">
+  .send-stock{height:40px; border:1px solid var(--row-line); border-radius:6px; background:var(--field); color:var(--accent-ink); font-weight:600; font-size:.9rem; margin:16px 0 0; box-shadow:none;}
+  .send-stock:active{background:color-mix(in srgb, var(--accent) 16%, transparent);}
+</style>
+  <style id="nx-dock">
+  /* нижняя кнопка без панели: по центру, прогресс — в конце списка */
+  .inv-dock{background:none !important; border:0 !important; justify-content:center; padding:0 16px calc(14px + env(safe-area-inset-bottom,0px)); pointer-events:none;}
+  .inv-dock .inv-send{pointer-events:auto; min-width:180px; box-shadow:0 6px 18px rgba(0,0,0,.45);}
+  body{padding-bottom:64px;}
+  p.inv-prog{margin:14px 0 0; text-align:center; font:400 .72rem 'IBM Plex Mono',monospace; color:var(--muted);}
+    /* iOS приближает страницу при фокусе на поле со шрифтом меньше 16px и потом сдвигает её вбок — шрифт полей 16px, горизонтальный сдвиг запрещён */
+  html,body{overflow-x:hidden; overflow-x:clip; max-width:100%;}
+  input,select,textarea{font-size:16px !important;}
+</style>
+<style id="nx-sv">
+  /* ===== сверка и пересчёт: те же плоские кнопки 40px, те же поля ===== */
+  #tools{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 8px;}
+  .tool-btn{display:block; width:100%; height:40px; padding:0 4px; border:1px solid var(--row-line); border-radius:6px; background:var(--field); color:var(--accent-ink); font:600 .86rem 'Manrope',system-ui,sans-serif; box-shadow:none; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:clip;}
+  .tool-btn:active{background:color-mix(in srgb, var(--accent) 16%, transparent);}
+  .tool-btn.main{background:var(--accent); border-color:transparent; color:var(--bg);}
+  .tool-btn:disabled{opacity:.45;}
+  .adm-only{display:none !important;} body.hip-admin .adm-only{display:block !important; grid-column:1/-1;}
+  .bl-list{max-height:36vh; overflow:auto; margin:0 0 4px; font-size:.78rem; line-height:1.4; color:var(--muted);}
+  .bl-list b{display:block; margin:8px 0 2px; color:var(--ink,inherit); font-weight:600;}
+  .bl-list div{padding:1px 0; word-break:break-word;}
+  .sv-status{margin:0 0 12px; font-size:.78rem; line-height:1.45; color:var(--muted);}
+  .sv-status button{padding:2px 0 2px 6px; background:none; border:0; color:var(--accent-ink); font:600 .78rem 'Manrope',system-ui,sans-serif; text-decoration:underline; text-underline-offset:2px;}
+  .item.has-sv, .item.rc-it{flex-wrap:wrap;}
+  .item.grp .sv{margin-top:8px;}
+  .cm{flex:0 0 100%; min-width:0;}
+  .item.grp .cm{margin-top:6px;}
+  .cm .cm-btn{margin:0; padding:2px 0;}
+  .cm .cm-in{display:block; width:100%; box-sizing:border-box;}
+  .cm [hidden]{display:none !important;}
+  .sv{flex:0 0 100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px;}
+  .sv-b{height:40px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0 4px; border:1px solid var(--row-line); border-radius:6px; background:var(--field); color:var(--muted); min-width:0; box-shadow:none;}
+  .sv-b .l{font:600 .68rem/1.1 'Manrope',system-ui,sans-serif;}
+  .sv-b .v{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 .84rem/1.1 'IBM Plex Mono',monospace; color:var(--ink);}
+  .sv-b.on{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent);}
+  .sv-b.on .l{color:var(--accent-ink);}
+  /* пересчёт */
+  #rcView[hidden]{display:none;}
+  .rc-mode .search, .rc-mode #pills, .rc-mode #tools, .rc-mode #svStatus, .rc-mode #list, .rc-mode #empty, .rc-mode #sendStock, .rc-mode #clearAll, .rc-mode #prog, .rc-mode .inv-dock{display:none !important;}
+  .rc-head{display:flex; align-items:center; gap:10px; margin:0 0 4px;}
+  .rc-head h2{margin:0; font-size:1.2rem; font-weight:700;}
+  .rc-sub{margin:0 0 12px; font-size:.8rem; line-height:1.45; color:var(--muted);}
+  .rc-doc{display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin:0 0 14px;}
+  .rc-doc label{display:flex; flex-direction:column; gap:4px; min-width:0; font-size:.72rem; color:var(--muted);}
+  .rc-doc input, #rcQ{display:block; width:100%; height:40px; padding:0 10px; box-sizing:border-box; border:1px solid var(--row-line); border-radius:6px; background:var(--field); color:var(--ink); font-family:'Manrope',system-ui,sans-serif; font-weight:600; outline:none; -webkit-appearance:none; appearance:none; min-width:0;}
+  .rc-doc input:focus, #rcQ:focus{border-color:var(--accent);}
+  .rc-doc input::placeholder, #rcQ::placeholder{color:var(--muted); opacity:.7; font-weight:500;}
+  .rc-cnt{margin:12px 0 8px; font:400 .76rem 'IBM Plex Mono',monospace; color:var(--muted);}
+  .rc-it .sv-cap{font-size:.78rem; line-height:1.3; color:var(--muted);}
+  .rc-it .rc-note{flex:0 0 100%; width:100%; box-sizing:border-box;}
+  #rcRes{margin:8px calc(-1 * var(--bleed,16px)) 0;}
+  .rc-pick{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:40px; padding:6px var(--bleed,16px); text-align:left; border:0; border-bottom:1px solid var(--row-line); border-radius:0; background:var(--row); color:var(--ink); font:500 .9rem/1.25 'Manrope',system-ui,sans-serif; box-shadow:none;}
+  .rc-pick:active{background:color-mix(in srgb, var(--accent) 16%, transparent);}
+  .rc-pick .nm{min-width:0; overflow-wrap:anywhere;}
+  .rc-pick .pk{flex:0 0 auto; font:600 .72rem 'IBM Plex Mono',monospace; color:var(--muted);}
+  .rc-none{margin:8px 0 0; font-size:.8rem; color:var(--muted);}
+  .rc-act{display:grid; gap:8px; margin-top:16px;}
+</style>
+</head>
+<body>
+<script>
+(function(){
+  // Если пришли по анимированному переходу с главной — логотип уже на месте,
+  // его не прячем вообще. Прячем только остальное содержимое (класс на <html>,
+  // задаётся синхронно до первой отрисовки) и мягко проявляем его чуть позже —
+  // без единого тёмного кадра поверх страницы.
+  var entering = false;
+  try{ entering = sessionStorage.getItem('fly:inventory-bar.html') === '1'; sessionStorage.removeItem('fly:inventory-bar.html'); }catch(e){}
+  if(entering){
+    document.documentElement.classList.add('entry-veil');
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function reveal(){ document.documentElement.classList.remove('entry-veil'); }
+    if(reduceMotion){ reveal(); }
+    else{
+      window.addEventListener('load', function(){
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(reveal, 90); }); });
+      });
+    }
+  }
+})();
+</script>
+<header class="topbar">
+<div class="brand">
+<a class="back-btn" id="backBtn" href="index.html" data-nav="home" aria-label="В меню"><svg viewBox="0 0 11 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9.5l7.5 8"/></svg></a>
+<h1 class="brand-title">Инвента бар</h1>
+</div>
+<div class="search"><input id="q" type="search" placeholder="Поиск позиции" autocomplete="off" enterkeyhint="search"/></div>
+<nav class="pills scroll" id="pills">
+<button class="pill on" type="button" data-cat="all">Все</button>
+<button class="pill" type="button" data-cat="strong">Крепкое</button>
+<button class="pill" type="button" data-cat="wine">Вино</button>
+<button class="pill" type="button" data-cat="beer">Пиво</button>
+<button class="pill" type="button" data-cat="soft">Б/А</button>
+<button class="pill" type="button" data-cat="bar">Бар</button>
+<button class="pill" type="button" data-cat="food">Продукты</button>
+<button class="pill" type="button" data-cat="pf">П/Ф</button>
+</nav>
+</header>
+<main id="app">
+<div id="tools"><button class="tool-btn" id="rcOpen" type="button">Пересчёт</button><button class="tool-btn" id="svLoad" type="button">Загрузить сверку</button><button class="tool-btn adm-only" id="blLoad" type="button">Загрузить новый бланк</button><input type="file" id="blFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden/><input type="file" id="svFile" accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden/></div>
+<p class="sv-status" id="svStatus"></p>
+<div id="list"></div>
+<p class="empty" id="empty" hidden>Ничего не найдено</p>
+<button class="send-stock" id="sendStock" type="button">Отправить в общие остатки</button>
+<button class="clear-all" id="clearAll" type="button">Очистить всё</button>
+<datalist id="ttk-names"></datalist>
+<p class="inv-prog" id="prog"></p>
+<section id="rcView" hidden>
+  <div class="rc-head"><h2>Пересчёт бара</h2></div>
+  <p class="rc-sub">По регламенту — до 15 позиций на выбор. Номер и дату с временем вписываешь сам.</p>
+  <div class="rc-doc">
+    <label>Номер документа<input id="rcNo" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/></label>
+    <label>Дата и время<input id="rcDt" type="text" placeholder="06.12.2026 начало смены" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/></label>
+  </div>
+  <div id="rcList"></div>
+  <p class="rc-cnt" id="rcCnt"></p>
+  <div id="rcAdd"><input id="rcQ" type="text" placeholder="Найти позицию и добавить" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"/><div id="rcRes"></div></div>
+  <div class="rc-act"><button class="tool-btn main" id="rcBuild" type="button">Собрать пересчёт</button><button class="tool-btn" id="rcBack" type="button">Назад к инвенте</button></div>
+  <button class="clear-all" id="rcClear" type="button">Очистить пересчёт</button>
+</section>
+</main>
+<div class="inv-dock"><button class="inv-send" id="send" type="button">Собрать бланк</button></div>
+<div class="inv-modal" id="modal" hidden><div class="inv-sheet" id="sheet"></div></div>
+<footer class="sig">
+  <input type="checkbox" id="sig-toggle" class="sig-input"/>
+  <label for="sig-toggle" class="sig-name"><img alt="d.b wish" class="sig-logo" src="sig-wish-dark.png"/></label>
+  <div class="sig-reveal">
+    <a class="sig-tg" href="https://t.me/wish_adc" target="_blank" rel="noopener">@wish_adc</a>
+  </div>
+</footer>
+<script src="core.js"></script>
+<script>
+(function(){
+  var BLANK=[{"g":"ПРОЧЕЕ","cat":"bar","s":0,"req":false,"items":[{"c":"203723","n":"Разовый товар","u":"шт","r":9,"s":0,"sp":false},{"c":"2046822","n":"Разовый товар2","u":"шт","r":10,"s":0,"sp":false}]},{"g":"ТОВАРЫ БАР","cat":"bar","s":0,"req":true,"items":[{"c":"00995","n":"Варенье в асс","u":"кг","r":11,"s":0,"sp":true},{"c":"66165566","n":"Вино игристое б/а Абрау Лайт Зеро Абрау Дюрсо 0,75","u":"л","r":12,"s":0,"sp":false},{"c":"00979","n":"Горячий шоколад","u":"кг","r":13,"s":0,"sp":false},{"c":"2050450","n":"Дрип пакеты с кофе фильтр","u":"шт","r":14,"s":0,"sp":false},{"c":"02039","n":"Кокосовая стружка","u":"кг","r":15,"s":0,"sp":false},{"c":"00973","n":"Кофе в зернах","u":"кг","r":16,"s":0,"sp":false},{"c":"66164247","n":"Малина сухая","u":"кг","r":17,"s":0,"sp":false},{"c":"01591","n":"Основа для напитков Лимонная","u":"л","r":18,"s":0,"sp":false},{"c":"2049879","n":"Пенообразователь пищевой","u":"кг","r":19,"s":0,"sp":false},{"c":"02556","n":"Пюре Монин","u":"л","r":20,"s":0,"sp":true},{"c":"2050260","n":"Сироп Клавис в асс","u":"л","r":21,"s":0,"sp":true},{"c":"66164298","n":"Сироп Кордиал в асс","u":"л","r":22,"s":0,"sp":true},{"c":"01590","n":"Сироп Монин","u":"л","r":23,"s":0,"sp":true},{"c":"01749","n":"Сливки взбитые баллончик 180мл(уп250гр)","u":"л","r":24,"s":0,"sp":false}]},{"g":"Аперитив","cat":"strong","s":0,"req":true,"items":[{"c":"00833","n":"Аперитив Апероль/Люксардо","u":"л","r":25,"s":0,"sp":false},{"c":"00834","n":"Биттер Кампари/Люксардо","u":"л","r":26,"s":0,"sp":false}]},{"g":"Вермут","cat":"strong","s":0,"req":true,"items":[{"c":"20074","n":"Вермут в асс","u":"л","r":27,"s":0,"sp":true}]},{"g":"ВИНО","cat":"wine","s":0,"req":false,"items":[{"c":"2047805","n":"Вино под заказ в асс","u":"л","r":28,"s":0,"sp":false}]},{"g":"Вино Белое","cat":"wine","s":0,"req":true,"items":[{"c":"00798","n":"Вино бел. Алазанская Долина в асс 0,75","u":"л","r":29,"s":0,"sp":false},{"c":"00809","n":"Вино бел. Горули Мцване Шато Мухрани","u":"л","r":30,"s":0,"sp":false},{"c":"2048853","n":"Вино бел. Киси Дакишвили Фэмили Селекшн","u":"л","r":31,"s":0,"sp":false},{"c":"66164313","n":"Вино бел. Крахуна Мравали","u":"л","r":32,"s":0,"sp":false},{"c":"2050480","n":"Вино бел. Лефкадия","u":"л","r":33,"s":0,"sp":false},{"c":"2047902","n":"Вино бел. Мцване Квеври Вази","u":"л","r":34,"s":0,"sp":false},{"c":"2047032","n":"Вино бел. п/сл Киси Кончо и Ко/Гиоргоба/Ма Брели","u":"л","r":35,"s":0,"sp":false},{"c":"203440","n":"Вино бел. п/сл Твиши Гиоргоба/Марани","u":"л","r":36,"s":0,"sp":false},{"c":"2050452","n":"Вино бел. п/сух Пиросмани Телури Телиани Вели/Ма Брели","u":"л","r":37,"s":0,"sp":false},{"c":"2047686","n":"Вино бел. Пино Гриджо Чиело","u":"л","r":38,"s":0,"sp":false},{"c":"2050477","n":"Вино бел. Рислинг Локо Чимбали","u":"л","r":39,"s":0,"sp":false},{"c":"2049782","n":"Вино бел. Ркацители Бегасо Розе Квеври","u":"л","r":40,"s":0,"sp":false},{"c":"2049795","n":"Вино бел. Ркацители Коктебель","u":"л","r":41,"s":0,"sp":false},{"c":"203807","n":"Вино бел. Ркацители Резер(Квеври) Чотиашвили","u":"л","r":42,"s":0,"sp":false},{"c":"2050121","n":"Вино бел. Ркацители Шенда","u":"л","r":43,"s":0,"sp":false},{"c":"66165360","n":"Вино бел. Совиньон Блан Мартла","u":"л","r":44,"s":0,"sp":false},{"c":"202968","n":"Вино бел. сух. Кахури Киндзмараули Марани","u":"л","r":45,"s":0,"sp":false},{"c":"2050345","n":"Вино бел. сух. Кундза Квеври","u":"л","r":46,"s":0,"sp":false},{"c":"02549","n":"Вино бел. сух. Ркацители Квеври","u":"л","r":47,"s":0,"sp":false},{"c":"00799","n":"Вино бел. сух. Ркацители Палавани","u":"л","r":48,"s":0,"sp":false},{"c":"2050463","n":"Вино бел. сух. Хихви Нараклишвили","u":"л","r":49,"s":0,"sp":false},{"c":"01931","n":"Вино бел. сух. Цинандали Александрова","u":"л","r":50,"s":0,"sp":false},{"c":"203439","n":"Вино бел. сух. Цинандали Гиоргоба","u":"л","r":51,"s":0,"sp":false},{"c":"00800","n":"Вино бел. сух. Цинандали Палавани","u":"л","r":52,"s":0,"sp":false},{"c":"2048087","n":"Вино бел. сух. Цинандали/Ркацители Болеро (домашнее)","u":"л","r":53,"s":0,"sp":false},{"c":"2046944","n":"Вино бел. сух. Цоликаури Вайн Мэйкер","u":"л","r":58,"s":0,"sp":false},{"c":"66164315","n":"Вино бел. Хихви Совиньон","u":"л","r":59,"s":0,"sp":false}]},{"g":"Вино в керамике","cat":"wine","s":0,"req":true,"items":[{"c":"2047353","n":"Вино Алазанская долина в керамике","u":"л","r":60,"s":0,"sp":false},{"c":"01008","n":"Вино кр. п/сл Киндзмараули в керамике (ахашени)","u":"л","r":61,"s":0,"sp":false},{"c":"01009","n":"Вино кр. сух. Саперави в керамике","u":"л","r":62,"s":0,"sp":false}]},{"g":"Вино Десертное","cat":"wine","s":0,"req":true,"items":[{"c":"2050489","n":"Вино десертное Мускат белый Красного камня","u":"л","r":63,"s":0,"sp":false},{"c":"2046953","n":"Вино десертное Ркацители Вайн Мейкер","u":"л","r":64,"s":0,"sp":false},{"c":"2046950","n":"Вино десертное Саперави Вайн Мейкер","u":"л","r":65,"s":0,"sp":false},{"c":"2050493","n":"Граппа Коктебель резерв","u":"л","r":66,"s":0,"sp":false},{"c":"2049959","n":"Портвейн белый Коктебель","u":"л","r":67,"s":0,"sp":false},{"c":"2050487","n":"Херес Ореанда","u":"л","r":68,"s":0,"sp":false}]},{"g":"Вино Игристое","cat":"wine","s":0,"req":true,"items":[{"c":"2048843","n":"Вино игр. Карас Экстра Брют","u":"л","r":69,"s":0,"sp":false},{"c":"2049786","n":"Вино игр. Мартини Асти бел.  0,187л","u":"л","r":70,"s":0,"sp":false},{"c":"2047672","n":"Вино игр. Мартини Просекко","u":"л","r":71,"s":0,"sp":false},{"c":"2046942","n":"Вино игр. Маэстро/Астория Бадагони Брют","u":"л","r":72,"s":0,"sp":false},{"c":"2049420","n":"Вино игр. Просекко Вальвазоре","u":"л","r":73,"s":0,"sp":false},{"c":"01404","n":"Вино игр. Российское шампанское  в асс","u":"л","r":74,"s":0,"sp":false},{"c":"2046940","n":"Вино игр.п/сл Маэстро/Астория Бадагони Саперави кр","u":"л","r":75,"s":0,"sp":false}]},{"g":"Вино Красное","cat":"wine","s":0,"req":true,"items":[{"c":"00814","n":"Вино кр. Алазанская Долина в асс","u":"л","r":76,"s":0,"sp":false},{"c":"2050485","n":"Вино кр. Локо Чимбали Пино Минье","u":"л","r":77,"s":0,"sp":false},{"c":"203183","n":"Вино кр. Мукузани Гиоргоба","u":"л","r":78,"s":0,"sp":false},{"c":"2048861","n":"Вино кр. Оджалеши Бинехи Квеври","u":"л","r":79,"s":0,"sp":false},{"c":"66164319","n":"Вино кр. Оджалеши Каберне Фран","u":"л","r":80,"s":0,"sp":false},{"c":"66164770","n":"Вино кр. п/сл Киндзмараули Мравали/Ма Брели","u":"л","r":81,"s":0,"sp":false},{"c":"66164358","n":"Вино кр. Саперави квеври АВЕ","u":"л","r":82,"s":0,"sp":false},{"c":"00813","n":"Вино кр. Саперави Палавани","u":"л","r":83,"s":0,"sp":false},{"c":"204119","n":"Вино кр. Саперави Супериор Шато Мухрани","u":"л","r":84,"s":0,"sp":false},{"c":"2050469","n":"Вино кр. Саперави Телиани Велли","u":"л","r":85,"s":0,"sp":false},{"c":"2050122","n":"Вино кр. Саперави Шенда","u":"л","r":86,"s":0,"sp":false},{"c":"2050482","n":"Вино кр. Семисам Мерло-Каберне Совиньон","u":"л","r":87,"s":0,"sp":false},{"c":"2048096","n":"Вино кр. Тавквери Дугладзе","u":"л","r":88,"s":0,"sp":false},{"c":"42178612","n":"Вино кр. Тавквери Чотиашвили","u":"л","r":89,"s":0,"sp":false},{"c":"203679","n":"Вино кр. Хванчкара Гиоргоба","u":"л","r":90,"s":0,"sp":false},{"c":"00830","n":"Вино кр. Шавкапито Шато Мухрани","u":"л","r":91,"s":0,"sp":false},{"c":"00824","n":"Вино кр.п/сл Ахашени Бадагони/Асканели","u":"л","r":92,"s":0,"sp":false},{"c":"66165362","n":"Вино кр.п/сл Грузинское домашнее кувшин","u":"л","r":93,"s":0,"sp":false},{"c":"203993","n":"Вино кр.п/сл Киндзмараули Гиоргоба","u":"л","r":94,"s":0,"sp":false},{"c":"2050784","n":"Вино кр.п/сл Киндзмараули Иверия","u":"л","r":95,"s":0,"sp":false},{"c":"01965","n":"Вино кр.п/сл Киндзмараули Оригинал Марани","u":"л","r":96,"s":0,"sp":false},{"c":"00817","n":"Вино кр.п/сл Киндзмараули Палавани/ТеллиВелли","u":"л","r":97,"s":0,"sp":false},{"c":"2048085","n":"Вино кр.п/сл Саперави п/сл Бельбек/Хай Руф  (домашнее)","u":"л","r":98,"s":0,"sp":false},{"c":"01926","n":"Вино кр.п/сух Пиросмани Кв.Погреб/Гиоргоба","u":"л","r":99,"s":0,"sp":false},{"c":"66165361","n":"Вино кр.сух. Грузинское домашнее кувшин","u":"л","r":100,"s":0,"sp":false},{"c":"00822","n":"Вино кр.сух. Мукузани Бесини","u":"л","r":101,"s":0,"sp":false},{"c":"00816","n":"Вино кр.сух. Мукузани Палавани","u":"л","r":102,"s":0,"sp":false},{"c":"02570","n":"Вино кр.сух. Нестореули Александров","u":"л","r":107,"s":0,"sp":false},{"c":"2048086","n":"Вино кр.сух. Саперави Болеро/ХАЙ РУФ/Собер Баш кр (домашнее)","u":"л","r":108,"s":0,"sp":false},{"c":"203664","n":"Вино кр.сух. Саперави Гиоргоба","u":"л","r":109,"s":0,"sp":false},{"c":"2050346","n":"Вино кр.сух. Саперави Квеври Будешури","u":"л","r":110,"s":0,"sp":false},{"c":"2049789","n":"Вино кр.сух. Усахелоури ВайнМэйкер","u":"л","r":111,"s":0,"sp":false},{"c":"02540.","n":"Вино плодовое в асс. п/сл","u":"л","r":112,"s":0,"sp":false}]},{"g":"Вино Розовое","cat":"wine","s":0,"req":true,"items":[{"c":"2048855","n":"Вино роз.п/сух Саперави Розе Руставели","u":"л","r":113,"s":0,"sp":false}]},{"g":"Вино Российские","cat":"wine","s":0,"req":true,"items":[{"c":"66164321","n":"Вино бел. Вионье Каффа","u":"л","r":114,"s":0,"sp":false},{"c":"66164355","n":"Вино бел. Деликат Шато Тамань","u":"л","r":115,"s":0,"sp":false},{"c":"66164322","n":"Вино бел. Совиньон Блан Альма Велли","u":"л","r":116,"s":0,"sp":false},{"c":"66164324","n":"Вино бел. Траминер высокий берег","u":"л","r":117,"s":0,"sp":false},{"c":"66164323","n":"Вино бел. Шардоне Голубицкое","u":"л","r":118,"s":0,"sp":false},{"c":"66164331","n":"Вино кр. Вечерница Усадьба Дивноморское","u":"л","r":119,"s":0,"sp":false},{"c":"66164330","n":"Вино кр. Дисоно Каберне Совиньон","u":"л","r":120,"s":0,"sp":false},{"c":"66164332","n":"Вино кр. Шираз Альма Велли","u":"л","r":121,"s":0,"sp":false},{"c":"66164333","n":"Вино кр.Гравити Альма Велли","u":"л","r":122,"s":0,"sp":false}]},{"g":"Виски","cat":"strong","s":0,"req":true,"items":[{"c":"2049780","n":"Виски Гленфиддик 12 лет","u":"л","r":123,"s":0,"sp":false},{"c":"00850","n":"Виски Джек Дэниэлс","u":"л","r":124,"s":0,"sp":false},{"c":"66164847","n":"Виски Джимшер Цинандали 5*","u":"л","r":125,"s":0,"sp":false},{"c":"00849","n":"Виски Дюарс белая этикетка","u":"л","r":126,"s":0,"sp":false},{"c":"2048121","n":"Виски Дюарс Карибиан","u":"л","r":127,"s":0,"sp":false},{"c":"2049787","n":"Виски Синглтон 12 лет","u":"л","r":128,"s":0,"sp":false},{"c":"2049779","n":"Виски Талмор Дью","u":"л","r":129,"s":0,"sp":false},{"c":"66164907","n":"Виски Тилинг Смол Бэтч","u":"л","r":130,"s":0,"sp":false}]},{"g":"Водка","cat":"strong","s":0,"req":true,"items":[{"c":"2048372","n":"Водка Арбени/Анууш гранат/абрикос/шелковица/груша","u":"л","r":131,"s":0,"sp":false},{"c":"2050642","n":"Водка Белая Белуга Нобл","u":"л","r":132,"s":0,"sp":false},{"c":"2046958","n":"Водка Белая Березка","u":"л","r":133,"s":0,"sp":false},{"c":"2046979","n":"Водка Белая Березка Белый Налив","u":"л","r":134,"s":0,"sp":false},{"c":"66164342","n":"Водка Белая Березка Груша","u":"л","r":135,"s":0,"sp":false},{"c":"2046960","n":"Водка Белая Березка Золото","u":"л","r":136,"s":0,"sp":false},{"c":"66164343","n":"Водка Гастроном Купаж №1","u":"л","r":137,"s":0,"sp":false},{"c":"00842","n":"Водка Онегин","u":"л","r":138,"s":0,"sp":false},{"c":"203427","n":"Водка плодовая Анасеули/Асканели в асс","u":"л","r":139,"s":0,"sp":true},{"c":"2048881","n":"Водка Сибирский Экспресс","u":"л","r":140,"s":0,"sp":false},{"c":"2046956","n":"Водка Хаски","u":"л","r":141,"s":0,"sp":false},{"c":"00840","n":"Водка Царская оригинальная","u":"л","r":142,"s":0,"sp":false}]},{"g":"Джин","cat":"strong","s":0,"req":true,"items":[{"c":"203443","n":"Джин Барристер/Нива Дистиллери","u":"л","r":143,"s":0,"sp":false},{"c":"2047767","n":"Джин Бомбей Сапфир","u":"л","r":144,"s":0,"sp":false},{"c":"2049864","n":"Джин Брум","u":"л","r":145,"s":0,"sp":false},{"c":"66165169","n":"Джин Хопперс Лаванда","u":"л","r":146,"s":0,"sp":false},{"c":"66164420","n":"Джин Хопперс Мандарин и Розмарин","u":"л","r":147,"s":0,"sp":false}]},{"g":"Коньяк","cat":"strong","s":0,"req":true,"items":[{"c":"2048877","n":"Коньяк Ани 7* Арарат","u":"л","r":148,"s":0,"sp":false},{"c":"2049942","n":"Коньяк Арарат Априкот","u":"л","r":149,"s":0,"sp":false},{"c":"2048879","n":"Коньяк Ахтамар 10* Арарат","u":"л","r":150,"s":0,"sp":false},{"c":"66164339","n":"Коньяк Коктебель 11*","u":"л","r":151,"s":0,"sp":false},{"c":"66164338","n":"Коньяк Коктебель резерв 5*","u":"л","r":152,"s":0,"sp":false},{"c":"2049781","n":"Коньяк Руставели 5*","u":"л","r":153,"s":0,"sp":false},{"c":"01403","n":"Коньяк Сараджишвили VS","u":"л","r":154,"s":0,"sp":false}]},{"g":"Ликер","cat":"strong","s":0,"req":true,"items":[{"c":"00863","n":"Ликер Бейлиз","u":"л","r":155,"s":0,"sp":false},{"c":"66165170","n":"Ликер Гамбини в асс.","u":"л","r":156,"s":0,"sp":true},{"c":"2050491","n":"Ликер Гастроном купаж N9","u":"л","r":157,"s":0,"sp":false},{"c":"2050446","n":"Ликер Люксардо","u":"л","r":158,"s":0,"sp":false},{"c":"66164595","n":"Ликер Люксардо Абрикос","u":"л","r":159,"s":0,"sp":false},{"c":"66164594","n":"Ликер Люксардо Мараскино","u":"л","r":160,"s":0,"sp":false},{"c":"01610","n":"Ликер Трипл Сек","u":"л","r":165,"s":0,"sp":false}]},{"g":"Напитки б/а","cat":"soft","s":0,"req":true,"items":[{"c":"01807","n":"Вода Бон Аква л","u":"л","r":166,"s":0,"sp":false},{"c":"2047830","n":"Вода Боржоми ПЭТ 0,5","u":"шт","r":167,"s":0,"sp":false},{"c":"66165592","n":"Вода Боржоми стекло 0,33","u":"шт","r":168,"s":0,"sp":false},{"c":"00872","n":"Вода Боржоми стекло 0,5","u":"шт","r":169,"s":0,"sp":false},{"c":"2047801","n":"Вода Доусуз 0,85","u":"шт","r":170,"s":0,"sp":false},{"c":"204134","n":"Вода Саирме 0,5","u":"шт","r":171,"s":0,"sp":false},{"c":"01445","n":"Компот в асс","u":"шт","r":172,"s":0,"sp":true},{"c":"00868","n":"Лимонад Зедазени/Казбеги/Натахтари 0,5л","u":"шт","r":173,"s":0,"sp":false},{"c":"2049837","n":"Лимонад ПЭТ д/коктейлей","u":"л","r":174,"s":0,"sp":false},{"c":"00870","n":"Лимонады в асс. 250мл","u":"шт","r":175,"s":0,"sp":true},{"c":"203949","n":"Молоко для капучино","u":"л","r":176,"s":0,"sp":false},{"c":"2048267","n":"Молоко растительное в асс","u":"л","r":177,"s":0,"sp":true},{"c":"00869","n":"Морс в ассорт.","u":"л","r":178,"s":0,"sp":true},{"c":"00871","n":"Сок розлив в асс. л","u":"л","r":179,"s":0,"sp":true}]},{"g":"Настойка","cat":"strong","s":0,"req":true,"items":[{"c":"2049816","n":"Настойка Онегин","u":"л","r":180,"s":0,"sp":false},{"c":"00862","n":"Ягермейстер","u":"л","r":181,"s":0,"sp":false}]},{"g":"Пиво бутылочное","cat":"beer","s":0,"req":true,"items":[{"c":"2049450","n":"Пиво Алиспери Томат Эль3 0,5 бут","u":"шт","r":182,"s":0,"sp":false},{"c":"66165356","n":"Пиво Амбер Лагер 0,5 бут","u":"шт","r":183,"s":0,"sp":false},{"c":"2048575","n":"Пиво Атами ИПА б/а 0,33 бут","u":"шт","r":184,"s":0,"sp":false},{"c":"66165555","n":"Пиво Балтика 0 б/а 0,5 бут","u":"шт","r":185,"s":0,"sp":false},{"c":"00866","n":"Пиво Зедазени/Натахтари/Рагнар/Бичо светлое 0,5 бут","u":"шт","r":186,"s":0,"sp":false},{"c":"2049769","n":"Пиво Казбеги/Коникс/Брю Брюн темное 0,44 бут","u":"шт","r":187,"s":0,"sp":false},{"c":"66164505","n":"Пиво Клиави Сливовый Эль11 0,45 бут","u":"шт","r":188,"s":0,"sp":false},{"c":"2046972","n":"Пиво Крон Бланш Бьер б/а 0,45 бут","u":"шт","r":189,"s":0,"sp":false},{"c":"204314","n":"Пиво Тхили 0,5 бут","u":"шт","r":190,"s":0,"sp":false},{"c":"2050510","n":"Сидр Гранат 0,45 бут Фруктовый 8","u":"шт","r":191,"s":0,"sp":false},{"c":"2049184","n":"Сидр Мцване Тархун 0,45 бут Фруктовый 7","u":"шт","r":192,"s":0,"sp":false},{"c":"66165293","n":"Сидр Натели абрикосовый 0,5 бут","u":"шт","r":193,"s":0,"sp":false}]},{"g":"Пиво разливное","cat":"beer","s":0,"req":true,"items":[{"c":"2046898","n":"Пиво пшеничное/нефильтрованное в асс л","u":"л","r":194,"s":0,"sp":true},{"c":"02012","n":"Пиво светлое в асс л","u":"л","r":195,"s":0,"sp":true},{"c":"2046899","n":"Пиво темное в асс л","u":"л","r":196,"s":0,"sp":true}]},{"g":"Ром","cat":"strong","s":0,"req":true,"items":[{"c":"2049643","n":"Ром Барсело/Каладос Уайт","u":"л","r":197,"s":0,"sp":false},{"c":"2050504","n":"Ром Легендарио Ронсе","u":"л","r":198,"s":0,"sp":false},{"c":"2049642","n":"Ром Оакхарт Ориджинал","u":"л","r":199,"s":0,"sp":false},{"c":"2050503","n":"Ром Рон Каладос Дарк","u":"л","r":200,"s":0,"sp":false}]},{"g":"Текила","cat":"strong","s":0,"req":true,"items":[{"c":"2048886","n":"Текила Буэн Амиго Голд","u":"л","r":201,"s":0,"sp":false},{"c":"2048884","n":"Текила Буэн Амиго Сильвер","u":"л","r":202,"s":0,"sp":false},{"c":"66164798","n":"Текила Ольмека Сильвер","u":"л","r":203,"s":0,"sp":false}]},{"g":"Чача","cat":"strong","s":0,"req":true,"items":[{"c":"00846","n":"Чача Асканели золотая","u":"л","r":204,"s":0,"sp":false},{"c":"00845","n":"Чача Асканели платиновая","u":"л","r":205,"s":0,"sp":false},{"c":"00847","n":"Чача Гиоргоба","u":"л","r":206,"s":0,"sp":false},{"c":"01401","n":"Чача Гиоргоба Резерв","u":"л","r":207,"s":0,"sp":false},{"c":"202902","n":"Чача Мураз/Водка домашняя","u":"л","r":208,"s":0,"sp":false}]},{"g":"БАКАЛЕЯ","cat":"food","s":0,"req":true,"items":[{"c":"00009","n":"Мед цветочный","u":"кг","r":209,"s":0,"sp":false},{"c":"00013","n":"Сахар песок","u":"кг","r":210,"s":0,"sp":false},{"c":"00014","n":"Сахарная пудра","u":"кг","r":211,"s":0,"sp":false},{"c":"00015","n":"Соль","u":"кг","r":212,"s":0,"sp":false},{"c":"00020","n":"Чай пакетированный","u":"шт","r":213,"s":0,"sp":false}]},{"g":"БАКАЛЕЯ СПЕЦИИ","cat":"food","s":0,"req":true,"items":[{"c":"00049","n":"сп.гр.Сванская соль","u":"кг","r":214,"s":0,"sp":false}]},{"g":"СПЕЦИИ БАР","cat":"food","s":0,"req":true,"items":[{"c":"00041","n":"сп.Анис (Бадьян)","u":"кг","r":215,"s":0,"sp":false},{"c":"00042","n":"сп.Гвоздика","u":"кг","r":216,"s":0,"sp":false},{"c":"00044","n":"сп.Корица молотая","u":"кг","r":217,"s":0,"sp":false},{"c":"00043","n":"сп.Корица палки","u":"кг","r":218,"s":0,"sp":false}]},{"g":"ДЕСЕРТЫ С/М","cat":"food","s":0,"req":true,"items":[{"c":"00061","n":"Мороженое ванильное кг","u":"кг","r":219,"s":0,"sp":false},{"c":"00062","n":"Мороженое шоколадное кг","u":"кг","r":220,"s":0,"sp":false},{"c":"00063","n":"Сорбет малина","u":"кг","r":221,"s":0,"sp":false}]},{"g":"ЗАМОРОЗКА","cat":"food","s":0,"req":true,"items":[{"c":"00064","n":"Клубника с/м","u":"кг","r":222,"s":0,"sp":false},{"c":"01588","n":"Клюква с/м","u":"кг","r":227,"s":0,"sp":false},{"c":"01589","n":"Малина с/м","u":"кг","r":228,"s":0,"sp":false},{"c":"00066","n":"Облепиха с/м","u":"кг","r":229,"s":0,"sp":false},{"c":"01614","n":"Смородина с/м","u":"кг","r":230,"s":0,"sp":false}]},{"g":"МОЛОЧНЫЕ ПРОДУКТЫ","cat":"bar","s":0,"req":true,"items":[{"c":"01586","n":"Сливки 11%","u":"л","r":231,"s":0,"sp":false}]},{"g":"ОВОЩИ ЗЕЛЕНЬ","cat":"food","s":0,"req":true,"items":[{"c":"00127","n":"Базилик зеленый\\красный св","u":"кг","r":232,"s":0,"sp":false},{"c":"00128","n":"Кинза св","u":"кг","r":233,"s":0,"sp":false},{"c":"00130","n":"Мята св","u":"кг","r":234,"s":0,"sp":false},{"c":"00132","n":"Розмарин св","u":"кг","r":235,"s":0,"sp":false},{"c":"00135","n":"Тимьян/Чабрец св","u":"кг","r":236,"s":0,"sp":false}]},{"g":"ОВОЩИ ФРУКТЫ","cat":"food","s":0,"req":true,"items":[{"c":"00729","n":"Ананасы","u":"кг","r":237,"s":0,"sp":false},{"c":"00093","n":"Апельсины","u":"кг","r":238,"s":0,"sp":false},{"c":"00096","n":"Виноград","u":"кг","r":239,"s":0,"sp":false},{"c":"00097","n":"Гранаты","u":"кг","r":240,"s":0,"sp":false},{"c":"00098","n":"Грейпфруты","u":"кг","r":241,"s":0,"sp":false},{"c":"00317","n":"Груша","u":"кг","r":242,"s":0,"sp":false},{"c":"00103","n":"Имбирь корень","u":"кг","r":243,"s":0,"sp":false},{"c":"00731","n":"Киви","u":"кг","r":244,"s":0,"sp":false},{"c":"00105","n":"Лаймы","u":"кг","r":245,"s":0,"sp":false},{"c":"00106","n":"Лимоны","u":"кг","r":246,"s":0,"sp":false},{"c":"00108","n":"Морковь св","u":"кг","r":247,"s":0,"sp":false},{"c":"00109","n":"Огурцы св","u":"кг","r":248,"s":0,"sp":false},{"c":"00124","n":"Яблоки","u":"кг","r":249,"s":0,"sp":false}]},{"g":"СОУСА","cat":"bar","s":0,"req":true,"items":[{"c":"00152","n":"Соус Наршараб л","u":"л","r":250,"s":0,"sp":false}]},{"g":"П/Ф бар чайная карта","cat":"pf","s":1,"req":true,"items":[{"c":"66165269","n":"ЧК Ананасы п/ф","u":"кг","r":9,"s":1,"sp":false},{"c":"66165255","n":"ЧК Апельсины п/ф","u":"кг","r":10,"s":1,"sp":false},{"c":"66165256","n":"ЧК Базилик зеленый/красный п/ф","u":"кг","r":11,"s":1,"sp":false},{"c":"66165272","n":"ЧК Виноград п/ф","u":"кг","r":12,"s":1,"sp":false},{"c":"66165261","n":"ЧК Грейпфруты п/ф","u":"кг","r":13,"s":1,"sp":false},{"c":"66165267","n":"ЧК Груша п/ф","u":"кг","r":14,"s":1,"sp":false},{"c":"66165260","n":"ЧК Имбирь корень п/ф","u":"кг","r":15,"s":1,"sp":false},{"c":"66165263","n":"ЧК Киви п/ф","u":"кг","r":16,"s":1,"sp":false},{"c":"66165265","n":"ЧК Клубника с/м п/ф","u":"кг","r":17,"s":1,"sp":false},{"c":"66165258","n":"ЧК Клюква с/м п/ф","u":"кг","r":18,"s":1,"sp":false},{"c":"66165257","n":"ЧК Лаймы п/ф","u":"кг","r":19,"s":1,"sp":false},{"c":"66165253","n":"ЧК Лимоны п/ф","u":"кг","r":20,"s":1,"sp":false},{"c":"66165271","n":"ЧК Малина с/м п/ф","u":"кг","r":21,"s":1,"sp":false},{"c":"66165254","n":"ЧК Мед п/ф","u":"кг","r":22,"s":1,"sp":false},{"c":"66165275","n":"ЧК Морковь п/ф","u":"кг","r":23,"s":1,"sp":false},{"c":"66165262","n":"ЧК Мята св п/ф","u":"кг","r":24,"s":1,"sp":false},{"c":"66165274","n":"ЧК Наршараб п/ф","u":"кг","r":25,"s":1,"sp":false},{"c":"66165268","n":"ЧК Облепиха с/м п/ф","u":"кг","r":26,"s":1,"sp":false},{"c":"66165273","n":"ЧК Огурцы св п/ф","u":"кг","r":27,"s":1,"sp":false},{"c":"66165266","n":"ЧК Розмарин п/ф","u":"кг","r":28,"s":1,"sp":false},{"c":"66165264","n":"ЧК Смородина с/м п/ф","u":"кг","r":29,"s":1,"sp":false},{"c":"66165259","n":"ЧК Тимьян/Чабрец п/ф","u":"кг","r":30,"s":1,"sp":false},{"c":"66165252","n":"ЧК Яблоки п/ф","u":"кг","r":31,"s":1,"sp":false}]}], TTK=["Алое","Алоэ (на весах, без джигера)","Ананас","Ананас п/ф","Анис звёздочки","Апельсин","Апельсин (кольца)","Апельсиновые чипсы ПФ","Апельсиновый сок","Аперитив Апероль/Люксардо","Базилик зелёный","Буэн Амиго Сильвер","Варенье с шишками и кедровым орехом","Вермут","Вермут россо","Взбитые сливки","Виноград","Вишневый сок","Водка Арбени/Ануш","Газ-вода","Гвоздика","Гранат очищ. ПФ (на доску)","Гранат очищ. ПФ (украшение)","Гранат ядра","Грейпфрут","Грейпфрут (четвертинка слайса на доску)","Груша","Груша (украшение)","Джин Барристер/Нива","Джин Хопперс Мандарин и Розмарин","Джус-боллы Йогурт","Джус-боллы Клубника","Зеленый Базилик","Зеленый базик","Имбирь","Имбирь корень","Итого премикса","Кардамон","Киви","Кинза зачищ. ПФ (украшение)","Клубника С/з","Клубника с/м","Клюква","Клюква с/м","Кокосовая стружка","Кокосовый сироп","Корица","Корица палки","Лайм","Ликёр Люксардо","Ликёр Трипл Сек","Лимон","Лимон (украшение)","Лимонад 7up (в бокал)","Лимонад ПЭТ д/коктейлей (кола)","Лимонная основа","Липа с мятой ( Летняя беседа)","Малина с/м","Мед","Медовый сироп","Медовый сироп /мед","Молоко","Молоко 3,2%","Морс","Мускатный орех тёртый","Мята","Мята зачищ. ПФ (украшение)","Мята с/в","Мята св","Мята св. (украшение)","Мёд","Мёд цветочный ( в чайник )","Наршараб (соус)/мл","Наршараб микс ПФ","Облепиха","Облепиха с/м","Огурец","Огурец св. (пробить в блендере)","Пенообразователь","Пенообразователь пищевой (в шейкер)","Пюре Груша","Пюре Клубника-Фейхоа","Пюре Малина","Пюре Манго","Пюре Манго-Маракуйа","Пюре Маракуя","Пюре Черника - лаванда","Пюре дыни","Пюре манго- маракуйя","Ревень пюре","Розмарин","Ром Барсело/Каладос Уайт","Российское шампанское","Сахар","Сахар ( Добавляем если не сладкий)","Сахарный сироп","Сахарный сироп (если пюре не сладкое)/Сахар","Сахарный сироп /Сахар","Сахарный сироп ПФ","Сироп Spice Bazar","Сироп Алыча (Монин)","Сироп Бузина","Сироп Клубника","Сироп Монин гранатовый","Сироп Монин имбирный","Сироп Роза","Сироп карамель","Сироп маракуйя","Сироп маракуя","Сироп шиповника","Смородина","Смородина с/м","Сок грейпфрут","Сок розлив в асс. (отдельно)","Сорбет Малина","Тоник (лимонад ПЭТ д/коктейлей)","Украшение","Хаски","Чабрец","Чай Асамуши сенча","Чай Ассам","Чай Брусничный лист","Чай Голубая маття","Чай Гречишный","Чай Для настроения и концентрации (умники и ум)","Чай Для настроя и концентрации чай ( умники и ум)","Чай Иван чай","Чай Иван-чай","Чай Китайская Роза","Чай Красная маття","Чай Лаванда","Чай Липа с мятой ( Летняя беседа)","Чай Личи хун ча","Чай Масала","Чай Моли хуа ча","Чай Релакс","Чай Ройбос","Чай Саган Дайля","Чай Саган дайля","Чай Таежный","Чай Тайский синий","Чай Тайский синий чай","Чай Улун Медовая дыня","Чай Хвоя","Чай Хризантема","Чай Чень Нянь пуэр 10 лет","Чай Эрл грей","Чай Ягодный","ЧайЧень Нянь пуэр 10 лет","Чача Асканели платиновая","Чача Мураз/водка домашняя","Шарик мороженного сливочное","Шафран (в чайник)","Шейкер","Яблоки (слайсы на доску)","Яблоко","Яблочный сок"], DATE='30.11.2026';
+  // ---- бланк можно заменить из файла (админ): общий файл data/blank-bar.json = список позиций + сам xlsx-шаблон ----
+  var BP='data/blank-bar.json', BLK={ver:'',tpl:''};
+  function okBlank(d){ return !!(d&&Array.isArray(d.blank)&&d.blank.length&&typeof d.tpl==='string'&&d.tpl.length>100&&d.blank.every(function(g){ return g&&g.g&&Array.isArray(g.items)&&g.items.every(function(i){ return i&&i.c&&i.n&&i.r>0; }); })); }
+  try{ var cb=window.HIP&&HIP.cached(BP); if(okBlank(cb)){ BLANK=cb.blank; if(cb.date) DATE=cb.date; BLK={ver:cb.updated||'',tpl:cb.tpl}; } }catch(e){}
+  function toB64(buf){ var a=new Uint8Array(buf), t='', i; for(i=0;i<a.length;i+=0x8000) t+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); return btoa(t); }
+  function fromB64(b){ var t=atob(b), a=new Uint8Array(t.length), i; for(i=0;i<t.length;i++) a[i]=t.charCodeAt(i); return a.buffer; }
+
+  var KEY='invbar:v1', HKEY='invbar:hist', MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', TPL='bar-blank-template.xlsx';
+  var CATCOL={strong:'#C88A4E',wine:'#B5495B',beer:'#E0A458',soft:'#8FB7D4',bar:'#B889B8',food:'#7FB08A',pf:'#C27C4A'};
+  var S={v:{},split:{},src:{},cm:{},ts:0};
+  try{ var raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S,JSON.parse(raw)); }catch(e){}
+  if(!S.src) S.src={};
+  if(!S.cm) S.cm={};
+  function hist(){ try{ return JSON.parse(localStorage.getItem(HKEY)||'[]'); }catch(e){ return []; } }
+  function snapshot(){
+    if(!Object.keys(S.v).length&&!Object.keys(S.split).length) return;
+    try{ var h=hist(); h.push({ts:Date.now(),date:DATE,v:S.v,split:S.split}); localStorage.setItem(HKEY,JSON.stringify(h.slice(-6))); }catch(e){}
+  }
+  if(S.ts&&Date.now()-S.ts>14*86400000){ snapshot(); S={v:{},split:{},src:{},cm:{},ts:0}; } // новая инвента: старое уходит в архив
+  function save(){ S.ts=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify({v:S.v,split:S.split,src:S.src,cm:S.cm,ts:S.ts})); }catch(e){} }
+  function $(id){ return document.getElementById(id); }
+  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; }
+  function norm(s){ return (s||'').toLowerCase().replace(/ё/g,'е'); }
+
+  // ---------- счёт в поле: + − × ÷ и скобки; «х» (русская), x, × и * — умножение ----------
+  function normExpr(src){ return String(src).toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/[х×x*]/g,'*').replace(/[÷:\/]/g,'/'); }
+  function parse(src){
+    if(src===undefined||src===null) return null;
+    var t=normExpr(src).replace(/[+\-*\/.]+$/,''); if(!t) return null;
+    var o=(t.match(/\(/g)||[]).length, c=(t.match(/\)/g)||[]).length; while(c<o){ t+=')'; c++; }
+    var tok=t.match(/\d+\.?\d*|\.\d+|[+\-*\/()]/g); if(!tok||tok.join('')!==t) return null;
+    var p=0;
+    function expr(){ var v=term(); while(tok[p]==='+'||tok[p]==='-'){ var op=tok[p++], r=term(); if(v===null||r===null) return null; v=op==='+'?v+r:v-r; } return v; }
+    function term(){ var v=factor(); while(tok[p]==='*'||tok[p]==='/'){ var op=tok[p++], r=factor(); if(v===null||r===null) return null; v=op==='*'?v*r:(r===0?null:v/r); } return v; }
+    function factor(){
+      var x=tok[p]; if(x===undefined) return null;
+      if(x==='-'){ p++; var f=factor(); return f===null?null:-f; }
+      if(x==='+'){ p++; return factor(); }
+      if(x==='('){ p++; var v=expr(); if(tok[p]!==')') return null; p++; return v; }
+      if(/^[\d.]/.test(x)){ p++; return parseFloat(x); }
+      return null;
+    }
+    var res=expr(); if(res===null||p!==tok.length||!isFinite(res)) return null;
+    return Math.round(res*1000)/1000;
+  }
+  function isExpr(src){ return /[0-9)][+\-*\/]/.test(normExpr(src)); }
+  function fmt(n){ return String(Math.round(n*1000)/1000).replace('.',','); }
+  function pretty(src){ return normExpr(src).replace(/\*/g,' × ').replace(/\//g,' ÷ ').replace(/\+/g,' + ').replace(/(\d|\))-/g,'$1 − ').replace(/\./g,','); }
+  window._invbar={parse:parse};
+
+  // ---------- данные ----------
+  var ALL=[], rowOf={}, secs=[], cat='all', list=$('list');
+  BLANK.forEach(function(g){ g.items.forEach(function(it){ it.g=g.g; it.cat=g.cat; it.req=g.req; ALL.push(it); }); });
+  function itemVal(it){
+    var sp=S.split[it.c];
+    if(sp){ var sum=null; sp.forEach(function(r){ var v=parse(r.v); if(v!==null) sum=(sum===null?0:sum)+v; }); return sum; }
+    return parse(S.v[it.c]);
+  }
+  function has(it){ return itemVal(it)!==null; }
+
+  // ---------- сверка из iiko: что считает программа по каждой позиции ----------
+  var SVKEY='invbar:sverka', SV=null;
+  try{ SV=JSON.parse(localStorage.getItem(SVKEY)||'null'); if(!SV||!SV.items) SV=null; }catch(e){ SV=null; }
+  function ncode(c){ return String(c).trim().replace(/[.\s]+$/,'').replace(/^0+(?=.)/,''); }
+  function svOf(it){ return SV?(SV.items[ncode(it.c)]||null):null; }
+  function avgOf(t,s){ return t===null?null:Math.round((t+s)/2*1000)/1000; }
+  // что уйдёт в общие остатки по этой позиции
+  function chosen(it){
+    var d=svOf(it), t=itemVal(it), m=S.src[it.c]||'fact';
+    if(!d||m==='fact') return {v:t,m:'fact'};
+    if(m==='sv') return {v:d.c,m:'sv'};
+    return {v:avgOf(t,d.c),m:'avg'};
+  }
+  var svEls={};
+  function svAttach(row,it){
+    delete svEls[it.c]; var d=svOf(it); if(!d) return;
+    row.classList.add('has-sv');
+    var box=el('div','sv'), btns={};
+    [['fact','Факт'],['sv','Сверка'],['avg','Среднее']].forEach(function(m){
+      var b=el('button','sv-b'); b.type='button'; b.appendChild(el('span','l',m[1])); var v=el('span','v','—'); b.appendChild(v);
+      btns[m[0]]=[b,v];
+      b.addEventListener('click',function(){ S.src[it.c]=m[0]; save(); upd(); });
+      box.appendChild(b);
+    });
+    function upd(){
+      var t=itemVal(it), cur=S.src[it.c]||'fact', av=avgOf(t,d.c);
+      btns.fact[1].textContent=t===null?'—':fmt(t); btns.sv[1].textContent=fmt(d.c); btns.avg[1].textContent=av===null?'—':fmt(av);
+      Object.keys(btns).forEach(function(k){ btns[k][0].classList.toggle('on',k===cur); btns[k][0].setAttribute('aria-pressed',k===cur?'true':'false'); });
+    }
+    svEls[it.c]=upd; upd(); row.appendChild(box);
+    var cw=el('div','cm'), cb=el('button','split-btn cm-btn','+ Комментарий'), ci=el('input','sub-n cm-in');
+    cb.type='button'; ci.type='text'; ci.placeholder='Комментарий: почему так могло получиться'; ci.setAttribute('autocomplete','off'); ci.value=S.cm[it.c]||'';
+    function cshow(){ var o=!!(ci.value.trim())||cw.classList.contains('open'); ci.hidden=!o; cb.hidden=o; }
+    cb.addEventListener('click',function(){ cw.classList.add('open'); cshow(); ci.focus(); });
+    ci.addEventListener('input',function(){ S.cm[it.c]=ci.value; save(); });
+    ci.addEventListener('blur',function(){ if(!ci.value.trim()) cw.classList.remove('open'); cshow(); });
+    ci.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); ci.blur(); } });
+    cw.appendChild(cb); cw.appendChild(ci); cshow(); row.appendChild(cw);
+  }
+  function svUpdAll(){ for(var k in svEls) svEls[k](); }
+  var dl=$('ttk-names'); TTK.forEach(function(n){ var o=document.createElement('option'); o.value=n; dl.appendChild(o); });
+
+  // ---------- окна ----------
+  var modal=$('modal'), sheet=$('sheet');
+  function openM(html){ sheet.innerHTML=html; modal.hidden=false; }
+  function closeM(){ modal.hidden=true; }
+  modal.addEventListener('click',function(e){ if(e.target===modal) closeM(); });
+  function confirmM(title,text,ok,fn){
+    openM('<h3></h3><p></p><button class="main" id="m-ok"></button><button id="m-x">Отмена</button>');
+    sheet.querySelector('h3').textContent=title; sheet.querySelector('p').textContent=text; $('m-ok').textContent=ok;
+    $('m-ok').onclick=function(){ closeM(); fn(); }; $('m-x').onclick=closeM;
+  }
+
+  // ---------- строки ----------
+  function plainRow(it){
+    var row=el('div','item'); row.setAttribute('data-c',it.c);
+    var main=el('div','it-main'); main.appendChild(el('span','it-name',it.n)); var ex=el('span','it-expr'); main.appendChild(ex);
+    if(it.sp){ var b=el('button','split-btn','Разделить'); b.type='button';
+      b.addEventListener('click',function(){ delete S.v[it.c]; S.split[it.c]=[{n:'',v:''}]; save(); rebuild(it); refresh(); }); main.appendChild(b); }
+    var f=el('div','fld2'), inp=el('input','inv-in v-in'); inp.setAttribute('inputmode','text'); inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.setAttribute('spellcheck','false'); inp.setAttribute('autocomplete','off'); inp.setAttribute('enterkeyhint','next');
+    inp.value=S.v[it.c]||''; inp.classList.toggle('has',parse(inp.value)!==null);
+    f.appendChild(inp); f.appendChild(el('span','u',it.u)); row.appendChild(main); row.appendChild(f);
+    function sx(){ var p=parse(inp.value); ex.textContent=(isExpr(inp.value)&&p!==null)?pretty(inp.value)+' = '+fmt(p)+' '+it.u:''; inp.classList.toggle('has',p!==null); }
+    sx();
+    inp.addEventListener('input',function(){ S.v[it.c]=inp.value; sx(); save(); refresh(); });
+    svAttach(row,it);
+    return row;
+  }
+  function subRow(it,r,draw,upd){
+    var row=el('div','sub'), n=el('input','sub-n'), v=el('input','inv-in sub-v'), x=el('button','sub-x','×'), ex=el('span','sub-expr');
+    n.type='text'; n.placeholder='Вкус или марка'; n.setAttribute('list','ttk-names'); n.setAttribute('autocomplete','off'); n.value=r.n||'';
+    v.setAttribute('inputmode','text'); v.setAttribute('autocapitalize','off'); v.setAttribute('autocorrect','off'); v.setAttribute('spellcheck','false'); v.setAttribute('autocomplete','off'); v.setAttribute('enterkeyhint','next'); v.value=r.v||'';
+    x.type='button'; x.setAttribute('aria-label','Удалить строку');
+    var line=el('div','sub-line'); line.appendChild(v); line.appendChild(el('span','u',it.u)); line.appendChild(ex);
+    row.appendChild(n); row.appendChild(x); row.appendChild(line);
+    function sx(){ var p=parse(v.value); ex.textContent=(isExpr(v.value)&&p!==null)?pretty(v.value)+' = '+fmt(p)+' '+it.u:''; v.classList.toggle('has',p!==null); }
+    sx();
+    n.addEventListener('input',function(){ r.n=n.value; save(); });
+    v.addEventListener('input',function(){ r.v=v.value; sx(); save(); upd(); refresh(); });
+    x.addEventListener('click',function(){ var arr=S.split[it.c], i=arr.indexOf(r); if(i>-1) arr.splice(i,1); if(!arr.length) arr.push({n:'',v:''}); save(); draw(); upd(); refresh(); });
+    return row;
+  }
+  function groupRow(it){
+    var row=el('div','item grp'); row.setAttribute('data-c',it.c);
+    var head=el('div','grp-head'), main=el('div','it-main'), info=el('span','it-expr'), tot=el('div','fld2 tot'), tv=el('span','tot-v','—');
+    main.appendChild(el('span','it-name',it.n)); main.appendChild(info); tot.appendChild(tv); tot.appendChild(el('span','u',it.u));
+    head.appendChild(main); head.appendChild(tot); row.appendChild(head); svAttach(row,it);
+    var subs=el('div','subs'); row.appendChild(subs);
+    function upd(){ var v=itemVal(it), a=S.split[it.c]; tv.textContent=v===null?'—':fmt(v); info.textContent='заполнено '+a.filter(function(r){ return parse(r.v)!==null; }).length+' из '+a.length; }
+    function draw(){ subs.innerHTML=''; S.split[it.c].forEach(function(r){ subs.appendChild(subRow(it,r,draw,upd)); }); }
+    var act=el('div','grp-actions'), add=el('button','','+ Добавить'), un=el('button','','Убрать разбивку'); add.type='button'; un.type='button';
+    add.addEventListener('click',function(){ S.split[it.c].push({n:'',v:''}); save(); draw(); var ins=subs.querySelectorAll('.sub-n'); if(ins.length) ins[ins.length-1].focus(); });
+    un.addEventListener('click',function(){
+      var any=S.split[it.c].some(function(r){ return r.n||r.v; });
+      function go(){ delete S.split[it.c]; save(); rebuild(it); refresh(); }
+      if(any) confirmM('Убрать разбивку?','Введённые названия и количества в «'+it.n+'» будут удалены.','Убрать',go); else go();
+    });
+    act.appendChild(add); act.appendChild(un); row.appendChild(act);
+    draw(); upd(); return row;
+  }
+  function build(it){ return S.split[it.c]?groupRow(it):plainRow(it); }
+  function rebuild(it){ var o=rowOf[it.c], n=build(it); o.parentNode.replaceChild(n,o); rowOf[it.c]=n; apply(); }
+
+  // ---------- список по группам ----------
+  BLANK.forEach(function(g){
+    var sec=el('section','demo-panel'); sec.style.setProperty('--dot',CATCOL[g.cat]||'#C88A4E');
+    var head=el('div','cat-head'), dot=el('span','dot'), h2=el('h2','',g.g), n=el('span','n'); dot.style.background=CATCOL[g.cat]||'#C88A4E';
+    head.appendChild(dot); head.appendChild(h2); head.appendChild(n); sec.appendChild(head);
+    g.items.forEach(function(it){ var r=build(it); rowOf[it.c]=r; sec.appendChild(r); });
+    list.appendChild(sec); secs.push({el:sec,n:n,items:g.items});
+  });
+  function refresh(){
+    var req=ALL.filter(function(i){ return i.req; }), f=req.filter(has).length; $('prog').textContent='Заполнено '+f+' из '+req.length;
+    secs.forEach(function(sc){ sc.n.textContent=sc.items.filter(has).length+'/'+sc.items.length; });
+    svUpdAll();
+  }
+  function apply(){
+    var t=norm($('q').value).split(/\s+/).filter(Boolean), any=false;
+    secs.forEach(function(sc){ var vis=0;
+      sc.items.forEach(function(it){
+        var hay=norm(it.n+' '+it.g+' '+((S.split[it.c]||[]).map(function(r){ return r.n; }).join(' ')));
+        var ok=(cat==='all'||it.cat===cat)&&t.every(function(x){ return hay.indexOf(x)>-1; });
+        rowOf[it.c].hidden=!ok; if(ok) vis++;
+      });
+      sc.el.hidden=!vis; if(vis) any=true;
+    });
+    $('empty').hidden=any;
+  }
+  var pills=document.querySelectorAll('#pills .pill');
+  function setCat(c){ cat=c; pills.forEach(function(x){ x.classList.toggle('on',x.getAttribute('data-cat')===c); }); }
+  $('q').addEventListener('input',function(){ if(this.value.trim()!==''&&cat!=='all') setCat('all'); apply(); });
+  $('q').addEventListener('focus',function(){ if(this.value){ this.value=''; apply(); } });
+  pills.forEach(function(b){ b.addEventListener('click',function(){ setCat(b.getAttribute('data-cat')); $('q').value=''; apply(); window.scrollTo(0,0); }); });
+  refresh(); apply();
+
+  // ---------- удобство ввода ----------
+  function toEnd(e){ var n=e.value.length; try{ e.setSelectionRange(n,n); }catch(x){} }
+  function endSoon(ev){
+    var t=ev.target; if(!t.classList||!t.classList.contains('inv-in')) return;
+    if(ev.type!=='focusin'&&document.activeElement!==t) return;
+    toEnd(t); setTimeout(function(){ toEnd(t); },0); setTimeout(function(){ toEnd(t); },60);
+  }
+  list.addEventListener('focusin',endSoon); list.addEventListener('click',endSoon); list.addEventListener('touchend',endSoon);
+  list.addEventListener('keydown',function(e){
+    if(e.key!=='Enter') return; var t=e.target; if(!t.classList||!t.classList.contains('inv-in')) return; e.preventDefault();
+    var all=Array.prototype.filter.call(list.querySelectorAll('.inv-in'),function(i){ return i.offsetParent!==null; }), i=all.indexOf(t);
+    if(i>-1&&i<all.length-1) all[i+1].focus(); else t.blur();
+  });
+
+  // ---------- выгрузка ----------
+  var file=null, libP=null, tplP=null;
+  function loadLib(){ if(window.ExcelJS) return Promise.resolve(); if(libP) return libP;
+    libP=new Promise(function(ok,no){ var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'; s.onload=ok; s.onerror=function(){ libP=null; no(new Error('lib')); }; document.head.appendChild(s); }); return libP; }
+  function loadTpl(){ if(tplP) return tplP; if(BLK.tpl){ try{ tplP=Promise.resolve(fromB64(BLK.tpl)); return tplP; }catch(e){} } tplP=fetch(TPL).then(function(r){ if(!r.ok) throw new Error('tpl'); return r.arrayBuffer(); }).catch(function(e){ tplP=null; throw e; }); return tplP; }
+  setTimeout(function(){ loadLib().catch(function(){}); loadTpl().catch(function(){}); loadRcTpl().catch(function(){}); loadXl().catch(function(){}); },1500);
+  var d=new Date(); function pad(n){ return (n<10?'0':'')+n; }
+  var iso=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  function tsv(){
+    var out=['Инвента бар, бланк на '+DATE,''];
+    BLANK.forEach(function(g){ var lines=[];
+      g.items.forEach(function(it){ var v=itemVal(it); if(v===null) return; lines.push(it.c+'\t'+it.n+'\t'+fmt(v)+'\t'+it.u+((S.cm[it.c]||'').trim()&&svOf(it)?'\t'+S.cm[it.c].trim():''));
+        (S.split[it.c]||[]).forEach(function(r){ var p=parse(r.v); if(p!==null) lines.push('\t   '+(r.n||'без названия')+'\t'+fmt(p)+'\t'+it.u); }); });
+      if(lines.length){ out.push('['+g.g+']'); out=out.concat(lines); out.push(''); } });
+    return out.join('\n');
+  }
+  window._invbar.tsv=tsv;
+  function copyText(t,btn){
+    function done(){ if(btn) btn.textContent='Скопировано ✓'; }
+    function fb(){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){} document.body.removeChild(ta); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,fb); else fb();
+  }
+  async function buildFile(){
+    await loadLib(); var buf=await loadTpl(); var wb=new ExcelJS.Workbook(); await wb.xlsx.load(buf.slice(0));
+    var wss=[wb.getWorksheet('Товары')||wb.worksheets[0], wb.getWorksheet('Блюда,Заготовки')||wb.worksheets[1]];
+    ALL.forEach(function(it){
+      var ws=wss[it.s], cm=(S.cm[it.c]||'').trim();
+      if(cm&&svOf(it)){ ws.getCell('I'+it.r).value=cm; var ln=Math.ceil(cm.length/40); if(ln>1){ var rw=ws.getRow(it.r); rw.height=Math.max(rw.height||12.75,ln*11); } }
+      var v=itemVal(it); if(v===null) return; ws.getCell('G'+it.r).value=v;
+      var sp=S.split[it.c];
+      if(sp){ var note=sp.filter(function(r){ return parse(r.v)!==null; }).map(function(r){ return (r.n||'без названия')+' '+fmt(parse(r.v)); }).join('; '); if(note) ws.getCell('H'+it.r).value=note; }
+    });
+    var out=await wb.xlsx.writeBuffer(); return new File([out],'Инвента_бар_'+iso+'.xlsx',{type:MIME});
+  }
+  function ready(f,copyFn,title,dlLabel){
+    if(f) file=f; copyFn=copyFn||tsv;
+    var canShare=(typeof navigator.share==='function');
+    openM('<h3></h3><p></p>'+(canShare?'<button class="main" id="m-share">Поделиться / сохранить в Файлы</button>':'')+'<button class="'+(canShare?'':'main')+'" id="m-dl">Открыть бланк</button><button id="m-copy">Скопировать список (код, название, количество)</button><p class="hint" id="m-hint">Если бланк открылся просмотром: значок «Поделиться» внизу браузера → «Сохранить в Файлы».</p><button id="m-x">Закрыть</button>');
+    sheet.querySelector('h3').textContent=title||'Бланк готов'; sheet.querySelector('p').textContent=file.name; if(dlLabel) $('m-dl').textContent=dlLabel;
+    if(canShare) $('m-share').onclick=function(){
+      function fail(e){ if(e&&e.name==='AbortError') return; $('m-hint').textContent='Браузер не дал поделиться файлом. Нажми «Открыть бланк», затем значок «Поделиться» внизу браузера → «Сохранить в Файлы».'; }
+      try{ navigator.share({files:[file]}).catch(fail); }catch(e){ fail(e); }
+    };
+    $('m-dl').onclick=function(){ var a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); document.body.removeChild(a); },60000); };
+    $('m-copy').onclick=function(){ copyText(copyFn(),this); }; $('m-x').onclick=closeM;
+  }
+  function go(){
+    openM('<h3>Собираю бланк…</h3><p>Заполняю бланк из iiko вашими остатками.</p>');
+    buildFile().then(function(f){ file=f; snapshot(); ready(); }).catch(function(){
+      openM('<h3>Не получилось собрать файл</h3><p>Нужен интернет для сборки. Список можно скопировать и внести вручную.</p><button class="main" id="m-copy">Скопировать список</button><button id="m-retry">Попробовать ещё раз</button><button id="m-x">Закрыть</button>');
+      $('m-copy').onclick=function(){ copyText(tsv(),this); }; $('m-retry').onclick=go; $('m-x').onclick=closeM; });
+  }
+  $('send').addEventListener('click',function(){
+    var miss=ALL.filter(function(i){ return i.req&&!has(i); });
+    if(!miss.length){ go(); return; }
+    openM('<h3>Не все позиции заполнены</h3><p></p><button class="main" id="m-show">К первой пустой</button><button id="m-go">Всё равно собрать</button><button id="m-x">Отмена</button>');
+    sheet.querySelector('p').textContent='Пустых позиций: '+miss.length+'. В файле они останутся пустыми.';
+    $('m-show').onclick=function(){ closeM(); setCat('all'); $('q').value=''; apply(); var r=rowOf[miss[0].c]; try{ r.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){ r.scrollIntoView(); } };
+    $('m-go').onclick=go; $('m-x').onclick=closeM;
+  });
+  function baseline(){
+    var items={}, o=0;
+    ALL.forEach(function(it){
+      var ch=chosen(it), v=ch.v; if(v===null) return; var x={n:it.n,u:it.u,g:it.g,cat:it.cat,o:o++,q:v}, sp=S.split[it.c];
+      if(sp&&ch.m==='fact') x.sub=sp.filter(function(r){ return parse(r.v)!==null; }).map(function(r){ return {n:(r.n||'без названия').trim(),q:parse(r.v)}; });
+      items[it.c]=x;
+    });
+    return {date:DATE.split('.').reverse().join('-'), at:new Date().toISOString(), items:items};
+  }
+  $('sendStock').addEventListener('click',function(){
+    if(!window.HIP){ openM('<h3>Нет модуля</h3><p>Файл core.js не найден рядом со страницами.</p><button class="main" id="m-x">Закрыть</button>'); $('m-x').onclick=closeM; return; }
+    if(!HIP.isAdmin()){ HIP.adminDialog(function(){ $('sendStock').click(); }); return; }
+    var n=0, nsv=0, navg=0; ALL.forEach(function(it){ var c=chosen(it); if(c.v===null) return; n++; if(c.m==='sv') nsv++; if(c.m==='avg') navg++; });
+    confirmM('Отправить в общие остатки?','Позиций с количеством: '+n+(nsv||navg?' (по сверке: '+nsv+', среднее: '+navg+')':'')+'. Текущие общие остатки будут заменены остатками этой инвенты ('+DATE+'). Старые сохранятся в истории.','Отправить',function(){
+      openM('<h3>Отправляю…</h3><p>Сохраняю остатки в общие данные.</p>');
+      HIP.update(function(st){
+        if(st.baseline) st.history=(st.history||[]).concat([{baseline:st.baseline,supplies:st.supplies||[],deductions:st.deductions||[],corrections:st.corrections||[]}]).slice(-3);
+        st.baseline=baseline(); st.supplies=[]; st.deductions=[]; st.corrections=[]; st.sales=[]; return st;
+      }).then(function(){
+        openM('<h3>Готово</h3><p>Остатки отправлены. Остальные увидят их на странице «Остатки» через минуту-две.</p><button class="main" id="m-x">Закрыть</button>'); $('m-x').onclick=closeM;
+      }).catch(function(e){
+        openM('<h3>Не получилось</h3><p></p><button class="main" id="m-x">Закрыть</button>'); sheet.querySelector('p').textContent=(e&&e.message)||'Ошибка сохранения.'; $('m-x').onclick=closeM;
+      });
+    });
+  });
+  // ---------- загрузка сверки (xls/xlsx из iiko «Сличительная ведомость») ----------
+  var XLURL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', xlP=null;
+  function loadXl(){ if(window.XLSX) return Promise.resolve(); if(xlP) return xlP;
+    xlP=new Promise(function(ok,no){ var s=document.createElement('script'); s.src=XLURL; s.onload=ok; s.onerror=function(){ xlP=null; no(new Error('lib')); }; document.head.appendChild(s); }); return xlP; }
+  function cellTxt(v){ return (v===undefined||v===null)?'':String(v).trim(); }
+  function numOf(v){ if(typeof v==='number') return isFinite(v)?v:null; var n=parseFloat(cellTxt(v).replace(/\s/g,'').replace(',','.')); return isFinite(n)?n:null; }
+  function r3(n){ return Math.round(n*1000)/1000; }
+  function dmy(v){ if(typeof v==='number'&&v>20000){ var dd=new Date(Math.round((v-25569)*86400000)); return pad(dd.getUTCDate())+'.'+pad(dd.getUTCMonth()+1)+'.'+dd.getUTCFullYear(); } return cellTxt(v); }
+  function parseSverka(buf){
+    var wb=XLSX.read(buf,{type:'array'}), ws=wb.Sheets[wb.SheetNames[0]];
+    if(!ws) throw new Error('format');
+    var rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true,blankrows:true});
+    var hr=-1;
+    for(var i=0;i<rows.length&&hr<0;i++){ var tx=rows[i].map(cellTxt); if(tx.indexOf('Код')>-1&&tx.indexOf('Наименование')>-1) hr=i; }
+    if(hr<0) throw new Error('format');
+    var h=rows[hr].map(cellTxt), sub=(rows[hr+1]||[]).map(cellTxt);
+    function at(prefix){ for(var j=0;j<h.length;j++) if(h[j].indexOf(prefix)===0) return j; return -1; }
+    var cName=h.indexOf('Наименование'), cCode=h.indexOf('Код'), cUnit=h.indexOf('Ед. изм.'), cF=at('Остатки фактические'), cC=at('Остатки расчетные');
+    if(cF<0||cC<0) throw new Error('format');
+    function qty(c){ for(var j=c;j<c+4&&j<sub.length;j++) if(sub[j]==='Кол-во') return j; return c; }
+    cF=qty(cF); cC=qty(cC);
+    function meta(label){ for(var i=0;i<hr;i++) for(var j=0;j<rows[i].length;j++) if(cellTxt(rows[i][j])===label){ for(var k=i+1;k<=i+3&&k<hr;k++){ var v=rows[k][j]; if(cellTxt(v)!=='') return v; } } return ''; }
+    var items={}, n=0;
+    for(var r=hr+1;r<rows.length;r++){
+      var row=rows[r], code=cellTxt(row[cCode]), name=cellTxt(row[cName]); if(!code||!name||code==='Код'||name==='Наименование') continue;
+      var f=numOf(row[cF]), c=numOf(row[cC]);
+      items[ncode(code)]={code:code,n:name,u:cellTxt(row[cUnit]),f:f===null?0:r3(f),c:c===null?0:r3(c)}; n++;
+    }
+    if(!n) throw new Error('format');
+    return {no:cellTxt(meta('Номер документа')),date:dmy(meta('Дата документа')),ts:Date.now(),n:n,items:items};
+  }
+  function svStatus(){
+    var s=$('svStatus'); s.textContent='';
+    if(!SV){ s.textContent='Сверка не загружена'; return; }
+    s.appendChild(document.createTextNode('Сверка'+(SV.no?' №'+SV.no:'')+(SV.date?' от '+SV.date:'')+' · позиций: '+SV.n));
+    var b=el('button','','убрать'); b.type='button';
+    b.addEventListener('click',function(){ confirmM('Убрать сверку?','Выбор «факт / сверка / среднее» по позициям тоже сбросится. Введённые тобой значения останутся.','Убрать',function(){ SV=null; S.src={}; save(); try{ localStorage.removeItem(SVKEY); }catch(e){} svRebuild(); }); });
+    s.appendChild(b);
+  }
+  function svRebuild(){ ALL.forEach(rebuild); refresh(); svStatus(); if(!rcView.hidden) rcDraw(); }
+  var svFile=$('svFile');
+  $('svLoad').addEventListener('click',function(){ svFile.value=''; svFile.click(); });
+  svFile.addEventListener('change',function(){
+    var f=svFile.files&&svFile.files[0]; if(!f) return;
+    openM('<h3>Читаю сверку…</h3><p></p>'); sheet.querySelector('p').textContent=f.name;
+    function fail(e){
+      var lib=e&&e.message==='lib';
+      openM('<h3>Не получилось прочитать</h3><p></p><button class="main" id="m-x">Закрыть</button>');
+      sheet.querySelector('p').textContent=lib?'Не загрузился модуль чтения Excel — нужен интернет. Попробуй ещё раз.':'Это не похоже на «Сличительную ведомость» из iiko. Нужен файл с колонками «Код», «Остатки фактические» и «Остатки расчетные».';
+      $('m-x').onclick=closeM;
+    }
+    Promise.all([loadXl(),f.arrayBuffer()]).then(function(r){
+      var res=parseSverka(r[1]); SV=res;
+      try{ localStorage.setItem(SVKEY,JSON.stringify(SV)); }catch(e){}
+      svRebuild();
+      var inB={}; ALL.forEach(function(it){ inB[ncode(it.c)]=1; });
+      var miss=Object.keys(res.items).filter(function(k){ return !inB[k]; }).map(function(k){ return res.items[k].n+' ('+res.items[k].code+')'; });
+      openM('<h3>Сверка загружена</h3><p></p><button class="main" id="m-x">Готово</button>');
+      sheet.querySelector('p').textContent='№'+(res.no||'—')+(res.date?' от '+res.date:'')+'. Позиций в сверке: '+res.n+', совпало с бланком: '+(res.n-miss.length)+'.'+(miss.length?' Нет в бланке: '+miss.slice(0,4).join('; ')+(miss.length>4?' и ещё '+(miss.length-4):'')+'.':'')+' У каждой позиции со сверкой появился выбор: факт, сверка или среднее.';
+      $('m-x').onclick=closeM;
+    }).catch(fail);
+  });
+  svStatus();
+  // --- чтение .xlsx прямо в браузере (zip + xml), без внешних библиотек ---
+  function rd16(a,o){ return a[o]|(a[o+1]<<8); }
+  function rd32(a,o){ return (a[o]|(a[o+1]<<8)|(a[o+2]<<16)|(a[o+3]<<24))>>>0; }
+  async function inflateRaw(bytes){ var ds=new DecompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer()); }
+  function unzip(buf){
+    var a=new Uint8Array(buf), n=a.length, e=-1;
+    for(var i=n-22;i>=Math.max(0,n-70000);i--){ if(rd32(a,i)===0x06054b50){ e=i; break; } }
+    if(e<0) throw new Error('Это не файл .xlsx.');
+    var cnt=rd16(a,e+10), off=rd32(a,e+16), files={};
+    for(var k=0;k<cnt;k++){
+      if(rd32(a,off)!==0x02014b50) break;
+      var meth=rd16(a,off+10), csz=rd32(a,off+20), nl=rd16(a,off+28), xl=rd16(a,off+30), cl=rd16(a,off+32), lo=rd32(a,off+42);
+      files[new TextDecoder().decode(a.subarray(off+46,off+46+nl))]={meth:meth,csz:csz,lo:lo}; off+=46+nl+xl+cl;
+    }
+    return {files:files,a:a};
+  }
+  async function zget(z,name){
+    var f=z.files[name]; if(!f) return null; var a=z.a, lo=f.lo, s0=lo+30+rd16(a,lo+26)+rd16(a,lo+28), data=a.subarray(s0,s0+f.csz);
+    if(f.meth===0) return new TextDecoder().decode(data);
+    if(f.meth===8) return new TextDecoder().decode(await inflateRaw(data));
+    throw new Error('Неподдерживаемое сжатие в файле.');
+  }
+  function colIdx(ref){ var m=/^([A-Z]+)/.exec(ref); var n=0; for(var i=0;i<m[1].length;i++) n=n*26+(m[1].charCodeAt(i)-64); return n-1; }
+  function xmlText(node){ var ts=node.getElementsByTagName('t'), s=''; for(var i=0;i<ts.length;i++){ var p=ts[i].parentNode; if(p&&p.nodeName==='rPh') continue; s+=ts[i].textContent; } return s; }
+  // все листы: [{name, rows:{номер строки Excel: [значения по колонкам A,B,C…]}, max}]
+  async function readXlsxSheets(buf){
+    if(typeof DecompressionStream==='undefined') throw new Error('Этот браузер не умеет открывать .xlsx. Открой карту в Safari или Chrome (обнови iOS до 16.4 и новее).');
+    var z=unzip(buf), ss=[], sx=await zget(z,'xl/sharedStrings.xml');
+    if(sx){ var sd=new DOMParser().parseFromString(sx,'application/xml'), sis=sd.getElementsByTagName('si'); for(var i=0;i<sis.length;i++) ss.push(xmlText(sis[i])); }
+    var wbx=await zget(z,'xl/workbook.xml'), rels=await zget(z,'xl/_rels/workbook.xml.rels'); if(!wbx||!rels) throw new Error('Это не файл .xlsx.');
+    var tg={}, rd=new DOMParser().parseFromString(rels,'application/xml').getElementsByTagName('Relationship');
+    for(var q=0;q<rd.length;q++){ var t=rd[q].getAttribute('Target')||''; tg[rd[q].getAttribute('Id')]=t.replace(/^\/?(xl\/)?/,'xl/'); }
+    var sh=new DOMParser().parseFromString(wbx,'application/xml').getElementsByTagName('sheet'), out=[];
+    for(var s=0;s<sh.length;s++){
+      var rid=sh[s].getAttribute('r:id'), path=tg[rid]; if(!path||!z.files[path]) continue;
+      var d=new DOMParser().parseFromString(await zget(z,path),'application/xml'), rows={}, max=0, rs=d.getElementsByTagName('row');
+      for(var r=0;r<rs.length;r++){
+        var rn=parseInt(rs[r].getAttribute('r'),10)||(r+1), cs=rs[r].getElementsByTagName('c'), row=[];
+        for(var c=0;c<cs.length;c++){
+          var cell=cs[c], ref=cell.getAttribute('r'), ty=cell.getAttribute('t'), v=cell.getElementsByTagName('v')[0], val=null;
+          if(ty==='s'&&v) val=ss[parseInt(v.textContent,10)]; else if(ty==='inlineStr') val=xmlText(cell); else if(v) val=(ty==='str'||ty==='e')?v.textContent:parseFloat(v.textContent);
+          if(ref) row[colIdx(ref)]=val;
+        }
+        rows[rn]=row; if(rn>max) max=rn;
+      }
+      out.push({name:sh[s].getAttribute('name')||'',rows:rows,max:max});
+    }
+    if(!out.length) throw new Error('В файле нет листов.');
+    return out;
+  }
+  function cellS(x){ return (x===undefined||x===null)?'':String(x).replace(/\s+/g,' ').trim(); }
+
+  // ---------- загрузка нового бланка iiko ----------
+  var WSET={}; ['виски','водка','джин','коньяк','ликер','ром','текила','чача','настойка','аперитив','вермут','бренди','кальвадос','граппа','абсент','бурбон','самогон','биттер','амаро','шнапс','мескаль','писка'].forEach(function(w){ WSET[w]=1; });
+  function guessGroup(name,sh){
+    var n=name.toLowerCase().replace(/ё/g,'е'), w=n.split(/[^а-яa-z]+/).filter(Boolean);
+    if(sh===1||/^п\/ф/.test(n)) return {cat:'pf',req:true};
+    if(n==='прочее') return {cat:'bar',req:false};
+    if(/пиво|сидр/.test(n)) return {cat:'beer',req:true};
+    if(/вино|шампан|игрист/.test(n)) return {cat:'wine',req:true};
+    if(w.some(function(x){ return WSET[x]; })) return {cat:'strong',req:true};
+    if(/напитк|вода|сок|лимонад/.test(n)) return {cat:'soft',req:true};
+    if(/бакале|специ|десерт|заморозк|овощ|фрукт|зелен|мясо|рыб|хлеб|выпечк|орех|сухофрукт/.test(n)) return {cat:'food',req:true};
+    return {cat:'bar',req:true};
+  }
+  function xlDate(v){
+    if(typeof v==='number'&&v>40000){ var d=new Date(Math.round((v-25569)*86400000)); return pad(d.getUTCDate())+'.'+pad(d.getUTCMonth()+1)+'.'+d.getUTCFullYear(); }
+    return cellS(v);
+  }
+  // читает бланк инвентаризации iiko: листы «Товары» и «Блюда,Заготовки»; группа — в колонке A (только в первой строке группы), код — C, название — E, ед. — F
+  function parseBlank(sheets){
+    function pick(nm,i){ for(var k=0;k<sheets.length;k++) if(sheets[k].name===nm) return sheets[k]; return sheets[i]||null; }
+    var shs=[pick('Товары',0),pick('Блюда,Заготовки',1)], groups=[], seen={}, date='';
+    shs.forEach(function(sh,si){
+      if(!sh) return;
+      var hdr=0, r, rw;
+      for(r=1;r<=Math.min(sh.max,30);r++){ rw=sh.rows[r]||[]; if(cellS(rw[2]).toLowerCase()==='код'&&/наименов/i.test(cellS(rw[4]))){ hdr=r; break; } }
+      if(!hdr){ if(si===0) throw new Error('nohdr'); return; }
+      if(si===0) for(r=1;r<hdr;r++){ rw=sh.rows[r]||[]; if(/на дату/i.test(cellS(rw[0]))) date=xlDate(rw[1]); }
+      var g=null;
+      for(r=hdr+1;r<=sh.max;r++){
+        rw=sh.rows[r]; if(!rw) continue;
+        var a=cellS(rw[0]), c=cellS(rw[2]), n=cellS(rw[4]), u=cellS(rw[5]);
+        if(!c||!n||c.toLowerCase()==='код') continue;   // номера страниц, подписи и повторяющиеся шапки таблицы пропускаем
+        var k=ncode(c); if(seen[k]) continue; seen[k]=1;
+        if(!g||(a&&a!==g.g)){ g={g:a||'Без группы',s:si,items:[]}; groups.push(g); }
+        g.items.push({c:c,n:n,u:u||'шт',r:r,s:si});
+      }
+    });
+    var cnt=0; groups.forEach(function(g){ cnt+=g.items.length; });
+    if(cnt<5) throw new Error('nohdr');
+    return {groups:groups,date:date,n:cnt};
+  }
+  // что оставить, что убрать, что добавить. Старые позиции переносятся как есть (название, единица, «разделение», остатки), обновляется только строка в новом файле
+  function planBlank(parsed){
+    var old={}, oldG={}, keep=[], add=[], now={};
+    ALL.forEach(function(it){ old[ncode(it.c)]=it; }); BLANK.forEach(function(g){ if(!oldG[g.g]) oldG[g.g]=g; });
+    var blank=parsed.groups.map(function(pg){
+      var og=oldG[pg.g], gs=og?{cat:og.cat,req:og.req}:guessGroup(pg.g,pg.s), g={g:pg.g,cat:gs.cat,s:pg.s,req:gs.req,items:[]};
+      pg.items.forEach(function(pi){
+        var o=old[ncode(pi.c)]; now[ncode(pi.c)]=1;
+        if(o){ keep.push(o); g.items.push({c:o.c,n:o.n,u:o.u,r:pi.r,s:pg.s,sp:!!o.sp}); }
+        else{ add.push({n:pi.n,g:pg.g}); g.items.push({c:pi.c,n:pi.n,u:pi.u,r:pi.r,s:pg.s,sp:/(^|\s)в асс/i.test(pi.n)}); }
+      });
+      return g;
+    });
+    var del=ALL.filter(function(it){ return !now[ncode(it.c)]; });
+    return {blank:blank,keep:keep,add:add,del:del};
+  }
+  var blFile=$('blFile');
+  $('blLoad').addEventListener('click',function(){
+    if(!window.HIP){ return; }
+    if(!HIP.isAdmin()){ HIP.adminDialog(function(){ blFile.value=''; blFile.click(); }); return; }
+    blFile.value=''; blFile.click();
+  });
+  blFile.addEventListener('change',function(){
+    var f=blFile.files&&blFile.files[0]; if(!f) return;
+    openM('<h3>Читаю бланк…</h3><p></p>'); sheet.querySelector('p').textContent=f.name;
+    function fail(e){
+      openM('<h3>Не получилось прочитать</h3><p></p><button class="main" id="m-x">Закрыть</button>');
+      sheet.querySelector('p').textContent=(e&&e.message&&e.message!=='nohdr'&&!/Failed|is not|undefined/.test(e.message))?e.message:'Это не похоже на «Бланк инвентаризации» из iiko (нужен файл .xlsx с колонками «Код» и «Наименование»).';
+      $('m-x').onclick=closeM;
+    }
+    f.arrayBuffer().then(function(buf){
+      return readXlsxSheets(buf).then(function(sh){ return {buf:buf,pr:parseBlank(sh)}; });
+    }).then(function(x){
+      var pl=planBlank(x.pr), pr=x.pr;
+      var withData=pl.del.filter(function(it){ return has(it); });
+      openM('<h3>Бланк прочитан</h3><p id="bl-s"></p><div class="bl-list" id="bl-l"></div><button class="main" id="m-ok"></button><button id="m-x">Отмена</button>');
+      sheet.querySelector('#bl-s').textContent='В файле позиций: '+pr.n+(pr.date?' (на '+pr.date+')':'')+'. Без изменений: '+pl.keep.length+', добавится: '+pl.add.length+', удалится: '+pl.del.length+'. Свои «разделения» и введённые остатки у оставшихся позиций сохраняются.';
+      var L=$('bl-l');
+      function block(t,arr,fn){ if(!arr.length) return; var b=document.createElement('b'); b.textContent=t+' ('+arr.length+')'; L.appendChild(b); arr.slice(0,40).forEach(function(a){ var d=document.createElement('div'); d.textContent=fn(a); L.appendChild(d); }); if(arr.length>40){ var m=document.createElement('div'); m.textContent='…и ещё '+(arr.length-40); L.appendChild(m); } }
+      block('Добавятся',pl.add,function(a){ return a.n+' · '+a.g; });
+      block('Удалятся',pl.del,function(a){ return a.n+(has(a)?' · есть введённый остаток':''); });
+      if(!pl.add.length&&!pl.del.length){ var z=document.createElement('div'); z.textContent='Состав позиций не изменился — обновятся только строки под новый файл.'; L.appendChild(z); }
+      $('m-ok').textContent='Применить'; $('m-x').onclick=closeM;
+      $('m-ok').onclick=function(){
+        var ok=$('m-ok'); ok.disabled=true; ok.textContent='Сохраняю…';
+        var tpl=toB64(x.buf);
+        HIP.update(function(st){ st.v=1; st.blank=pl.blank; st.tpl=tpl; st.date=pr.date||DATE; st.file=f.name; return st; },BP).then(function(){
+          pl.del.forEach(function(it){ delete S.v[it.c]; delete S.split[it.c]; delete S.src[it.c]; delete S.cm[it.c]; }); save();
+          openM('<h3>Бланк обновлён</h3><p>Список позиций заменён. Страница сейчас перезагрузится.</p>');
+          setTimeout(function(){ location.reload(); },900);
+        }).catch(function(e){
+          openM('<h3>Не удалось сохранить</h3><p></p><button class="main" id="m-x">Закрыть</button>'); sheet.querySelector('p').textContent=(e&&e.message)||'Ошибка записи.'; $('m-x').onclick=closeM;
+        });
+      };
+    }).catch(fail);
+  });
+  // у остальных телефонов обновлённый бланк подхватывается сам (один раз перезагружаем страницу)
+  setTimeout(function(){ if(!window.HIP) return;
+    HIP.read(BP).then(function(d){
+      if(!okBlank(d)||(d.updated||'')===BLK.ver) return;
+      var a=document.activeElement; if(a&&/INPUT|TEXTAREA/.test(a.tagName)) return;
+      try{ if(sessionStorage.getItem('invbar:rl')===d.updated) return; sessionStorage.setItem('invbar:rl',d.updated); }catch(e){ return; }
+      location.reload();
+    }).catch(function(){});
+  },700);
+
+  // ---------- пересчёт: до 15 позиций на выбор ----------
+  var RCKEY='invbar:rc', MAXRC=15, RC={no:'',dt:'',list:[]}, RCTPL='recount-template.xlsx', rcTplP=null;
+  var byCode={}; ALL.forEach(function(it){ byCode[it.c]=it; });
+  try{ var rr=JSON.parse(localStorage.getItem(RCKEY)||'null'); if(rr&&rr.list) RC={no:rr.no||'',dt:rr.dt||'',list:rr.list.filter(function(x){ return byCode[x.c]; }).slice(0,MAXRC)}; }catch(e){}
+  function rcSave(){ try{ localStorage.setItem(RCKEY,JSON.stringify(RC)); }catch(e){} }
+  var rcView=$('rcView'), rcList=$('rcList'), rcQ=$('rcQ'), rcRes=$('rcRes');
+  function loadRcTpl(){ if(rcTplP) return rcTplP; rcTplP=fetch(RCTPL).then(function(r){ if(!r.ok) throw new Error('tpl'); return r.arrayBuffer(); }).catch(function(e){ rcTplP=null; throw e; }); return rcTplP; }
+  function rcOpen(){ document.body.classList.add('rc-mode'); rcView.hidden=false; $('rcNo').value=RC.no; $('rcDt').value=RC.dt; rcQ.value=''; rcFind(); rcDraw(); window.scrollTo(0,0); }
+  function rcClose(){ document.body.classList.remove('rc-mode'); rcView.hidden=true; window.scrollTo(0,0); }
+  $('rcOpen').addEventListener('click',rcOpen); $('rcBack').addEventListener('click',rcClose);
+  $('rcNo').addEventListener('input',function(){ RC.no=this.value; rcSave(); });
+  $('rcDt').addEventListener('input',function(){ RC.dt=this.value; rcSave(); });
+  function rcRow(x){
+    var it=byCode[x.c], d=svOf(it), row=el('div','item rc-it'), main=el('div','it-main');
+    main.appendChild(el('span','it-name',it.n)); main.appendChild(el('span','sv-cap',d?'В сверке: '+fmt(d.c)+' '+it.u:(SV?'В сверке этой позиции нет':'Сверка не загружена')));
+    var ex=el('span','it-expr'); main.appendChild(ex);
+    var f=el('div','fld2'), inp=el('input','inv-in v-in');
+    inp.setAttribute('inputmode','text'); inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.setAttribute('spellcheck','false'); inp.setAttribute('autocomplete','off'); inp.setAttribute('enterkeyhint','done'); inp.placeholder='факт';
+    inp.value=x.v||''; inp.classList.toggle('has',parse(inp.value)!==null);
+    f.appendChild(inp); f.appendChild(el('span','u',it.u));
+    var del=el('button','sub-x','×'); del.type='button'; del.setAttribute('aria-label','Убрать из пересчёта');
+    var note=el('input','sub-n rc-note'); note.type='text'; note.placeholder='Примечание (необязательно)'; note.value=x.n||''; note.setAttribute('autocomplete','off');
+    function sx(){ var p=parse(inp.value); ex.textContent=(isExpr(inp.value)&&p!==null)?pretty(inp.value)+' = '+fmt(p)+' '+it.u:''; inp.classList.toggle('has',p!==null); }
+    sx();
+    inp.addEventListener('input',function(){ x.v=inp.value; sx(); rcSave(); });
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
+    note.addEventListener('input',function(){ x.n=note.value; rcSave(); });
+    del.addEventListener('click',function(){ var i=RC.list.indexOf(x); if(i>-1) RC.list.splice(i,1); rcSave(); rcDraw(); rcFind(); });
+    row.appendChild(main); row.appendChild(f); row.appendChild(del); row.appendChild(note);
+    return row;
+  }
+  function rcDraw(){
+    rcList.innerHTML=''; RC.list.forEach(function(x){ rcList.appendChild(rcRow(x)); });
+    var full=RC.list.length>=MAXRC;
+    $('rcCnt').textContent='Выбрано '+RC.list.length+' из '+MAXRC+(full?' — больше нельзя':'');
+    $('rcAdd').hidden=full; $('rcBuild').disabled=!RC.list.length;
+  }
+  function rcFind(){
+    var t=norm(rcQ.value).split(/\s+/).filter(Boolean); rcRes.innerHTML=''; if(!t.length) return;
+    var used={}, n=0; RC.list.forEach(function(x){ used[x.c]=1; });
+    ALL.forEach(function(it){
+      if(n>=30||used[it.c]) return;
+      var hay=norm(it.n+' '+it.g); if(!t.every(function(w){ return hay.indexOf(w)>-1; })) return; n++;
+      var d=svOf(it), b=el('button','rc-pick'); b.type='button';
+      b.appendChild(el('span','nm',it.n)); b.appendChild(el('span','pk',d?'сверка '+fmt(d.c)+' '+it.u:it.u));
+      b.addEventListener('click',function(){
+        if(RC.list.length>=MAXRC) return;
+        var x={c:it.c,v:'',n:''}; RC.list.push(x); rcSave(); rcQ.value=''; rcFind(); rcDraw();
+        var ins=rcList.querySelectorAll('.v-in'); if(ins.length) ins[ins.length-1].focus();
+      });
+      rcRes.appendChild(b);
+    });
+    if(!n) rcRes.appendChild(el('p','rc-none','Ничего не найдено'));
+  }
+  rcQ.addEventListener('input',rcFind);
+  rcQ.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); rcQ.blur(); } });
+  function rcTsv(){
+    var out=['Пересчёт бара'+(RC.no?' №'+RC.no:'')+(RC.dt?', '+RC.dt:''),''];
+    RC.list.forEach(function(x){ var it=byCode[x.c], p=parse(x.v); out.push(it.n+'\t'+(p===null?'':fmt(p))+'\t'+it.u+(x.n?'\t'+x.n:'')); });
+    return out.join('\n');
+  }
+  async function buildRc(){
+    await loadLib(); var buf=await loadRcTpl(); var wb=new ExcelJS.Workbook(); await wb.xlsx.load(buf.slice(0));
+    var ws=wb.worksheets[0];
+    if(RC.no.trim()) ws.getCell('G7').value=RC.no.trim();
+    if(RC.dt.trim()) ws.getCell('K7').value=RC.dt.trim();
+    RC.list.forEach(function(x,i){
+      var r=16+i, it=byCode[x.c], v=parse(x.v), nt=(x.n||'').trim();
+      ws.getCell('A'+r).value=it.n; ws.getCell('E'+r).value=it.u;
+      if(v!==null) ws.getCell('I'+r).value=v;
+      if(nt) ws.getCell('L'+r).value=nt;
+      var lines=Math.max(1,Math.ceil(it.n.length/36),Math.ceil(nt.length/50)); ws.getRow(r).height=Math.max(13.5,lines*11.5);
+    });
+    var out=await wb.xlsx.writeBuffer(); return new File([out],'Пересчет_бара_'+iso+'.xlsx',{type:MIME});
+  }
+  function rcGo(){
+    openM('<h3>Собираю пересчёт…</h3><p>Заполняю бланк пересчёта.</p>');
+    buildRc().then(function(f){ ready(f,rcTsv,'Пересчёт готов','Открыть пересчёт'); }).catch(function(){
+      openM('<h3>Не получилось собрать файл</h3><p>Нужен интернет для сборки. Список можно скопировать и внести вручную.</p><button class="main" id="m-copy">Скопировать список</button><button id="m-retry">Попробовать ещё раз</button><button id="m-x">Закрыть</button>');
+      $('m-copy').onclick=function(){ copyText(rcTsv(),this); }; $('m-retry').onclick=rcGo; $('m-x').onclick=closeM;
+    });
+  }
+  $('rcBuild').addEventListener('click',function(){
+    if(!RC.list.length) return;
+    var miss=[]; if(!RC.no.trim()) miss.push('номер документа'); if(!RC.dt.trim()) miss.push('дата и время');
+    var nf=RC.list.filter(function(x){ return parse(x.v)===null; }).length; if(nf) miss.push('факт у позиций: '+nf);
+    if(!miss.length) rcGo(); else confirmM('Заполнено не всё','Не заполнено: '+miss.join(', ')+'. В файле это останется пустым.','Всё равно собрать',rcGo);
+  });
+  $('rcClear').addEventListener('click',function(){
+    confirmM('Очистить пересчёт?','Выбранные позиции, номер и дата будут удалены.','Очистить',function(){ RC={no:'',dt:'',list:[]}; rcSave(); $('rcNo').value=''; $('rcDt').value=''; rcDraw(); rcFind(); });
+  });
+  rcDraw();
+
+  $('clearAll').addEventListener('click',function(){
+    confirmM('Очистить всё?','Все введённые остатки и разбивки будут удалены.','Очистить',function(){ snapshot(); try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); });
+  });
+})();
+</script>
+<script>
+(function(){
+  // ---------- Плавный переход между страницами: перелив цвета ----------
+  // Уходя со страницы: поверх неё плавно проступает цвет (и узор) карты, в которую
+  // идём. Приходя: страница стартует закрытой этим же цветом и плавно проявляется.
+  var OWN = 'invbar';
+  var KEY = 'navfade';
+  var FADE_IN = 480, FADE_OUT = 650, OVERSCAN = 24;
+  var SKINS = {
+    chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
+    bar:  { bg:'#241611', img:'bg-bar.jpg',  tint:'rgba(27,18,13,0.55)',    size:'420px auto', theme:'#241611' },
+    invbar: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
+    home: { bg:'#B39B85', img:'bg-autumn.jpg', tint:'rgba(179,155,133,0)', size:'cover', theme:'#B39B85' }
+  };
+  var root = document.documentElement;
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var ownTheme = themeMeta ? themeMeta.getAttribute('content') : null;
+  var leaving = false;
+
+  function reduceMotion(){
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function makeVeil(to){
+    var c = SKINS[to], v = document.createElement('div'), st = v.style;
+    v.className = 'nav-veil';
+    st.position = 'fixed';
+    st.top = st.left = st.right = st.bottom = (-OVERSCAN) + 'px';
+    st.zIndex = '2147483000'; st.opacity = '0'; st.pointerEvents = 'none';
+    st.backgroundColor = c.bg;
+    if(c.img){
+      st.backgroundImage = 'linear-gradient(' + c.tint + ',' + c.tint + '), url("' + c.img + '")';
+      st.backgroundSize = c.size + ', ' + c.size;
+      st.backgroundPosition = 'center ' + OVERSCAN + 'px, center ' + OVERSCAN + 'px';
+      st.backgroundRepeat = 'repeat';
+    }
+    root.appendChild(v);
+    return v;
+  }
+  function dropVeil(v){ if(v && v.parentNode) v.parentNode.removeChild(v); }
+
+  // ----- Горизонтальное смещение (как открытие чата в Telegram) -----
+  // Поверх страницы въезжает «лист» с цветом и узором целевой страницы, а сама страница
+  // чуть уезжает в противоположную сторону и темнеет. dir: 1 — лист едет справа, -1 — слева.
+  var SLIDE_MS = 520;
+  function slideOut(to, dir, done){
+    var v = makeVeil(to), st = v.style;
+    v.classList.add('nav-sheet');
+    st.opacity = '1'; st.pointerEvents = 'auto';
+    st.transform = 'translateX(' + (dir * 100) + '%)';
+    st.boxShadow = (dir > 0 ? '-14px' : '14px') + ' 0 36px rgba(0,0,0,.18)';
+    var b = document.body;
+    b.style.transition = 'transform ' + SLIDE_MS + 'ms cubic-bezier(.32,.08,.24,1), filter ' + SLIDE_MS + 'ms ease';
+    void v.offsetHeight;
+    st.transition = 'transform ' + SLIDE_MS + 'ms cubic-bezier(.32,.08,.24,1)';
+    requestAnimationFrame(function(){
+      st.transform = 'translateX(0)';
+      b.style.transform = 'translateX(' + (-dir * 20) + '%)'; b.style.filter = 'brightness(.86)';
+    });
+    setTimeout(done, SLIDE_MS + 40);
+  }
+  function resetBody(){
+    var bd = document.body; bd.style.transition = 'none'; bd.style.transform = ''; bd.style.filter = '';
+    void bd.offsetHeight; bd.style.transition = '';
+  }
+
+  // ----- Приход -----
+  var flag = null;
+  try{ flag = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); }catch(e){}
+  if(flag){
+    var parts = String(flag).split('|');
+    var fresh = (Date.now() - (parseInt(parts[1], 10) || 0)) < 15000;
+    if(parts[0] === OWN && fresh && !reduceMotion()){
+      var inVeil = makeVeil(OWN);
+      inVeil.style.opacity = '1'; inVeil.style.pointerEvents = 'auto';
+      root.classList.add('entry-veil');
+      var revealed = false;
+      var reveal = function(){
+        if(revealed) return; revealed = true;
+        inVeil.style.transition = 'opacity ' + FADE_OUT + 'ms ease';
+        root.classList.remove('entry-veil');
+        inVeil.style.opacity = '0';
+        setTimeout(function(){ dropVeil(inVeil); }, FADE_OUT + 80);
+      };
+      window.addEventListener('load', function(){
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(reveal, 140); }); });
+      });
+      setTimeout(reveal, 3500); // страховка, если load задержался
+    }
+  }
+
+  // ----- Уход -----
+  function onNavClick(e){
+    var a = e.currentTarget;
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if(reduceMotion()) return;
+    var to = a.getAttribute('data-nav');
+    if(!SKINS[to]) return;
+    e.preventDefault();
+    if(leaving) return;
+    leaving = true;
+    var href = a.getAttribute('href');
+    if(themeMeta) themeMeta.setAttribute('content', SKINS[to].theme);
+    try{ sessionStorage.setItem(KEY, to + '|' + Date.now()); if(to !== 'home') sessionStorage.setItem('lastCard', to); }catch(err){}
+    // между картами — replace: в истории остаётся «главная → карта», и стрелка «назад» всегда ведёт на главную
+    slideOut(to, to === 'home' ? -1 : 1, function(){ if(to === 'home'){ window.location.href = href; } else { window.location.replace(href); } });
+  }
+  var links = document.querySelectorAll('a[data-nav]:not(#backBtn)');
+  for(var i = 0; i < links.length; i++){ links[i].addEventListener('click', onNavClick); }
+
+
+  // Стрелка «назад»: если пришли с главной — это ровно «назад» в браузере,
+  // поэтому главная возвращается со своей анимацией (карточка сжимается обратно).
+  var backBtn = document.getElementById('backBtn');
+  if(backBtn){
+    backBtn.addEventListener('click', function(e){
+      if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var viaHome = false;
+      try{ viaHome = sessionStorage.getItem('fromHome') === '1'; }catch(err){}
+      if(viaHome && window.history.length > 1){
+        e.preventDefault();
+        try{ sessionStorage.setItem(KEY, 'home|' + Date.now()); }catch(err){}
+        if(!reduceMotion()){
+          if(leaving) return; leaving = true;
+          if(themeMeta) themeMeta.setAttribute('content', SKINS.home.theme);
+          slideOut('home', -1, function(){ window.history.back(); });
+        } else { window.history.back(); }
+      } else {
+        onNavClick.call(backBtn, e); // открыли карту напрямую — обычный переход в меню
+      }
+    });
+  }
+
+  // Кнопка «назад» вернула страницу из кэша браузера, пока поверх был цвет —
+  // плавно убираем его и возвращаем свой цвет системной шторки.
+  window.addEventListener('pageshow', function(ev){
+    if(!ev.persisted) return;
+    leaving = false; resetBody();
+    try{ sessionStorage.removeItem(KEY); }catch(err){}
+    if(themeMeta && ownTheme) themeMeta.setAttribute('content', ownTheme);
+    var old = document.querySelectorAll('.nav-veil');
+    for(var j = 0; j < old.length; j++){
+      (function(v){
+        v.style.pointerEvents = 'none';
+        v.style.transition = 'opacity .45s ease';
+        v.style.opacity = '0';
+        setTimeout(function(){ dropVeil(v); }, 520);
+      })(old[j]);
+    }
+  });
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+</body>
+</html>
