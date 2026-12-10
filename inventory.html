@@ -892,7 +892,7 @@
     chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
     bar:  { bg:'#241611', img:'bg-bar.jpg',  tint:'rgba(27,18,13,0.55)',    size:'420px auto', theme:'#241611' },
     inventory: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
-    home: { bg:'#B39B85', img:'bg-autumn.jpg', tint:'rgba(179,155,133,0)', size:'cover', theme:'#B39B85' }
+    home: { bg:'#E6DACF', img:'bg-autumn.jpg', tint:'rgba(230,218,207,0)', size:'cover', theme:'#E6DACF' }
   };
   var root = document.documentElement;
   var themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -909,7 +909,13 @@
     st.top = st.left = st.right = st.bottom = (-OVERSCAN) + 'px';
     st.zIndex = '2147483000'; st.opacity = '0'; st.pointerEvents = 'none';
     st.backgroundColor = c.bg;
-    if(c.img){
+    if(c.img && c.size === 'cover'){
+      // домашний фон: рисуем ровно так же, как на самой странице (по размеру экрана), чтобы при переходе не было сдвига картинки
+      var im = document.createElement('div'), is = im.style;
+      is.position = 'absolute'; is.top = is.left = is.right = is.bottom = OVERSCAN + 'px';
+      is.background = 'url("' + c.img + '") center top / cover no-repeat';
+      v.appendChild(im);
+    } else if(c.img){
       st.backgroundImage = 'linear-gradient(' + c.tint + ',' + c.tint + '), url("' + c.img + '")';
       st.backgroundSize = c.size + ', ' + c.size;
       st.backgroundPosition = 'center ' + OVERSCAN + 'px, center ' + OVERSCAN + 'px';

@@ -770,6 +770,7 @@
   #shGrid{position:relative;}
   .sh-pop{position:absolute; left:0; right:0; z-index:20; display:flex; flex-direction:column; border-radius:6px; background:#2E221C; border:1px solid var(--row-line); border-left:3px solid var(--accent); box-shadow:0 14px 34px rgba(0,0,0,.6);}
   .sh-pop-n{position:absolute; top:-7px; width:12px; height:12px; margin-left:-6px; background:#2E221C; border-top:1px solid var(--row-line); border-left:1px solid var(--row-line); transform:rotate(45deg);}
+  .sh-pop.up .sh-pop-n{top:auto; bottom:-7px; transform:rotate(225deg);}
   .sh-pop-h{flex:0 0 auto; display:flex; align-items:center; gap:8px; min-height:48px; padding:8px 8px 8px 12px; border-bottom:1px solid var(--row-line);}
   .sh-pop-h b{flex:1; min-width:0; font-size:1rem; font-weight:700; letter-spacing:-.01em;}
   .sh-pop-h .tg{flex:0 0 auto; height:20px; padding:0 7px; border-radius:3px; background:rgba(200,138,78,.22); color:var(--accent-ink); font:600 .66rem/20px var(--nf); text-transform:uppercase; letter-spacing:.03em;}
@@ -1153,14 +1154,22 @@
     if(!POP||VIEW!=='cal') return;
     var cell=grid.querySelector('.sh-cell[data-d="'+POP+'"]'); if(!cell) return;
     var pop=popEl(); grid.appendChild(pop);
-    var g=grid.getBoundingClientRect(), c=cell.getBoundingClientRect();
-    pop.style.top=Math.round(c.bottom-g.top+8)+'px';
-    pop.style.maxHeight=Math.max(260,window.innerHeight-(60+c.height+8)-12)+'px';
+    var g=grid.getBoundingClientRect(), c=cell.getBoundingClientRect(), vh=window.innerHeight;
+    // окно открывается вниз от дня; если внизу не помещается — вверх от дня, чтобы целиком быть на экране
+    var below=vh-c.bottom-8-10, above=c.top-8-10, cap=Math.max(260,vh-90);
+    pop.style.maxHeight=cap+'px'; pop.style.top=Math.round(c.bottom-g.top+8)+'px';
+    var h=pop.offsetHeight, up=false;
+    if(h>below){ up=above>below; }
+    var room=up?above:below; if(h>room) pop.style.maxHeight=Math.max(180,Math.min(cap,room))+'px';
+    if(up){
+      pop.classList.add('up'); pop.style.top='auto'; pop.style.bottom=Math.round(g.bottom-c.top+8)+'px';
+    }
     pop.querySelector('.sh-pop-n').style.left=Math.round(c.left+c.width/2-g.left)+'px';
     var pb=pop.querySelector('.sh-pop-b'); if(keep) pb.scrollTop=keep;
     if(scroll){
-      var r=pop.getBoundingClientRect(), dy=Math.min(r.bottom-(window.innerHeight-10),c.top-60);
-      if(dy>2) window.scrollBy({top:dy,behavior:'smooth'});
+      var r=pop.getBoundingClientRect(), dy=up?Math.min(0,r.top-10):Math.min(r.bottom-(vh-10),c.top-60);
+      if(up&&dy<-2) window.scrollBy({top:dy,behavior:'smooth'});
+      else if(!up&&dy>2) window.scrollBy({top:dy,behavior:'smooth'});
     }
   }
   function closePop(){ if(!POP) return; POP=''; var o=grid.querySelector('.sh-cell.sel'); if(o) o.classList.remove('sel'); placePop(false); }
@@ -1248,7 +1257,7 @@
     shifts: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
     clean: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
     stock: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
-    home: { bg:'#B39B85', img:'bg-autumn.jpg', tint:'rgba(179,155,133,0)', size:'cover', theme:'#B39B85' }
+    home: { bg:'#E6DACF', img:'bg-autumn.jpg', tint:'rgba(230,218,207,0)', size:'cover', theme:'#E6DACF' }
   };
   var root = document.documentElement;
   var themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -1265,7 +1274,13 @@
     st.top = st.left = st.right = st.bottom = (-OVERSCAN) + 'px';
     st.zIndex = '2147483000'; st.opacity = '0'; st.pointerEvents = 'none';
     st.backgroundColor = c.bg;
-    if(c.img){
+    if(c.img && c.size === 'cover'){
+      // домашний фон: рисуем ровно так же, как на самой странице (по размеру экрана), чтобы при переходе не было сдвига картинки
+      var im = document.createElement('div'), is = im.style;
+      is.position = 'absolute'; is.top = is.left = is.right = is.bottom = OVERSCAN + 'px';
+      is.background = 'url("' + c.img + '") center top / cover no-repeat';
+      v.appendChild(im);
+    } else if(c.img){
       st.backgroundImage = 'linear-gradient(' + c.tint + ',' + c.tint + '), url("' + c.img + '")';
       st.backgroundSize = c.size + ', ' + c.size;
       st.backgroundPosition = 'center ' + OVERSCAN + 'px, center ' + OVERSCAN + 'px';
