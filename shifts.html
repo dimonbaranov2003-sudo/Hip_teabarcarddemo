@@ -793,6 +793,11 @@
   .sh-bi .q{flex:0 0 auto; font:600 .88rem var(--nf); font-variant-numeric:tabular-nums; white-space:nowrap;}
   .sh-bd-m{margin:0; font-size:.84rem; color:var(--muted);}
 </style>
+<style id="ux3">
+  /* iOS приближает страницу при фокусе на поле со шрифтом меньше 16px и потом сдвигает её вбок — шрифт полей 16px, горизонтальный сдвиг запрещён */
+  html,body{overflow-x:hidden; overflow-x:clip; max-width:100%;}
+  input,select,textarea{font-size:16px !important;}
+</style>
 </head>
 <body>
 <script>

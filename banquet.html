@@ -671,6 +671,11 @@
   .pills::-webkit-scrollbar{display:none;}
   .pill, button.pill{flex:0 0 auto; height:40px !important; padding:0 15px !important; font-size:.88rem !important; white-space:nowrap; border-radius:8px !important;}
 </style>
+<style id="ux3">
+  /* iOS приближает страницу при фокусе на поле со шрифтом меньше 16px и потом сдвигает её вбок — шрифт полей 16px, горизонтальный сдвиг запрещён */
+  html,body{overflow-x:hidden; overflow-x:clip; max-width:100%;}
+  input,select,textarea{font-size:16px !important;}
+</style>
 </head>
 <body>
 <script>

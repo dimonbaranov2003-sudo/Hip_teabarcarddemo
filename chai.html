@@ -570,6 +570,11 @@
   .pills .pill{background:rgba(107,88,88,.13); box-shadow:inset 0 0 0 1px rgba(107,88,88,.22); color:#332C2C;}
   details.card, .item, .group{background:rgba(255,255,255,.82) !important;}
 </style>
+<style id="ux3">
+  /* iOS приближает страницу при фокусе на поле со шрифтом меньше 16px и потом сдвигает её вбок — шрифт полей 16px, горизонтальный сдвиг запрещён */
+  html,body{overflow-x:hidden; overflow-x:clip; max-width:100%;}
+  input,select,textarea{font-size:16px !important;}
+</style>
 </head>
 <body>
 <script>

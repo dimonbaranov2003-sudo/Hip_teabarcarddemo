@@ -264,6 +264,11 @@
   .ord-act button.main{background:#C88A4E; border-color:transparent; color:#241611; font-weight:600;}
 </style>
 <style id="ux2">.tiles-tools button{height:40px !important; padding:0 12px !important;}</style>
+<style id="ux3">
+  /* iOS приближает страницу при фокусе на поле со шрифтом меньше 16px и потом сдвигает её вбок — шрифт полей 16px, горизонтальный сдвиг запрещён */
+  html,body{overflow-x:hidden; overflow-x:clip; max-width:100%;}
+  input,select,textarea{font-size:16px !important;}
+</style>
 </head>
 <body>
 <div class="wrap">

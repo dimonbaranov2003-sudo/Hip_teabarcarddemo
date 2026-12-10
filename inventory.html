@@ -641,6 +641,11 @@
   .inv-send{height:48px !important; width:100%; max-width:520px; font-size:1rem !important; border-radius:10px !important;}
   main{padding-bottom:150px !important;}
 </style>
+<style id="ux3">
+  /* iOS приближает страницу при фокусе на поле со шрифтом меньше 16px и потом сдвигает её вбок — шрифт полей 16px, горизонтальный сдвиг запрещён */
+  html,body{overflow-x:hidden; overflow-x:clip; max-width:100%;}
+  input,select,textarea{font-size:16px !important;}
+</style>
 </head>
 <body>
 <script>
