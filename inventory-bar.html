@@ -693,6 +693,24 @@
   .rc-none{margin:8px 0 0; font-size:.8rem; color:var(--muted);}
   .rc-act{display:grid; gap:8px; margin-top:16px;}
 </style>
+<style id="ux2">
+  /* ===== ux2: единые правки удобства ===== */
+  /* фильтры — одна прокручиваемая строка вместо 2–4 рядов; края плавно гаснут */
+  .pills, .pills.scroll{display:flex !important; flex-wrap:nowrap !important; justify-content:flex-start !important; gap:8px; overflow-x:auto !important; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none; overscroll-behavior-x:contain; scroll-snap-type:none; padding-block:2px !important;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent 100%); margin-inline:-16px !important; padding-inline:16px !important;}
+  .pills::-webkit-scrollbar{display:none;}
+  .pill, button.pill{flex:0 0 auto; height:40px !important; padding:0 15px !important; font-size:.88rem !important; white-space:nowrap; border-radius:8px !important;}
+
+  /* поля остатков крупнее, чтобы попадать пальцем; единицы стоят в одном месте */
+  .inv-in{height:42px !important; width:92px !important; font-size:1rem !important;}
+  .u{flex:0 0 28px !important;}
+  .split-btn{padding:9px 6px 9px 0 !important; margin:-4px 0 -6px !important; min-height:36px;}
+  /* кнопка внизу: под ней плавная подложка, строки не торчат по бокам */
+  .inv-dock{background:linear-gradient(to top, var(--bg) 58%, color-mix(in srgb, var(--bg) 0%, transparent)) !important; padding:30px 16px calc(12px + env(safe-area-inset-bottom,0px)) !important; justify-content:center !important; pointer-events:none !important; border:0 !important;}
+  .inv-dock > *{pointer-events:auto;}
+  .inv-send{height:48px !important; width:100%; max-width:520px; font-size:1rem !important; border-radius:10px !important;}
+  main{padding-bottom:150px !important;}
+</style>
 </head>
 <body>
 <script>
@@ -1542,6 +1560,10 @@
 </script>
 <script>
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+<script id="ux2js">
+/* ux2: выбранный фильтр сам подъезжает в видимую часть строки */
+(function(){ document.addEventListener('click',function(e){ var p=e.target.closest&&e.target.closest('.pills .pill'); if(!p) return; setTimeout(function(){ try{ p.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }catch(x){} },40); }); })();
 </script>
 </body>
 </html>
