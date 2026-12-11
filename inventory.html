@@ -9,20 +9,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="ХиП Бар"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
-<meta content="#241611" name="theme-color"/>
+<meta content="#3B3632" name="theme-color"/>
 <title>Инвента чай</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
 <style>
   :root{
-    --bg:#241611; --surface:#241811; --surface-2:#2C2015; --ink:#F4ECDF; --muted:#B49C89;
-    --line:rgba(200,138,78,0.28); --accent:#C88A4E; --accent-ink:#E8B57E;
+    --bg:#3B3632; --surface:#3B3632; --surface-2:#46403B; --ink:#F4ECDF; --muted:#C2B9AF;
+    --line:rgba(222,180,120,0.28); --accent:#D6A56D; --accent-ink:#EDCFA3;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
     background-color:var(--bg);
-    background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-bar.jpg");
+    background-image:linear-gradient(rgba(54,49,45,0.84), rgba(54,49,45,0.84)), url("bg-bar.jpg");
     background-size:420px auto, 420px auto;
     background-position:top center, top center;
     background-repeat:repeat, repeat;
@@ -302,17 +302,17 @@
   .inv-res{margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:.8rem; color:var(--accent-ink); padding-bottom:10px;}
   .inv-reset{display:block; margin:8px auto 0; background:none; border:none; color:var(--muted); font:600 .78rem 'Manrope',sans-serif; text-decoration:underline; padding:10px;}
   main{padding-bottom:130px;}
-  .inv-dock{position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; gap:12px; align-items:center; justify-content:space-between; padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(36,22,17,0), var(--bg) 38%);}
+  .inv-dock{position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; gap:12px; align-items:center; justify-content:space-between; padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(59,54,50,0), var(--bg) 38%);}
   .inv-prog{font-family:'IBM Plex Mono',monospace; font-size:.74rem; color:var(--muted);}
-  .inv-send{font:700 .95rem 'Manrope',sans-serif; color:var(--bg); background:var(--accent-ink); border:none; border-radius:12px; padding:13px 20px; box-shadow:0 8px 18px -8px rgba(50,35,35,.55);}
-  .inv-modal{position:fixed; inset:0; z-index:100; background:rgba(40,28,28,.45); display:flex; align-items:flex-end; justify-content:center;}
+  .inv-send{font:700 .95rem 'Manrope',sans-serif; color:var(--bg); background:var(--accent-ink); border:none; border-radius:12px; padding:13px 20px; box-shadow:0 8px 18px -8px rgba(30,26,23,.55);}
+  .inv-modal{position:fixed; inset:0; z-index:100; background:rgba(24,21,18,.45); display:flex; align-items:flex-end; justify-content:center;}
   .inv-modal[hidden]{display:none;}
   .inv-sheet{width:100%; max-width:520px; background:var(--bg); border-radius:18px 18px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:10px;}
   .inv-sheet h3{margin:0; font-family:'Fraunces',serif; font-weight:500; font-size:1.2rem;}
   .inv-sheet p{margin:0 0 4px; font-size:.84rem; color:var(--muted); line-height:1.4; word-break:break-word;}
   .inv-sheet button{font:700 .95rem 'Manrope',sans-serif; border-radius:12px; padding:13px; border:1.5px solid var(--accent-ink); background:var(--surface); color:var(--accent-ink);}
   .inv-sheet button.main{background:var(--accent-ink); color:var(--bg);}
-  .inv-kp{position:fixed; left:0; right:0; bottom:0; z-index:90; background:var(--bg); border-top:1px solid var(--line); padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px)); box-shadow:0 -10px 24px -14px rgba(50,35,35,.5); user-select:none; -webkit-user-select:none;}
+  .inv-kp{position:fixed; left:0; right:0; bottom:0; z-index:90; background:var(--bg); border-top:1px solid var(--line); padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px)); box-shadow:0 -10px 24px -14px rgba(30,26,23,.5); user-select:none; -webkit-user-select:none;}
   .inv-kp[hidden]{display:none;}
   .kp-top{display:flex; align-items:center; gap:10px; padding:2px 4px 8px;}
   .kp-name{flex:1; min-width:0; font-family:'Fraunces',serif; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -393,11 +393,11 @@
   .xa-btn:active{background:color-mix(in srgb, var(--accent) 16%, transparent);}
   .hip-sh .xg{display:flex; flex-wrap:wrap; gap:6px;}
   .hip-sh .xg button{height:34px; padding:0 12px; font-size:.82rem;}
-  .hip-sh .xg button.on{background:var(--accent,#C88A4E); border-color:transparent; color:var(--bg,#241611); font-weight:600;}
+  .hip-sh .xg button.on{background:var(--accent,#D6A56D); border-color:transparent; color:var(--bg,#3B3632); font-weight:600;}
   .hip-sh .xl{display:flex; flex-direction:column; gap:4px; max-height:30vh; overflow:auto;}
   .hip-sh .xl div{display:flex; align-items:center; gap:8px; font-size:.84rem; min-height:34px;}
   .hip-sh .xl span{flex:1; min-width:0; word-break:break-word;}
-  .hip-sh .xl small{color:var(--muted,#C9B4A2); font-size:.72rem;}
+  .hip-sh .xl small{color:var(--muted,#D0C7BD); font-size:.72rem;}
   .hip-sh .xl button{height:30px; width:34px; padding:0; flex:0 0 auto;}
   .scale-btn{height:40px; padding:0 16px; border-radius:var(--r-md);}
   .sc-chip{height:42px; padding:0 14px; border-radius:var(--r-md);}
@@ -413,7 +413,7 @@
   :root{
     --nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
     --r-sm:4px; --r-md:6px; --r-lg:8px; --r-xl:10px; --h-ctl:40px; --h-pill:28px;
-    --row:rgba(244,236,223,.05); --row-line:rgba(232,181,126,.26); --field:rgba(244,236,223,.07);
+    --row:rgba(244,236,223,.05); --row-line:rgba(237,207,163,.26); --field:rgba(244,236,223,.07);
   }
   *{font-family:var(--nf) !important; letter-spacing:normal;}
   body{font-variant-numeric:tabular-nums;}
@@ -614,7 +614,7 @@
   .inv-fld label{font-size:.68rem;}
   .inv-prog{font-size:.8rem;}
   .count, #count{font-size:.8rem;}
-  :root{--muted:#C9B4A2;}
+  :root{--muted:#D0C7BD;}
 </style>
   <style id="nx-dock">
   /* нижняя кнопка без панели: по центру, прогресс — в конце списка */
@@ -702,7 +702,7 @@
 <script src="core.js"></script>
 <script>
 (function(){
-  var BASE=[{"id":"tea07","g":"tea","s":0,"n":"Асамуши сенча","u":"гр.","c":"B7"},{"id":"tea08","g":"tea","s":0,"n":"Ассам","u":"гр.","c":"B8"},{"id":"tea09","g":"tea","s":0,"n":"Брусничный лист с ромашкой","u":"гр.","c":"B9"},{"id":"tea010","g":"tea","s":0,"n":"Витаминный","u":"гр.","c":"B10"},{"id":"tea011","g":"tea","s":0,"n":"Голубая маття","u":"гр.","c":"B11"},{"id":"tea012","g":"tea","s":0,"n":"Да Хун Пао","u":"гр.","c":"B12"},{"id":"tea013","g":"tea","s":0,"n":"Для умников ( для настр.и конц.)","u":"гр.","c":"B13"},{"id":"tea014","g":"tea","s":0,"n":"Дянь хун","u":"гр.","c":"B14"},{"id":"tea015","g":"tea","s":0,"n":"Иван чай","u":"гр.","c":"B15"},{"id":"tea016","g":"tea","s":0,"n":"Инь ло (Серебряные Спирали)","u":"гр.","c":"B16"},{"id":"tea017","g":"tea","s":0,"n":"Китайская роза","u":"гр.","c":"B17"},{"id":"tea018","g":"tea","s":0,"n":"Гречишный (гранулы)","u":"гр.","c":"B18"},{"id":"tea019","g":"tea","s":0,"n":"Ли Чжи Хун Ча","u":"гр.","c":"B19"},{"id":"tea020","g":"tea","s":0,"n":"Липа с мятой","u":"гр.","c":"B20"},{"id":"tea021","g":"tea","s":0,"n":"Масала","u":"гр.","c":"B21"},{"id":"tea022","g":"tea","s":0,"n":"Лесной","u":"гр.","c":"B22"},{"id":"tea023","g":"tea","s":0,"n":"Травяной, Сказка","u":"гр.","c":"B23"},{"id":"tea024","g":"tea","s":0,"n":"Моли Хуа Ча (с цветами Жасмина)","u":"гр.","c":"B24"},{"id":"tea025","g":"tea","s":0,"n":"Молочный улун","u":"гр.","c":"B25"},{"id":"tea026","g":"tea","s":0,"n":"Ройбос","u":"гр.","c":"B26"},{"id":"tea027","g":"tea","s":0,"n":"Ромашка","u":"гр.","c":"B27"},{"id":"tea028","g":"tea","s":0,"n":"Саган Дайля","u":"гр.","c":"B28"},{"id":"tea029","g":"tea","s":0,"n":"Тайский синий","u":"гр.","c":"B29"},{"id":"tea030","g":"tea","s":0,"n":"Те Гуан Инь","u":"гр.","c":"B30"},{"id":"tea031","g":"tea","s":0,"n":"Травяной сбор","u":"гр.","c":"B31"},{"id":"tea032","g":"tea","s":0,"n":"Улун Медовая Дыня","u":"гр.","c":"B32"},{"id":"tea033","g":"tea","s":0,"n":"Хризантема","u":"гр.","c":"B33"},{"id":"tea034","g":"tea","s":0,"n":"Цейлон (плантационный)","u":"гр.","c":"B34"},{"id":"tea035","g":"tea","s":0,"n":"Чень Нянь Пуэр (10 лет)","u":"гр.","c":"B35"},{"id":"tea036","g":"tea","s":0,"n":"Эрл грей","u":"гр.","c":"B36"},{"id":"tea037","g":"tea","s":0,"n":"Ягодный (для настр. на складе)","u":"гр.","c":"B37"},{"id":"tea038","g":"tea","s":0,"n":"Красная Маття (свекла)","u":"гр.","c":"B38"},{"id":"tea039","g":"tea","s":0,"n":"Релакс","u":"гр.","c":"B39"},{"id":"tea040","g":"tea","s":0,"n":"Дикий Пуэр","u":"гр.","c":"B40"},{"id":"tea041","g":"tea","s":0,"n":"Тай Му Дзин Хоу (Золотая обезьяна)","u":"гр.","c":"B41"},{"id":"tea042","g":"tea","s":0,"n":"Таежный","u":"гр.","c":"B42"},{"id":"gro07","g":"gro","s":0,"n":"Пюре Дыня","u":"гр.","c":"E7"},{"id":"gro08","g":"gro","s":0,"n":"Пюре Ревень","u":"гр.","c":"E8"},{"id":"gro09","g":"gro","s":0,"n":"Пюре Клубника-Фейхоа","u":"гр.","c":"E9"},{"id":"gro010","g":"gro","s":0,"n":"Пюре Манго-Маракуйа","u":"гр.","c":"E10"},{"id":"gro011","g":"gro","s":0,"n":"Гель Алое","u":"гр.","c":"E11"},{"id":"gro012","g":"gro","s":0,"n":"Шафран","u":"гр.","c":"E12"},{"id":"gro013","g":"gro","s":0,"n":"Свечи","u":"гр.","c":"E13"},{"id":"syr015","g":"syr","s":0,"n":"Сироп Карамель","u":"гр.","c":"E15"},{"id":"syr016","g":"syr","s":0,"n":"Сироп Кокосовый","u":"гр.","c":"E16"},{"id":"syr017","g":"syr","s":0,"n":"Сироп Маракуйа","u":"гр.","c":"E17"},{"id":"syr018","g":"syr","s":0,"n":"Варенье с шишками и кедр.орехом","u":"гр.","c":"E18"},{"id":"syr019","g":"syr","s":0,"n":"Пюре Черника-Лаванда","u":"гр.","c":"E19"},{"id":"syr020","g":"syr","s":0,"n":"Сироп Шиповника","u":"гр.","c":"E20"},{"id":"syr021","g":"syr","s":0,"n":"Джус-боллы «Йогурт»","u":"гр.","c":"E21"},{"id":"syr022","g":"syr","s":0,"n":"Джус-боллы «Клубника»","u":"гр.","c":"E22"},{"id":"spi024","g":"spi","s":0,"n":"Анис/Бадьян","u":"гр.","c":"E24"},{"id":"spi025","g":"spi","s":0,"n":"Гвоздика","u":"гр.","c":"E25"},{"id":"spi026","g":"spi","s":0,"n":"Кардамон","u":"гр.","c":"E26"},{"id":"spi027","g":"spi","s":0,"n":"Корица палочки","u":"гр.","c":"E27"},{"id":"spi028","g":"spi","s":0,"n":"Мускатный орех","u":"гр.","c":"E28"},{"id":"spi029","g":"spi","s":0,"n":"Елевая хвоя","u":"гр.","c":"E29"},{"id":"spi030","g":"spi","s":0,"n":"Лаванда","u":"гр.","c":"E30"},{"id":"spi031","g":"spi","s":0,"n":"Мята сухая","u":"гр.","c":"E31"},{"id":"spi032","g":"spi","s":0,"n":"Чабрец сухой","u":"гр.","c":"E32"},{"id":"ware035","g":"ware","s":0,"n":"Чайник 1200 мл (Бамбуковый)","u":"шт.","c":"E35"},{"id":"ware036","g":"ware","s":0,"n":"Чайник 800 мл Пружинка (Бамбук)","u":"шт.","c":"E36"},{"id":"ware037","g":"ware","s":0,"n":"Чайник 800 мл Сито","u":"шт.","c":"E37"},{"id":"ware038","g":"ware","s":0,"n":"Подсвечник (обыч сердечки)","u":"шт.","c":"E38"},{"id":"ware039","g":"ware","s":0,"n":"Подсвечник (сердечки + металл)","u":"шт.","c":"E39"},{"id":"ware040","g":"ware","s":0,"n":"Пиала на 100/150 мл","u":"шт.","c":"E40"},{"id":"ware041","g":"ware","s":0,"n":"Гранен стакан для авторских 250 мл","u":"шт.","c":"E41"},{"id":"ware042","g":"ware","s":0,"n":"Бокал для ХЛ 470 мл","u":"шт.","c":"E42"},{"id":"ware043","g":"ware","s":0,"n":"Графин ХЛ 1000 мл","u":"шт.","c":"E43"},{"id":"ware044","g":"ware","s":0,"n":"Гайвань","u":"шт.","c":"E44"}], GROUPS=[{"k":"tea","t":"Чай","dot":"#7FB08A"},{"k":"gro","t":"Бакалея со склада","dot":"#C88A4E"},{"k":"syr","t":"Сиропы и спец","dot":"#B889B8"},{"k":"spi","t":"Специи со склада","dot":"#C27C4A"},{"k":"ware","t":"Посуда и инвентарь","dot":"#8FB7D4"}];
+  var BASE=[{"id":"tea07","g":"tea","s":0,"n":"Асамуши сенча","u":"гр.","c":"B7"},{"id":"tea08","g":"tea","s":0,"n":"Ассам","u":"гр.","c":"B8"},{"id":"tea09","g":"tea","s":0,"n":"Брусничный лист с ромашкой","u":"гр.","c":"B9"},{"id":"tea010","g":"tea","s":0,"n":"Витаминный","u":"гр.","c":"B10"},{"id":"tea011","g":"tea","s":0,"n":"Голубая маття","u":"гр.","c":"B11"},{"id":"tea012","g":"tea","s":0,"n":"Да Хун Пао","u":"гр.","c":"B12"},{"id":"tea013","g":"tea","s":0,"n":"Для умников ( для настр.и конц.)","u":"гр.","c":"B13"},{"id":"tea014","g":"tea","s":0,"n":"Дянь хун","u":"гр.","c":"B14"},{"id":"tea015","g":"tea","s":0,"n":"Иван чай","u":"гр.","c":"B15"},{"id":"tea016","g":"tea","s":0,"n":"Инь ло (Серебряные Спирали)","u":"гр.","c":"B16"},{"id":"tea017","g":"tea","s":0,"n":"Китайская роза","u":"гр.","c":"B17"},{"id":"tea018","g":"tea","s":0,"n":"Гречишный (гранулы)","u":"гр.","c":"B18"},{"id":"tea019","g":"tea","s":0,"n":"Ли Чжи Хун Ча","u":"гр.","c":"B19"},{"id":"tea020","g":"tea","s":0,"n":"Липа с мятой","u":"гр.","c":"B20"},{"id":"tea021","g":"tea","s":0,"n":"Масала","u":"гр.","c":"B21"},{"id":"tea022","g":"tea","s":0,"n":"Лесной","u":"гр.","c":"B22"},{"id":"tea023","g":"tea","s":0,"n":"Травяной, Сказка","u":"гр.","c":"B23"},{"id":"tea024","g":"tea","s":0,"n":"Моли Хуа Ча (с цветами Жасмина)","u":"гр.","c":"B24"},{"id":"tea025","g":"tea","s":0,"n":"Молочный улун","u":"гр.","c":"B25"},{"id":"tea026","g":"tea","s":0,"n":"Ройбос","u":"гр.","c":"B26"},{"id":"tea027","g":"tea","s":0,"n":"Ромашка","u":"гр.","c":"B27"},{"id":"tea028","g":"tea","s":0,"n":"Саган Дайля","u":"гр.","c":"B28"},{"id":"tea029","g":"tea","s":0,"n":"Тайский синий","u":"гр.","c":"B29"},{"id":"tea030","g":"tea","s":0,"n":"Те Гуан Инь","u":"гр.","c":"B30"},{"id":"tea031","g":"tea","s":0,"n":"Травяной сбор","u":"гр.","c":"B31"},{"id":"tea032","g":"tea","s":0,"n":"Улун Медовая Дыня","u":"гр.","c":"B32"},{"id":"tea033","g":"tea","s":0,"n":"Хризантема","u":"гр.","c":"B33"},{"id":"tea034","g":"tea","s":0,"n":"Цейлон (плантационный)","u":"гр.","c":"B34"},{"id":"tea035","g":"tea","s":0,"n":"Чень Нянь Пуэр (10 лет)","u":"гр.","c":"B35"},{"id":"tea036","g":"tea","s":0,"n":"Эрл грей","u":"гр.","c":"B36"},{"id":"tea037","g":"tea","s":0,"n":"Ягодный (для настр. на складе)","u":"гр.","c":"B37"},{"id":"tea038","g":"tea","s":0,"n":"Красная Маття (свекла)","u":"гр.","c":"B38"},{"id":"tea039","g":"tea","s":0,"n":"Релакс","u":"гр.","c":"B39"},{"id":"tea040","g":"tea","s":0,"n":"Дикий Пуэр","u":"гр.","c":"B40"},{"id":"tea041","g":"tea","s":0,"n":"Тай Му Дзин Хоу (Золотая обезьяна)","u":"гр.","c":"B41"},{"id":"tea042","g":"tea","s":0,"n":"Таежный","u":"гр.","c":"B42"},{"id":"gro07","g":"gro","s":0,"n":"Пюре Дыня","u":"гр.","c":"E7"},{"id":"gro08","g":"gro","s":0,"n":"Пюре Ревень","u":"гр.","c":"E8"},{"id":"gro09","g":"gro","s":0,"n":"Пюре Клубника-Фейхоа","u":"гр.","c":"E9"},{"id":"gro010","g":"gro","s":0,"n":"Пюре Манго-Маракуйа","u":"гр.","c":"E10"},{"id":"gro011","g":"gro","s":0,"n":"Гель Алое","u":"гр.","c":"E11"},{"id":"gro012","g":"gro","s":0,"n":"Шафран","u":"гр.","c":"E12"},{"id":"gro013","g":"gro","s":0,"n":"Свечи","u":"гр.","c":"E13"},{"id":"syr015","g":"syr","s":0,"n":"Сироп Карамель","u":"гр.","c":"E15"},{"id":"syr016","g":"syr","s":0,"n":"Сироп Кокосовый","u":"гр.","c":"E16"},{"id":"syr017","g":"syr","s":0,"n":"Сироп Маракуйа","u":"гр.","c":"E17"},{"id":"syr018","g":"syr","s":0,"n":"Варенье с шишками и кедр.орехом","u":"гр.","c":"E18"},{"id":"syr019","g":"syr","s":0,"n":"Пюре Черника-Лаванда","u":"гр.","c":"E19"},{"id":"syr020","g":"syr","s":0,"n":"Сироп Шиповника","u":"гр.","c":"E20"},{"id":"syr021","g":"syr","s":0,"n":"Джус-боллы «Йогурт»","u":"гр.","c":"E21"},{"id":"syr022","g":"syr","s":0,"n":"Джус-боллы «Клубника»","u":"гр.","c":"E22"},{"id":"spi024","g":"spi","s":0,"n":"Анис/Бадьян","u":"гр.","c":"E24"},{"id":"spi025","g":"spi","s":0,"n":"Гвоздика","u":"гр.","c":"E25"},{"id":"spi026","g":"spi","s":0,"n":"Кардамон","u":"гр.","c":"E26"},{"id":"spi027","g":"spi","s":0,"n":"Корица палочки","u":"гр.","c":"E27"},{"id":"spi028","g":"spi","s":0,"n":"Мускатный орех","u":"гр.","c":"E28"},{"id":"spi029","g":"spi","s":0,"n":"Елевая хвоя","u":"гр.","c":"E29"},{"id":"spi030","g":"spi","s":0,"n":"Лаванда","u":"гр.","c":"E30"},{"id":"spi031","g":"spi","s":0,"n":"Мята сухая","u":"гр.","c":"E31"},{"id":"spi032","g":"spi","s":0,"n":"Чабрец сухой","u":"гр.","c":"E32"},{"id":"ware035","g":"ware","s":0,"n":"Чайник 1200 мл (Бамбуковый)","u":"шт.","c":"E35"},{"id":"ware036","g":"ware","s":0,"n":"Чайник 800 мл Пружинка (Бамбук)","u":"шт.","c":"E36"},{"id":"ware037","g":"ware","s":0,"n":"Чайник 800 мл Сито","u":"шт.","c":"E37"},{"id":"ware038","g":"ware","s":0,"n":"Подсвечник (обыч сердечки)","u":"шт.","c":"E38"},{"id":"ware039","g":"ware","s":0,"n":"Подсвечник (сердечки + металл)","u":"шт.","c":"E39"},{"id":"ware040","g":"ware","s":0,"n":"Пиала на 100/150 мл","u":"шт.","c":"E40"},{"id":"ware041","g":"ware","s":0,"n":"Гранен стакан для авторских 250 мл","u":"шт.","c":"E41"},{"id":"ware042","g":"ware","s":0,"n":"Бокал для ХЛ 470 мл","u":"шт.","c":"E42"},{"id":"ware043","g":"ware","s":0,"n":"Графин ХЛ 1000 мл","u":"шт.","c":"E43"},{"id":"ware044","g":"ware","s":0,"n":"Гайвань","u":"шт.","c":"E44"}], GROUPS=[{"k":"tea","t":"Чай","dot":"#7FB08A"},{"k":"gro","t":"Бакалея со склада","dot":"#D6A56D"},{"k":"syr","t":"Сиропы и спец","dot":"#B889B8"},{"k":"spi","t":"Специи со склада","dot":"#C27C4A"},{"k":"ware","t":"Посуда и инвентарь","dot":"#8FB7D4"}];
   var POS=BASE.slice(), XP='data/tea-extra.json', XU={tea:'гр.',gro:'гр.',syr:'гр.',spi:'гр.',ware:'шт.'}, XI=[];
   function setExtra(d){ XI=(d&&Array.isArray(d.items))?d.items.filter(function(x){return x&&x.id&&x.n&&XU[x.g];}):[]; POS=BASE.concat(XI.map(function(x){ return {id:x.id,g:x.g,s:0,n:x.n,u:x.u||XU[x.g],x:1}; })); }
   try{ setExtra(window.HIP&&HIP.cached(XP)); }catch(e){}
@@ -913,8 +913,8 @@
   var FADE_IN = 480, FADE_OUT = 650, OVERSCAN = 24;
   var SKINS = {
     chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
-    bar:  { bg:'#241611', img:'bg-bar.jpg',  tint:'rgba(27,18,13,0.55)',    size:'420px auto', theme:'#241611' },
-    inventory: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
+    bar:  { bg:'#3B3632', img:'bg-bar.jpg',  tint:'rgba(54,49,45,0.84)',    size:'420px auto', theme:'#3B3632' },
+    inventory: { bg:'#3B3632', img:'bg-bar.jpg', tint:'rgba(54,49,45,0.84)', size:'420px auto', theme:'#3B3632' },
     home: { bg:'#E6DACF', img:'bg-autumn.jpg', tint:'rgba(230,218,207,0)', size:'cover', theme:'#E6DACF' }
   };
   var root = document.documentElement;

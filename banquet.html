@@ -9,26 +9,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="ХиП Бар"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
-<meta content="#241611" name="theme-color"/>
+<meta content="#3B3632" name="theme-color"/>
 <title>Банкетное меню</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&amp;family=Manrope:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;family=Montserrat:wght@800&amp;display=swap" rel="stylesheet"/>
 <style>
   :root{
-    --bg:#241611;
-    --surface:#241811;
-    --surface-2:#2C2015;
+    --bg:#3B3632;
+    --surface:#3B3632;
+    --surface-2:#46403B;
     --ink:#F4ECDF;
-    --muted:#B49C89;
-    --line:rgba(200,138,78,0.28);
-    --accent:#C88A4E;
-    --accent-ink:#E8B57E;
+    --muted:#C2B9AF;
+    --line:rgba(222,180,120,0.28);
+    --accent:#D6A56D;
+    --accent-ink:#EDCFA3;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
     background-color:var(--bg);
-    background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-banquet-dark.jpg");
+    background-image:linear-gradient(rgba(54,49,45,0.84), rgba(54,49,45,0.84)), url("bg-banquet-dark.jpg");
     background-size:620px auto, 620px auto;
     background-position:top center, top center;
     background-repeat:repeat, repeat;
@@ -169,7 +169,7 @@
   .cat-head .n{font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--muted);}
   .cat-note{font-size:.76rem; color:var(--muted); line-height:1.5; margin:0 2px 14px;}
   .bqup-wrap{display:none; margin:0 2px 12px;} body.hip-admin .bqup-wrap{display:block;}
-  .bqup{height:34px; padding:0 14px; border:1px solid var(--row-line,rgba(255,255,255,.14)); border-radius:6px; background:transparent; color:var(--accent,#C88A4E); font:600 .78rem 'Manrope',system-ui,sans-serif;}
+  .bqup{height:34px; padding:0 14px; border:1px solid var(--row-line,rgba(255,255,255,.14)); border-radius:6px; background:transparent; color:var(--accent,#D6A56D); font:600 .78rem 'Manrope',system-ui,sans-serif;}
   .hip-sh .bl-list{max-height:36vh; overflow:auto; font-size:.78rem; line-height:1.4; margin:0 0 6px;}
   .hip-sh .bl-list b{display:block; margin:8px 0 2px; font-weight:600;}
   .hip-sh .bl-list div{padding:1px 0; word-break:break-word;}
@@ -330,7 +330,7 @@
   html.entry-veil .bq-open{opacity:0; transform:translateY(10px);}
   html.bq-lock{overflow:hidden;}
   /* --- слои: «лист» выезжает справа, как переход между картами --- */
-  .bq{--bq-ext:160px; color:var(--ink); font-family:'Manrope',system-ui,sans-serif; -webkit-font-smoothing:antialiased; position:fixed; top:calc(-1 * var(--bq-ext)); left:0; right:0; bottom:0; z-index:200; background-color:var(--bg); background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-banquet-dark.jpg"); background-size:620px auto, 620px auto; background-position:top center, top center;}
+  .bq{--bq-ext:160px; color:var(--ink); font-family:'Manrope',system-ui,sans-serif; -webkit-font-smoothing:antialiased; position:fixed; top:calc(-1 * var(--bq-ext)); left:0; right:0; bottom:0; z-index:200; background-color:var(--bg); background-image:linear-gradient(rgba(54,49,45,0.84), rgba(54,49,45,0.84)), url("bg-banquet-dark.jpg"); background-size:620px auto, 620px auto; background-position:top center, top center;}
   .bq[hidden]{display:none;}
   .bq-add{z-index:210;}
   .bq-sc{position:absolute; top:var(--bq-ext); left:0; right:0; bottom:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
@@ -423,7 +423,7 @@
   .bq-res .mn small{font-size:.7rem; line-height:1.35; color:var(--muted);}
   .bq-res .sd{display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex:0 0 auto;}
   .bq-res .cnt{font:700 .66rem 'IBM Plex Mono',monospace; color:var(--bg); background:var(--accent); border-radius:10px; padding:2px 8px;}
-  .bq-toast{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:400; display:flex; align-items:center; gap:12px; max-width:calc(100% - 32px); padding:11px 16px; border-radius:var(--r-md); background:#F4ECDF; color:#2b1d14; font:600 .84rem 'Manrope',sans-serif; box-shadow:0 8px 24px rgba(0,0,0,.4);}
+  .bq-toast{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:400; display:flex; align-items:center; gap:12px; max-width:calc(100% - 32px); padding:11px 16px; border-radius:var(--r-md); background:#F4ECDF; color:#47423D; font:600 .84rem 'Manrope',sans-serif; box-shadow:0 8px 24px rgba(0,0,0,.4);}
   .bq-toast[hidden]{display:none;}
   .bq-toast button{border:0; background:none; color:#8a4f1f; font:800 .84rem 'Manrope',sans-serif; text-decoration:underline; padding:2px 0;}
 </style>
@@ -432,7 +432,7 @@
   :root{
     --nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
     --r-sm:4px; --r-md:6px; --r-lg:8px; --r-xl:10px; --h-ctl:40px; --h-pill:28px;
-    --row:rgba(244,236,223,.05); --row-line:rgba(232,181,126,.26); --field:rgba(244,236,223,.07);
+    --row:rgba(244,236,223,.05); --row-line:rgba(237,207,163,.26); --field:rgba(244,236,223,.07);
   }
   *{font-family:var(--nf) !important; letter-spacing:normal;}
   body{font-variant-numeric:tabular-nums;}
@@ -660,7 +660,7 @@
   .inv-fld label{font-size:.68rem;}
   .inv-prog{font-size:.8rem;}
   .count, #count{font-size:.8rem;}
-  :root{--muted:#C9B4A2;}
+  :root{--muted:#D0C7BD;}
 </style>
 <style id="nx-bqs">.bq-sync{margin:0 2px var(--sp-3); font-size:.72rem; line-height:1.4; color:var(--muted);} .bq-sync[hidden]{display:none;}</style>
 <style id="ux2">
@@ -777,7 +777,7 @@
 <div class="item" data-s="онегин россия симпл 500 водка"><div class="it-main"><span class="it-name">Онегин</span><span class="it-sup">Симпл</span><span class="it-sub">Россия · 500 мл</span></div><span class="it-price">2 600 ₽</span></div>
 <div class="item" data-s="белуга нобле россия белуга 500 водка"><div class="it-main"><span class="it-name">Белуга Нобле</span><span class="it-sup">Белуга</span><span class="it-sub">Россия · 500 мл</span></div><span class="it-price">2 200 ₽</span></div>
 </section>
-<section class="demo-panel" data-cat="c4" style="--dot:#C88A4E"><div class="cat-head"><span class="dot" style="background:#C88A4E"></span><h2>Виски</h2><span class="n">7</span></div>
+<section class="demo-panel" data-cat="c4" style="--dot:#D6A56D"><div class="cat-head"><span class="dot" style="background:#D6A56D"></span><h2>Виски</h2><span class="n">7</span></div>
 <div class="item" data-s="баллантайнс шотландия аст 1000 виски"><div class="it-main"><span class="it-name">Баллантайнс</span><span class="it-sup">АСТ</span><span class="it-sub">Шотландия · 1000 мл</span></div><span class="it-price">4 000 ₽</span></div>
 <div class="item" data-s="дюарс белая этикетка шотландия неско 700 виски"><div class="it-main"><span class="it-name">Дюарс Белая Этикетка</span><span class="it-sup">Неско</span><span class="it-sub">Шотландия · 700 мл</span></div><span class="it-price">3 400 ₽</span></div>
 <div class="item" data-s="джэк дэниелс сша эковайн 700 виски"><div class="it-main"><span class="it-name">Джэк Дэниелс</span><span class="it-sup">Эковайн</span><span class="it-sub">США · 700 мл</span></div><span class="it-price">3 800 ₽</span></div>
@@ -842,7 +842,7 @@
 <script>
 (function(){
   var BQP='data/banquet-price.json', VER='';
-  var META=[['c0','#E6C97A','Игристые вина'],['c1','#D9CF8A','Белые вина'],['c2','#B5495B','Красные вина'],['c3','#8FB7D4','Водка'],['c4','#C88A4E','Виски'],['c5','#B8743A','Коньяк'],['c6','#7FB08A','Джин'],['c7','#C27C4A','Ром'],['c8','#9A7BC0','Чача'],['c9','#D8B04A','Текила'],['c10','#E0684F','Аперитив'],['c11','#B889B8','Вермут']];
+  var META=[['c0','#E6C97A','Игристые вина'],['c1','#D9CF8A','Белые вина'],['c2','#B5495B','Красные вина'],['c3','#8FB7D4','Водка'],['c4','#D6A56D','Виски'],['c5','#B8743A','Коньяк'],['c6','#7FB08A','Джин'],['c7','#C27C4A','Ром'],['c8','#9A7BC0','Чача'],['c9','#D8B04A','Текила'],['c10','#E0684F','Аперитив'],['c11','#B889B8','Вермут']];
   var SEC={'игристые вина':'c0','игристое вино':'c0','игристое':'c0','белое вино':'c1','белые вина':'c1','белое':'c1','красное вино':'c2','красные вина':'c2','красное':'c2','водка':'c3','виски':'c4','коньяк':'c5','коньяки':'c5','джин':'c6','ром':'c7','чача':'c8','текила':'c9','аперетив':'c10','аперитив':'c10','вермут':'c11','вермуты':'c11'};
   function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function money(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽'; }
@@ -1455,8 +1455,8 @@
   var FADE_IN = 480, FADE_OUT = 650, OVERSCAN = 24;
   var SKINS = {
     chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
-    bar:  { bg:'#241611', img:'bg-bar.jpg',  tint:'rgba(27,18,13,0.55)',    size:'420px auto', theme:'#241611' },
-    banquet: { bg:'#241611', img:'bg-banquet-dark.jpg', tint:'rgba(27,18,13,0.55)', size:'620px auto', theme:'#241611' },
+    bar:  { bg:'#3B3632', img:'bg-bar.jpg',  tint:'rgba(54,49,45,0.84)',    size:'420px auto', theme:'#3B3632' },
+    banquet: { bg:'#3B3632', img:'bg-banquet-dark.jpg', tint:'rgba(54,49,45,0.84)', size:'620px auto', theme:'#3B3632' },
     home: { bg:'#E6DACF', img:'bg-autumn.jpg', tint:'rgba(230,218,207,0)', size:'cover', theme:'#E6DACF' }
   };
   var root = document.documentElement;

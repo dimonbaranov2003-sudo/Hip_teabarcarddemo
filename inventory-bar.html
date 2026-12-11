@@ -9,20 +9,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="ХиП Бар"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
-<meta content="#241611" name="theme-color"/>
+<meta content="#3B3632" name="theme-color"/>
 <title>Инвента бар</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
 <style>
   :root{
-    --bg:#241611; --surface:#241811; --surface-2:#2C2015; --ink:#F4ECDF; --muted:#B49C89;
-    --line:rgba(200,138,78,0.28); --accent:#C88A4E; --accent-ink:#E8B57E;
+    --bg:#3B3632; --surface:#3B3632; --surface-2:#46403B; --ink:#F4ECDF; --muted:#C2B9AF;
+    --line:rgba(222,180,120,0.28); --accent:#D6A56D; --accent-ink:#EDCFA3;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
     background-color:var(--bg);
-    background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-bar.jpg");
+    background-image:linear-gradient(rgba(54,49,45,0.84), rgba(54,49,45,0.84)), url("bg-bar.jpg");
     background-size:420px auto, 420px auto;
     background-position:top center, top center;
     background-repeat:repeat, repeat;
@@ -302,17 +302,17 @@
   .inv-res{margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:.8rem; color:var(--accent-ink); padding-bottom:10px;}
   .inv-reset{display:block; margin:8px auto 0; background:none; border:none; color:var(--muted); font:600 .78rem 'Manrope',sans-serif; text-decoration:underline; padding:10px;}
   main{padding-bottom:130px;}
-  .inv-dock{position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; gap:12px; align-items:center; justify-content:space-between; padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(36,22,17,0), var(--bg) 38%);}
+  .inv-dock{position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; gap:12px; align-items:center; justify-content:space-between; padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(59,54,50,0), var(--bg) 38%);}
   .inv-prog{font-family:'IBM Plex Mono',monospace; font-size:.74rem; color:var(--muted);}
-  .inv-send{font:700 .95rem 'Manrope',sans-serif; color:var(--bg); background:var(--accent-ink); border:none; border-radius:12px; padding:13px 20px; box-shadow:0 8px 18px -8px rgba(50,35,35,.55);}
-  .inv-modal{position:fixed; inset:0; z-index:100; background:rgba(40,28,28,.45); display:flex; align-items:flex-end; justify-content:center;}
+  .inv-send{font:700 .95rem 'Manrope',sans-serif; color:var(--bg); background:var(--accent-ink); border:none; border-radius:12px; padding:13px 20px; box-shadow:0 8px 18px -8px rgba(30,26,23,.55);}
+  .inv-modal{position:fixed; inset:0; z-index:100; background:rgba(24,21,18,.45); display:flex; align-items:flex-end; justify-content:center;}
   .inv-modal[hidden]{display:none;}
   .inv-sheet{width:100%; max-width:520px; background:var(--bg); border-radius:18px 18px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:10px;}
   .inv-sheet h3{margin:0; font-family:'Fraunces',serif; font-weight:500; font-size:1.2rem;}
   .inv-sheet p{margin:0 0 4px; font-size:.84rem; color:var(--muted); line-height:1.4; word-break:break-word;}
   .inv-sheet button{font:700 .95rem 'Manrope',sans-serif; border-radius:12px; padding:13px; border:1.5px solid var(--accent-ink); background:var(--surface); color:var(--accent-ink);}
   .inv-sheet button.main{background:var(--accent-ink); color:var(--bg);}
-  .inv-kp{position:fixed; left:0; right:0; bottom:0; z-index:90; background:var(--bg); border-top:1px solid var(--line); padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px)); box-shadow:0 -10px 24px -14px rgba(50,35,35,.5); user-select:none; -webkit-user-select:none;}
+  .inv-kp{position:fixed; left:0; right:0; bottom:0; z-index:90; background:var(--bg); border-top:1px solid var(--line); padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px)); box-shadow:0 -10px 24px -14px rgba(30,26,23,.5); user-select:none; -webkit-user-select:none;}
   .inv-kp[hidden]{display:none;}
   .kp-top{display:flex; align-items:center; gap:10px; padding:2px 4px 8px;}
   .kp-name{flex:1; min-width:0; font-family:'Fraunces',serif; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -427,7 +427,7 @@
   :root{
     --nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
     --r-sm:4px; --r-md:6px; --r-lg:8px; --r-xl:10px; --h-ctl:40px; --h-pill:28px;
-    --row:rgba(244,236,223,.05); --row-line:rgba(232,181,126,.26); --field:rgba(244,236,223,.07);
+    --row:rgba(244,236,223,.05); --row-line:rgba(237,207,163,.26); --field:rgba(244,236,223,.07);
   }
   *{font-family:var(--nf) !important; letter-spacing:normal;}
   body{font-variant-numeric:tabular-nums;}
@@ -629,7 +629,7 @@
   .inv-fld label{font-size:.68rem;}
   .inv-prog{font-size:.8rem;}
   .count, #count{font-size:.8rem;}
-  :root{--muted:#C9B4A2;}
+  :root{--muted:#D0C7BD;}
 </style>
 <style id="nx-send">
   .send-stock{height:40px; border:1px solid var(--row-line); border-radius:6px; background:var(--field); color:var(--accent-ink); font-weight:600; font-size:.9rem; margin:16px 0 0; box-shadow:none;}
@@ -795,7 +795,7 @@
   function fromB64(b){ var t=atob(b), a=new Uint8Array(t.length), i; for(i=0;i<t.length;i++) a[i]=t.charCodeAt(i); return a.buffer; }
 
   var KEY='invbar:v1', HKEY='invbar:hist', MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', TPL='bar-blank-template.xlsx';
-  var CATCOL={strong:'#C88A4E',wine:'#B5495B',beer:'#E0A458',soft:'#8FB7D4',bar:'#B889B8',food:'#7FB08A',pf:'#C27C4A'};
+  var CATCOL={strong:'#D6A56D',wine:'#B5495B',beer:'#E0A458',soft:'#8FB7D4',bar:'#B889B8',food:'#7FB08A',pf:'#C27C4A'};
   var S={v:{},split:{},src:{},cm:{},ts:0};
   try{ var raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S,JSON.parse(raw)); }catch(e){}
   if(!S.src) S.src={};
@@ -952,8 +952,8 @@
 
   // ---------- список по группам ----------
   BLANK.forEach(function(g){
-    var sec=el('section','demo-panel'); sec.style.setProperty('--dot',CATCOL[g.cat]||'#C88A4E');
-    var head=el('div','cat-head'), dot=el('span','dot'), h2=el('h2','',g.g), n=el('span','n'); dot.style.background=CATCOL[g.cat]||'#C88A4E';
+    var sec=el('section','demo-panel'); sec.style.setProperty('--dot',CATCOL[g.cat]||'#D6A56D');
+    var head=el('div','cat-head'), dot=el('span','dot'), h2=el('h2','',g.g), n=el('span','n'); dot.style.background=CATCOL[g.cat]||'#D6A56D';
     head.appendChild(dot); head.appendChild(h2); head.appendChild(n); sec.appendChild(head);
     g.items.forEach(function(it){ var r=build(it); rowOf[it.c]=r; sec.appendChild(r); });
     list.appendChild(sec); secs.push({el:sec,n:n,items:g.items});
@@ -1411,8 +1411,8 @@
   var FADE_IN = 480, FADE_OUT = 650, OVERSCAN = 24;
   var SKINS = {
     chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
-    bar:  { bg:'#241611', img:'bg-bar.jpg',  tint:'rgba(27,18,13,0.55)',    size:'420px auto', theme:'#241611' },
-    invbar: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
+    bar:  { bg:'#3B3632', img:'bg-bar.jpg',  tint:'rgba(54,49,45,0.84)',    size:'420px auto', theme:'#3B3632' },
+    invbar: { bg:'#3B3632', img:'bg-bar.jpg', tint:'rgba(54,49,45,0.84)', size:'420px auto', theme:'#3B3632' },
     home: { bg:'#E6DACF', img:'bg-autumn.jpg', tint:'rgba(230,218,207,0)', size:'cover', theme:'#E6DACF' }
   };
   var root = document.documentElement;

@@ -9,26 +9,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="ХиП Бар"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
-<meta content="#241611" name="theme-color"/>
+<meta content="#3B3632" name="theme-color"/>
 <title>Барная карта · Демо</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&amp;family=Manrope:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
 <style>
   :root{
-    --bg:#241611;
-    --surface:#241811;
-    --surface-2:#2C2015;
+    --bg:#3B3632;
+    --surface:#3B3632;
+    --surface-2:#46403B;
     --ink:#F4ECDF;
-    --muted:#B49C89;
-    --line:rgba(200,138,78,0.28);
-    --accent:#C88A4E;
-    --accent-ink:#E8B57E;
+    --muted:#C2B9AF;
+    --line:rgba(222,180,120,0.28);
+    --accent:#D6A56D;
+    --accent-ink:#EDCFA3;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
     background-color:var(--bg);
-    background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-bar.jpg");
+    background-image:linear-gradient(rgba(54,49,45,0.84), rgba(54,49,45,0.84)), url("bg-bar.jpg");
     background-size:420px auto, 420px auto;
     background-position:top center, top center;
     background-repeat:repeat, repeat;
@@ -374,7 +374,7 @@
   :root{
     --nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
     --r-sm:4px; --r-md:6px; --r-lg:8px; --r-xl:10px; --h-ctl:40px; --h-pill:28px;
-    --row:rgba(244,236,223,.05); --row-line:rgba(232,181,126,.26); --field:rgba(244,236,223,.07);
+    --row:rgba(244,236,223,.05); --row-line:rgba(237,207,163,.26); --field:rgba(244,236,223,.07);
   }
   *{font-family:var(--nf) !important; letter-spacing:normal;}
   body{font-variant-numeric:tabular-nums;}
@@ -555,7 +555,7 @@
   .inv-fld label{font-size:.68rem;}
   .inv-prog{font-size:.8rem;}
   .count, #count{font-size:.8rem;}
-  :root{--muted:#C9B4A2;}
+  :root{--muted:#D0C7BD;}
 </style>
 <style id="nx-tk">
   /* кнопки сверху — только в админ-режиме */
@@ -571,7 +571,7 @@
 
   /* экран «Поставка» */
   html.sp-lock{overflow:hidden;}
-  .sp{--sp-ext:160px; position:fixed; top:calc(-1 * var(--sp-ext)); left:0; right:0; bottom:0; z-index:200; color:var(--ink); font-family:var(--nf); background-color:var(--bg); background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-bar.jpg"); background-size:420px auto, 420px auto; background-position:top center, top center; -webkit-font-smoothing:antialiased;}
+  .sp{--sp-ext:160px; position:fixed; top:calc(-1 * var(--sp-ext)); left:0; right:0; bottom:0; z-index:200; color:var(--ink); font-family:var(--nf); background-color:var(--bg); background-image:linear-gradient(rgba(54,49,45,0.84), rgba(54,49,45,0.84)), url("bg-bar.jpg"); background-size:420px auto, 420px auto; background-position:top center, top center; -webkit-font-smoothing:antialiased;}
   .sp[hidden]{display:none;}
   .sp-sc{position:absolute; top:var(--sp-ext); left:0; right:0; bottom:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
   .sp-top{position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:8px; padding:8px 16px; background:color-mix(in srgb, var(--bg) 94%, transparent); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-bottom:1px solid var(--row-line);}
@@ -608,7 +608,7 @@
   .sp-lg .q{flex:0 0 auto; font:600 .95rem var(--nf); color:#9DC8A6;}
   .sp-msg{margin:12px 2px 0; padding:9px 12px; border-radius:6px; background:color-mix(in srgb, #7FB08A 20%, transparent); font-size:.9rem;}
   .sp-msg.err{background:color-mix(in srgb, #D8584E 22%, transparent);}
-  .sp-dock{position:absolute; left:0; right:0; bottom:0; z-index:4; padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(36,22,17,0), var(--bg) 40%);}
+  .sp-dock{position:absolute; left:0; right:0; bottom:0; z-index:4; padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(59,54,50,0), var(--bg) 40%);}
   .sp-dock[hidden]{display:none;}
   .sp-dock .sp-save{margin:0 auto; max-width:528px;}
 
@@ -669,8 +669,8 @@
 <style id="nx-adm">
   /* ===== админ-экраны: темнее фон, мельче и спокойнее ===== */
   .sp{--row:rgba(255,255,255,.03); --row-line:rgba(255,255,255,.085); --field:rgba(255,255,255,.055);
-    background-image:linear-gradient(rgba(14,9,7,.93), rgba(14,9,7,.93)), url("bg-bar.jpg");}
-  .sp-top{padding:4px 16px; background:color-mix(in srgb, #0E0907 90%, transparent);}
+    background-image:linear-gradient(rgba(39,35,31,.93), rgba(39,35,31,.93)), url("bg-bar.jpg");}
+  .sp-top{padding:4px 16px; background:color-mix(in srgb, #27231F 90%, transparent);}
   .sp-top h2{font:700 .74rem/1.2 var(--nf); letter-spacing:.1em; color:var(--muted);}
   .sp-x{width:40px; height:40px;}
   .sp-x svg{width:9px; height:16px;}
@@ -688,7 +688,7 @@
   select.sp-in{padding-right:28px;}
   .sp-add{height:36px; margin-top:6px; padding:0; border:0; border-radius:0; background:none; color:var(--accent-ink); font:600 .86rem var(--nf); text-align:left;}
   .sp-save{height:42px; margin-top:10px; border-radius:6px; font:600 .9rem var(--nf);}
-  .sp-dock{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(14,9,7,0), #0E0907 45%);}
+  .sp-dock{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(39,35,31,0), #27231F 45%);}
   .sp-msg{font-size:.84rem;}
   .sp-dr, .sp-lg{padding:8px var(--bleed);}
   .sp-dr .t, .sp-lg .t{font-size:.9rem;}
@@ -1139,7 +1139,7 @@
   var FADE_IN = 480, FADE_OUT = 650, OVERSCAN = 24;
   var SKINS = {
     chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
-    bar:  { bg:'#241611', img:'bg-bar.jpg',  tint:'rgba(27,18,13,0.55)',    size:'420px auto', theme:'#241611' },
+    bar:  { bg:'#3B3632', img:'bg-bar.jpg',  tint:'rgba(54,49,45,0.84)',    size:'420px auto', theme:'#3B3632' },
     home: { bg:'#E6DACF', img:'bg-autumn.jpg', tint:'rgba(230,218,207,0)', size:'cover', theme:'#E6DACF' }
   };
   var root = document.documentElement;

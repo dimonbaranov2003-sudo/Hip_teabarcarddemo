@@ -28,8 +28,8 @@
     --tea-ink:#332C2C;
     --tea-muted:#6D6262;
 
-    --bar-surface:#241611;
-    --bar-line:rgba(200,138,78,0.28);
+    --bar-surface:#3B3632;
+    --bar-line:rgba(222,180,120,0.28);
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -99,7 +99,7 @@
   a.card.card-bar{
     position:relative; justify-content:center;
     background-color:var(--bar-surface);
-    background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-bar.jpg");
+    background-image:linear-gradient(rgba(54,49,45,0.84), rgba(54,49,45,0.84)), url("bg-bar.jpg");
     background-size:420px auto, 420px auto;
     background-position:top center, top center;
     background-repeat:repeat, repeat;
@@ -163,7 +163,7 @@
   .wrap{transition:opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1);}
   html.entry-veil .wrap{opacity:0; transform:translateY(10px);}
   a.card.card-banquet{
-    background-image:linear-gradient(rgba(27,18,13,0.55), rgba(27,18,13,0.55)), url("bg-banquet-dark.jpg");
+    background-image:linear-gradient(rgba(54,49,45,0.84), rgba(54,49,45,0.84)), url("bg-banquet-dark.jpg");
     background-size:620px auto, 620px auto;
   }
   /* Банкетное меню — низкая кнопка вплотную под барной картой, той же ширины */
@@ -223,7 +223,7 @@
   .ix-head .n{font-family:'IBM Plex Mono',monospace; font-size:.7rem; font-weight:500; opacity:.7;}
   .ix-empty{text-align:center; color:#F4ECDF; opacity:.85; font-size:.85rem; padding:22px 0;}
   .ix-tea{--bg:#F4ECDF; --surface:#FBF9F8; --surface-2:#F3EDEC; --ink:#332C2C; --muted:#6D6262; --line:#DED4D2; --accent:#B7A8A8; --accent-ink:#6B5858;}
-  .ix-bar{--bg:#241611; --surface:#241811; --surface-2:#2C2015; --ink:#F4ECDF; --muted:#B49C89; --line:rgba(200,138,78,0.28); --accent:#C88A4E; --accent-ink:#E8B57E;}
+  .ix-bar{--bg:#3B3632; --surface:#3B3632; --surface-2:#46403B; --ink:#F4ECDF; --muted:#C2B9AF; --line:rgba(222,180,120,0.28); --accent:#D6A56D; --accent-ink:#EDCFA3;}
   .ix-tea, .ix-bar{color:var(--ink);}
 </style>
 <style id="nx">
@@ -238,7 +238,7 @@
   a.card.card-tile{border-radius:8px;}
   @media (hover:hover){ a.card:hover{transform:none; box-shadow:none;} }
   a.card.card-tea{border:1px solid rgba(107,88,88,.35);}
-  a.card.card-bar{border:1px solid rgba(232,181,126,.4);}
+  a.card.card-bar{border:1px solid rgba(237,207,163,.4);}
   .card-date{font-weight:500; letter-spacing:0;}
   a.card .card-open{font-weight:600; letter-spacing:.02em;}
   .tile-label{font-weight:600; font-size:11.5px; letter-spacing:.02em;}
@@ -253,17 +253,17 @@
   .tiles-tools button{height:32px; padding:0 10px; border:0; border-radius:6px; background:transparent; color:#6B4A32; opacity:.95; font:500 .78rem var(--nf); display:inline-flex; align-items:center; gap:6px; cursor:pointer; -webkit-tap-highlight-color:transparent;}
   .tiles-tools button svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
   .ord-ov{position:fixed; inset:0; z-index:300; background:rgba(10,6,4,.6); display:flex; align-items:flex-end; justify-content:center;}
-  .ord-sh{width:100%; max-width:520px; max-height:90vh; overflow-y:auto; box-sizing:border-box; background:#241611; color:#F4ECDF; border-radius:12px 12px 0 0; border-top:1px solid rgba(232,181,126,.26); padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:8px; font-family:var(--nf);}
+  .ord-sh{width:100%; max-width:520px; max-height:90vh; overflow-y:auto; box-sizing:border-box; background:#3B3632; color:#F4ECDF; border-radius:12px 12px 0 0; border-top:1px solid rgba(237,207,163,.26); padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:8px; font-family:var(--nf);}
   .ord-sh h3{margin:0; font:700 1.15rem var(--nf);}
   .ord-sh p{margin:0 0 4px; font-size:.84rem; line-height:1.45; color:#C9B4A2;}
-  .ord-row{display:flex; align-items:center; gap:8px; min-height:48px; padding:0 4px 0 12px; border-radius:6px; background:rgba(244,236,223,.07); border-left:3px solid #C88A4E;}
+  .ord-row{display:flex; align-items:center; gap:8px; min-height:48px; padding:0 4px 0 12px; border-radius:6px; background:rgba(244,236,223,.07); border-left:3px solid #D6A56D;}
   .ord-row span{flex:1; min-width:0; font-size:.92rem; font-weight:600;}
   .ord-row button{flex:0 0 40px; width:40px; height:40px; border:0; border-radius:6px; background:rgba(244,236,223,.07); color:#F4ECDF; cursor:pointer; display:flex; align-items:center; justify-content:center;}
   .ord-row button svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
   .ord-row button:disabled{opacity:.28;}
   .ord-act{display:flex; gap:8px; margin-top:6px;}
-  .ord-act button{flex:1; height:40px; border-radius:6px; border:1px solid rgba(232,181,126,.26); background:rgba(244,236,223,.07); color:#F4ECDF; font:500 .92rem var(--nf); cursor:pointer;}
-  .ord-act button.main{background:#C88A4E; border-color:transparent; color:#241611; font-weight:600;}
+  .ord-act button{flex:1; height:40px; border-radius:6px; border:1px solid rgba(237,207,163,.26); background:rgba(244,236,223,.07); color:#F4ECDF; font:500 .92rem var(--nf); cursor:pointer;}
+  .ord-act button.main{background:#D6A56D; border-color:transparent; color:#3B3632; font-weight:600;}
 </style>
 <style id="ux2">.tiles-tools button{height:40px !important; padding:0 12px !important;}</style>
 <style id="ux3">
@@ -805,13 +805,13 @@
   var FADE_IN = 480, FADE_OUT = 650, OVERSCAN = 24;
   var SKINS = {
     chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
-    bar:  { bg:'#241611', img:'bg-bar.jpg',  tint:'rgba(27,18,13,0.55)',    size:'420px auto', theme:'#241611' },
-    inventory: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
-    invbar: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
-    stock: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
-    clean: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
-    shifts: { bg:'#241611', img:'bg-bar.jpg', tint:'rgba(27,18,13,0.55)', size:'420px auto', theme:'#241611' },
-    banquet: { bg:'#241611', img:'bg-banquet-dark.jpg', tint:'rgba(27,18,13,0.55)', size:'620px auto', theme:'#241611' },
+    bar:  { bg:'#3B3632', img:'bg-bar.jpg',  tint:'rgba(54,49,45,0.84)',    size:'420px auto', theme:'#3B3632' },
+    inventory: { bg:'#3B3632', img:'bg-bar.jpg', tint:'rgba(54,49,45,0.84)', size:'420px auto', theme:'#3B3632' },
+    invbar: { bg:'#3B3632', img:'bg-bar.jpg', tint:'rgba(54,49,45,0.84)', size:'420px auto', theme:'#3B3632' },
+    stock: { bg:'#3B3632', img:'bg-bar.jpg', tint:'rgba(54,49,45,0.84)', size:'420px auto', theme:'#3B3632' },
+    clean: { bg:'#3B3632', img:'bg-bar.jpg', tint:'rgba(54,49,45,0.84)', size:'420px auto', theme:'#3B3632' },
+    shifts: { bg:'#3B3632', img:'bg-bar.jpg', tint:'rgba(54,49,45,0.84)', size:'420px auto', theme:'#3B3632' },
+    banquet: { bg:'#3B3632', img:'bg-banquet-dark.jpg', tint:'rgba(54,49,45,0.84)', size:'620px auto', theme:'#3B3632' },
     home: { bg:'#E6DACF', img:'bg-autumn.jpg', tint:'rgba(230,218,207,0)', size:'cover', theme:'#E6DACF' }
   };
   var root = document.documentElement;
