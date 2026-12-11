@@ -170,7 +170,9 @@
   /* Бар + банкет — единый блок: общий контур, скруглены только внешние углы,
      между ними тонкая медная линия (её рисует нижняя граница барной карты). */
   /* ---------- Осенняя тема главной ---------- */
-  html{background:#E6DACF url("bg-autumn.jpg") center top / cover no-repeat; min-height:100%;}
+  html{background:#E6DACF; min-height:100%;}
+  /* фон — отдельный слой по размеру экрана: поиск и раскрытие карточек меняют высоту страницы, а картинка стоит на месте */
+  html::before{content:""; position:fixed; top:0; left:0; right:0; bottom:0; z-index:-1; pointer-events:none; background:url("bg-autumn.jpg") center top / cover no-repeat;}
   body{background:transparent;}
   .rest-panel{box-shadow:0 10px 26px -14px rgba(60,35,18,0.4);}
   a.card{box-shadow:0 6px 14px -7px rgba(45,25,12,0.5);}
