@@ -1192,14 +1192,16 @@
     spSave.textContent='Сохранить поставку'+(draft.length?' · '+draft.length+' поз.':'');
   }
   function renderLog(){
-    spLog.innerHTML=''; var list=((st&&st.supplies)||[]).slice(-15).reverse(); spLogH.hidden=!list.length;
+    spLog.innerHTML=''; var all=((st&&st.supplies)||[]), list=(logAll?all:all.slice(-15)).slice().reverse(); spLogH.hidden=!list.length;
     list.forEach(function(x){
       var r=el('div','sp-lg'), tx=el('div','t'); tx.appendChild(el('span','',x.n||nameOf(x.k)));
       tx.appendChild(el('small','',when(x.t)+(x.v?(' · '+fmt(x.b)+' × '+fmt(x.v)+' л'):'')+(x.doc?' · накл. '+String(x.doc).split('#')[0]:'')+(x.dn!=null&&x.dn!==x.fq&&x.fq!=null?' · по документу '+fmt(x.dn):'')+(x.cm?' · '+x.cm:'')));
       var q=el('span','q','+'+fmt(x.q)); var un=el('button','sp-undo','Отменить'); un.type='button'; un.addEventListener('click',function(){ undoSupply(x); });
       r.appendChild(tx); r.appendChild(q); r.appendChild(un); spLog.appendChild(r);
     });
+    if(all.length>15){ var mb=el('button','sp-link',logAll?'Только последние 15':'Показать все поставки ('+all.length+')'); mb.type='button'; mb.style.margin='10px 0 4px'; mb.addEventListener('click',function(){ logAll=!logAll; renderLog(); }); spLog.appendChild(mb); }
   }
+  var logAll=false;
   function sameSup(a,b){ return a.id?(a.id===b.id):(a.t===b.t&&a.k===b.k&&a.q===b.q); }
   function undoSupply(x){
     var d=HIP.dialog('<h3>Отменить поставку?</h3><p></p><button class="main" id="u-ok">Отменить поставку</button><button id="u-x">Не надо</button>');
@@ -1218,7 +1220,7 @@
     if(!HIP.isAdmin()){ spShowMsg('Нужен админ-режим: вернись назад, нажми на подпись d.b wish и войди по ключу.',true); return; }
     saving=true; spSave.disabled=true; spSave.textContent='Сохраняю…'; spShowMsg('');
     var now=new Date().toISOString(), rows=draft.map(function(x,i){ var r={id:'s'+Date.now().toString(36)+i,t:now,k:x.key,n:x.name,q:x.q}; if(x.v){ r.b=x.b; r.v=x.v; } if(x.doc){ r.doc=x.doc; r.dn=x.dn; r.fq=x.fq; if(x.cm) r.cm=x.cm; } return r; }), smap={};
-    draft.forEach(function(x){ if(x.map&&x.map.ut) smap[x.map.ut]={k:x.map.k,m:x.map.m,n:x.map.n}; });
+    draft.forEach(function(x){ if(x.map&&x.map.ut){ smap[x.map.ut]={k:x.map.k,m:x.map.m,n:x.map.n}; if(x.map.u) smap[x.map.ut].u=x.map.u; } });
     HIP.update(function(s){ s.supplies=(s.supplies||[]).concat(rows); if(Object.keys(smap).length) s.supMap=Object.assign({},s.supMap||{},smap); return s; }).then(function(res){
       st=res; draft=[]; saving=false; spSave.disabled=false; render(); renderDraft(); renderLog(); spShowMsg('Поставка сохранена, остатки обновлены.'); SPSC.scrollTop=0;
     }).catch(function(e){ saving=false; spSave.disabled=false; renderDraft(); spShowMsg((e&&e.message)||'Не получилось сохранить.',true); });
@@ -1298,7 +1300,9 @@
       if(nums.length>=3) tl.push({nums:nums,g:l.p*100000-l.y});
     });
     var nl=ivLines(names,2.5), CODE=/\(\s*[A-Za-zА-Яа-я0-9\/–-]*\d[A-Za-zА-Яа-я0-9\/–-]{3,}\s*\)\s*$/, chunks=[], cur=[];
-    nl.forEach(function(l){ cur.push(l); if(CODE.test(l.text)){ chunks.push(cur); cur=[]; } });
+    // код может переноситься на следующую строку или даже на следующую страницу: «(00-» / «00001800)» — смотрим на хвост накопленного текста
+    function codeEnd(t){ var i=t.lastIndexOf('('); if(i<0) return false; var seg=t.slice(i); return seg.length<40&&/^\(\s*[A-Za-zА-Яа-я0-9\/–-]*\d[A-Za-zА-Яа-я0-9\/–-]{3,}\s*\)$/.test(seg.replace(/\s+/g,'')); }
+    nl.forEach(function(l){ cur.push(l); if(codeEnd(cur.map(function(x){ return x.text; }).join(' '))){ chunks.push(cur); cur=[]; } });
     if(cur.length) chunks.push(cur);
     if(chunks.length!==tl.length){   // запасной путь: делим по увеличенным интервалам между строками
       var g=nl.map(function(l){ return l.p*100000-l.y; }), d=[]; for(var i=1;i<g.length;i++) d.push(g[i]-g[i-1]);
@@ -1316,7 +1320,8 @@
       ulines[best].push(l.text);
     });
     var rows=chunks.map(function(c,i){
-      var tx=c.map(function(l){ return l.text; }).join(' '), cm=CODE.exec(tx), ut=cm?cm[0].replace(/[()\s]/g,'').replace('–','-'):'', n=tl[i].nums, nm=tx.replace(CODE,'').replace(/\s+/g,' ').trim();
+      var tx=c.map(function(l){ return l.text; }).join(' '); if(codeEnd(tx)){ var pi=tx.lastIndexOf('('); tx=tx.slice(0,pi)+tx.slice(pi).replace(/\s+/g,''); }   // «(00- 00001800)» → «(00-00001800)»
+      var cm=CODE.exec(tx), ut=cm?cm[0].replace(/[()\s]/g,'').replace('–','-'):'', n=tl[i].nums, nm=tx.replace(CODE,'').replace(/\s+/g,' ').trim();
       var un=ulines[i].join(' ').replace(/\s+/g,' ').trim(), nm2=nm;
       if(un){ var tail=nm.slice(-(un.length+1)); if(tail.toLowerCase()===(','+un).toLowerCase()) nm2=nm.slice(0,-(un.length+1)).trim(); }   // Докс дописывает к названию «,<ед.>»
       return {name:nm2,ut:ut||('n:'+nm.toLowerCase()),unit:un,doc:n[0],fact:n.length>=4?n[1]:n[0],price:n[n.length-2],sum:n[n.length-1]};
@@ -1344,21 +1349,57 @@
   function ivStr(n){ return n===null||n===undefined?'':String(r3(n)).replace('.',','); }
   function ivSetKey(r,key){
     r.key=key; var o=ivMap[key]; r.mult='';
-    var saved=(st.supMap||{})[r.ut];
+    var saved=supm()[r.ut];
+    if(!(saved&&saved.k===key)&&r.nsv&&r.nsv.k===key){   // найдено по названию: берём множитель только если единица накладной та же (или это просто бутылка)
+      var ns=r.nsv; if(ns.m>0&&(ns.u?ivBase(ns.u)===ivBase(r.unit):(o&&o.u==='л'&&!ivPack(r.unit)))) saved={k:key,m:ns.m};
+    }
     if(o&&ivConv(r,o)){
       var v=(saved&&saved.k===key&&saved.m>0)?saved.m:null;
       if(v===null&&o.u==='л'){ v=ivUnitL(r); var pn=ivPackN(r.name); if(v&&ivPack(r.unit)&&!ivVolU(r.unit)&&pn>1) v=r3(v*pn); }   // «упак» из 12 бутылок по 0,97 л → 11,64 л
       r.mult=ivStr(v);
     }
   }
+  // ---------- сопоставление по названию: коды у одного поставщика меняются от накладной к накладной ----------
+  var SEED={};   // data/supmap-seed.json: названия к уже известным кодам и доп. соответствия, подготовленные вручную
+  function seedLoad(){ try{ HIP.read('data/supmap-seed.json').then(function(d){ if(d&&typeof d==='object'&&!Array.isArray(d)) SEED=d; }).catch(function(){}); }catch(e){} }
+  seedLoad();
+  function supm(){ var m=(st&&st.supMap)||{}, o={}; Object.keys(SEED).forEach(function(u){ o[u]=SEED[u]; }); Object.keys(m).forEach(function(u){ o[u]=Object.assign({},SEED[u]||{},m[u]); }); return o; }   // запись из остатков главнее, но дополняется именем и единицей из seed
+  var IVNOISE={'емк':1,'креп':1,'л':1,'мл':1,'бут':1,'бутылка':1,'стекл':1,'об':1,'объемная':1,'доля':1,'этилового':1,'спирта':1,'спирт':1,'ст':1,'шт':1,'упак':1,'серия':1,'коллекция':1,'г':1,'у':1,'ж':1,'нов':1,'диз':1,'урожай':1,'год':1};
+  function ivCore(name){   // значимые слова названия: без кавычек, цифр, объёма, крепости и служебных слов; порядок не важен
+    var t=norm(name).replace(/[«»"“”„']/g,' ').replace(/[^a-zа-я0-9]+/g,' ').split(' '), o={}, r=[];
+    t.forEach(function(w){ if(!w||/\d/.test(w)||IVNOISE[w]||w.length<2) return; if(!o[w]){ o[w]=1; r.push(w); } });
+    return r.sort();
+  }
+  function ivAbv(name){ var m=/(\d+(?:[.,]\d+)?)\s*%/.exec(String(name||'')); return m?String(m[1]).replace(',','.'):''; }
+  var ivNM=[];
+  function ivBuildNM(){
+    ivNM=[]; var all=supm();
+    Object.keys(all).forEach(function(ut){ var e=all[ut]; if(!e||!e.n||!e.k||!ivMap[e.k]) return; var c=ivCore(e.n); if(c.length>=2) ivNM.push({ut:ut,n:e.n,k:e.k,m:e.m,u:e.u,core:c,ck:c.join(' '),vol:ivVol(e.n),abv:ivAbv(e.n)}); });
+  }
+  function ivByName(name){   // однозначное совпадение: те же значимые слова, объём и крепость не спорят, и все такие записи ведут в одну позицию
+    var c=ivCore(name); if(c.length<2) return null; var ck=c.join(' '), v=ivVol(name), a=ivAbv(name), hit=[];
+    ivNM.forEach(function(e){ if(e.ck!==ck) return; if(v&&e.vol&&Math.abs(v-e.vol)>1e-6) return; if(a&&e.abv&&a!==e.abv) return; hit.push(e); });
+    if(!hit.length) return null; var ks={}; hit.forEach(function(e){ ks[e.k]=1; }); return Object.keys(ks).length>1?null:hit[hit.length-1];
+  }
+  function ivNameSug(name){   // похожие названия из памяти (не точное совпадение) → позиции остатков
+    var c=ivCore(name); if(c.length<2) return []; var v=ivVol(name), seen={}, sc=[];
+    ivNM.forEach(function(e){
+      if(seen[e.k]||!ivMap[e.k]) return; if(v&&e.vol&&Math.abs(v-e.vol)>1e-6) return;
+      var inter=c.filter(function(w){ return e.core.indexOf(w)>-1; }).length, uni=c.length+e.core.length-inter, j=inter/uni;
+      if(inter>=2&&j>=0.6){ seen[e.k]=1; sc.push({o:ivMap[e.k],j:j}); }
+    });
+    sc.sort(function(a,b){ return b.j-a.j; }); return sc.slice(0,3).map(function(x){ return x.o; });
+  }
+  function ivUniq(a){ var s2={}, o=[]; a.forEach(function(x){ if(x&&!s2[x.key]){ s2[x.key]=1; o.push(x); } }); return o; }
   function ivStart(parsed){
-    ivBuildOpts();
+    ivBuildOpts(); ivBuildNM();
     var dupe=((st&&st.supplies)||[]).some(function(x){ return x.doc===parsed.id; })||draft.some(function(x){ return x.doc===parsed.id; });
     var sameNum=!dupe&&(((st&&st.supplies)||[]).some(function(x){ return x.doc&&String(x.doc).split('#')[0]===parsed.num; }));
     IV={meta:parsed,dupe:dupe,sameNum:sameNum,rows:parsed.rows.map(function(r){
       var row={name:r.name,ut:r.ut,unit:r.unit,doc:r.doc,price:r.price,fact:ivStr(parsed.pending?r.doc:r.fact),cm:'',skip:false,key:null,mult:'',sug:[]};
-      var saved=(st.supMap||{})[r.ut];
-      if(saved&&ivMap[saved.k]) ivSetKey(row,saved.k); else row.sug=ivSuggest(r.name);
+      var saved=supm()[r.ut];
+      if(saved&&ivMap[saved.k]){ ivSetKey(row,saved.k); if(saved.s) row.byName=true; }
+      else { var nm=ivByName(r.name); if(nm){ row.nsv={k:nm.k,m:nm.m,u:nm.u}; row.byName=true; ivSetKey(row,nm.k); } else row.sug=ivUniq(ivNameSug(r.name).concat(ivSuggest(r.name))).slice(0,4); }
       return row;
     })};
     $('sp').classList.add('iv-on'); ivRender(); SPSC.scrollTop=0;
@@ -1386,13 +1427,14 @@
     c.appendChild(el('div','iv-t',r.name));
     c.appendChild(el('div','iv-s','код '+(r.ut.indexOf('n:')===0?'—':r.ut)+' · по документу '+fmt(r.doc)+' · цена '+fmt(r.price)));
     c.appendChild(el('div','iv-s','В колонке «Ед. изм.» вижу: '+(r.unit?'«'+r.unit+'»':'пусто')));
+    if(r.byName&&r.key&&ivMap[r.key]&&!r.skip) c.appendChild(el('div','iv-s iv-nm','Нашёл по названию — этот код у тебя ещё не встречался. Проверь и добавь, запомню и код.'));
     function redraw(){ var n=ivCard(r); r.el.parentNode.replaceChild(n,r.el); r.el=n; ivFoot(); }
     var sk=el('button','sp-link',r.skip?'Вернуть':'Не вносить'); sk.type='button'; sk.addEventListener('click',function(){ r.skip=!r.skip; redraw(); });
     if(r.skip){ var mm=el('div','iv-m'); mm.appendChild(el('span','','Не вносится')); mm.appendChild(sk); c.appendChild(mm); return c; }
     if(!o){
       if(r.sug.length){
         c.appendChild(el('div','iv-lbl','Похоже на (выбери, запомню для этого кода):')); var ch=el('div','iv-chips');
-        r.sug.forEach(function(x){ var b=el('button','sp-chip',x.name+' · '+x.u); b.type='button'; b.addEventListener('click',function(){ ivSetKey(r,x.key); redraw(); }); ch.appendChild(b); }); c.appendChild(ch);
+        r.sug.forEach(function(x){ var b=el('button','sp-chip',x.name+' · '+x.u); b.type='button'; b.addEventListener('click',function(){ r.byName=false; ivSetKey(r,x.key); redraw(); }); ch.appendChild(b); }); c.appendChild(ch);
       }
       c.appendChild(el('div','iv-lbl',r.sug.length?'Или найди другую позицию:':'Найди позицию остатков:'));
       var w=el('div','search'), q=el('input'); q.type='search'; q.placeholder='Найти позицию'; q.setAttribute('autocomplete','off'); w.appendChild(q); c.appendChild(w);
@@ -1400,13 +1442,13 @@
       q.addEventListener('input',function(){
         res.innerHTML=''; var tk=norm(q.value).split(/\s+/).filter(Boolean); if(!tk.length) return; var n=0;
         ivOpts.forEach(function(x){ if(n>=12) return; var hay=norm(x.name+' '+x.g); if(!tk.every(function(z){ return hay.indexOf(z)>-1; })) return; n++;
-          var b=el('button','sp-row'); b.type='button'; b.appendChild(el('span','sp-n',x.name)); b.appendChild(el('span','sp-g',x.g+' · '+x.u)); b.addEventListener('click',function(){ ivSetKey(r,x.key); redraw(); }); res.appendChild(b); });
+          var b=el('button','sp-row'); b.type='button'; b.appendChild(el('span','sp-n',x.name)); b.appendChild(el('span','sp-g',x.g+' · '+x.u)); b.addEventListener('click',function(){ r.byName=false; ivSetKey(r,x.key); redraw(); }); res.appendChild(b); });
         if(!n) res.appendChild(el('p','sp-hint','Ничего не найдено.'));
       });
       var mm2=el('div','iv-m'); mm2.appendChild(el('span','','')); mm2.appendChild(sk); c.appendChild(mm2); return c;
     }
     var mt=el('div','iv-m'), lt=el('span'); lt.innerHTML='В остатки: <b></b>'; lt.querySelector('b').textContent=o.name+' ('+o.u+')'; mt.appendChild(lt);
-    var chg=el('button','sp-link','Другая'); chg.type='button'; chg.addEventListener('click',function(){ r.key=null; r.mult=''; r.sug=ivSuggest(r.name); redraw(); }); mt.appendChild(chg); c.appendChild(mt);
+    var chg=el('button','sp-link','Другая'); chg.type='button'; chg.addEventListener('click',function(){ r.key=null; r.mult=''; r.byName=false; r.nsv=null; r.sug=ivUniq(ivNameSug(r.name).concat(ivSuggest(r.name))).slice(0,4); redraw(); }); mt.appendChild(chg); c.appendChild(mt);
     var conv=ivConv(r,o), base=ivBase(r.unit)||'ед.', g=el('div','iv-q'+(conv?'':' one'));
     var l1=el('label','','Принято, '+base), f=el('input','sp-in'); f.type='text'; f.setAttribute('inputmode','decimal'); f.setAttribute('autocomplete','off'); f.value=r.fact; l1.appendChild(f); g.appendChild(l1);
     var mi=null, ch2=null;
@@ -1441,7 +1483,7 @@
       if(!qq){ bad.push(r.name+': '+(P(r.fact)===null?'нет количества':'укажи, сколько '+o.u+' в одной «'+(ivBase(r.unit)||'ед.')+'»')); return; }
       if(!(qq.q>0)){ zero++; return; }
       var lit=o.u==='л';
-      add.push({key:r.key,name:o.name,u:o.u,b:lit?qq.f:null,v:lit?qq.m:null,q:qq.q,doc:IV.meta.id,dn:r.doc,fq:qq.f,cm:r.cm.trim(),map:{ut:r.ut,k:r.key,m:qq.m,n:r.name}});
+      add.push({key:r.key,name:o.name,u:o.u,b:lit?qq.f:null,v:lit?qq.m:null,q:qq.q,doc:IV.meta.id,dn:r.doc,fq:qq.f,cm:r.cm.trim(),map:{ut:r.ut,k:r.key,m:qq.m,n:r.name,u:r.unit}});
     });
     if(bad.length){ ivShowMsg('Не всё готово — '+bad.slice(0,3).join('; ')+(bad.length>3?' и ещё '+(bad.length-3):'')+'. Выбери позицию или нажми «Не вносить».'); return; }
     if(!add.length){ ivShowMsg('Нечего вносить: по всем позициям количество 0 или они отмечены «Не вносить».'); return; }
@@ -1597,7 +1639,7 @@
   function portionFor(o,dish,auto){ if(o.u==='л'){ var v=volL(dish); if(!v&&auto&&SPIRITS[norm(o.g)]) v=0.05; return v; } if(o.u==='шт') return 1; return null; }   // у крепкого без объёма в названии — стандартные 50 мл (только в подсказке)
   var SPIRITS={'виски':1,'водка':1,'джин':1,'коньяк':1,'ром':1,'текила':1,'чача':1,'ликер':1,'настойка':1,'аперитив':1,'вермут':1}, slLearn=[];
   function buildOpts(){
-    var al={}; Object.keys((st&&st.supMap)||{}).forEach(function(u){ var m=st.supMap[u]; if(m&&m.n&&m.k){ var t=toks(m.n); if(t.length) (al[m.k]=al[m.k]||[]).push(t); } });   // названия из принятых накладных
+    var al={}; var SM=supm(); Object.keys(SM).forEach(function(u){ var m=SM[u]; if(m&&m.n&&m.k){ var t=toks(m.n); if(t.length) (al[m.k]=al[m.k]||[]).push(t); } });   // названия из принятых накладных
     slOpts=spOptions().map(function(o){
       o.tk=toks(o.name); o.al=al[o.key]||[]; o.live=false;
       try{ o.live=(T.sup[o.key]||0)>0||cur(o.key,o.base||0)>0; }catch(e){}   // есть в остатках или была поставка
