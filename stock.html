@@ -726,6 +726,7 @@
 <style id="nx-sl">
   /* ===== Продажи ===== */
   .sl-file{display:flex; align-items:center; justify-content:center; width:100%; height:40px; margin:0; border-radius:6px; background:var(--accent); color:var(--bg); font:600 .95rem var(--nf); cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .sl-file.iv-shot{margin-top:8px; background:transparent; color:var(--accent-ink); box-shadow:inset 0 0 0 1.5px var(--accent);}
   .sl-info{margin:12px 2px 0; font-size:.9rem; line-height:1.45;}
   .sl-info b{font-weight:700;}
   .sl-warn{margin:10px 2px 0; padding:9px 12px; border-radius:6px; background:color-mix(in srgb, #E0A458 22%, transparent); font-size:.88rem; line-height:1.4;}
@@ -837,6 +838,36 @@
   html,body{overflow-x:hidden; overflow-x:clip; max-width:100%;}
   input,select,textarea{font-size:16px !important;}
 </style>
+<script id="nav-early">
+(function(){
+  // Вид перехода (?nav=push|fade|old) и настоящий «наезд страницы» там, где браузер умеет (iOS 18.2+, Chrome): работает без шторки.
+  var mode='push';
+  try{ var k='hip:nav:'+(location.pathname.split('/')[1]||''); var q=/[?&]nav=(push|fade|old)\b/.exec(location.search); if(q) localStorage.setItem(k,q[1]); mode=localStorage.getItem(k)||'push'; }catch(e){}
+  if(mode!=='push'&&mode!=='fade'&&mode!=='old') mode='push';
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var vt=mode==='push'&&!rm&&('onpagereveal' in window);
+  window.__navMode=mode; window.__navVT=vt;
+  if('onpagereveal' in window){
+    addEventListener('pagereveal',function(e){ if(!e.viewTransition) return; if(!vt){ e.viewTransition.skipTransition(); e.viewTransition.finished.catch(function(){}); e.viewTransition.ready.catch(function(){}); e.viewTransition.updateCallbackDone.catch(function(){}); return; } var d='fwd'; try{ d=sessionStorage.getItem('navdir')||'fwd'; sessionStorage.removeItem('navdir'); }catch(x){} document.documentElement.setAttribute('data-nav-dir',d); });
+    addEventListener('pageswap',function(e){ if(e.viewTransition&&!vt){ e.viewTransition.skipTransition(); e.viewTransition.finished.catch(function(){}); e.viewTransition.ready.catch(function(){}); } });
+  }
+})();
+</script>
+<style id="nav-vt">
+@media (prefers-reduced-motion: no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-group(root){animation-duration:.46s; animation-timing-function:cubic-bezier(.22,.9,.28,1);}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.46s; animation-timing-function:cubic-bezier(.22,.9,.28,1); animation-fill-mode:both; mix-blend-mode:normal;}
+  ::view-transition-old(root){animation-name:nvOutL; z-index:1;}
+  ::view-transition-new(root){animation-name:nvInR; z-index:2;}
+  html[data-nav-dir="back"]::view-transition-old(root){animation-name:nvOutR; z-index:3;}
+  html[data-nav-dir="back"]::view-transition-new(root){animation-name:nvInL; z-index:1;}
+  @keyframes nvOutL{to{transform:translateX(-28%); filter:brightness(.78);}}
+  @keyframes nvInR{from{transform:translateX(100%);}}
+  @keyframes nvOutR{to{transform:translateX(100%);}}
+  @keyframes nvInL{from{transform:translateX(-28%); filter:brightness(.78);}}
+}
+</style>
 </head>
 <body>
 <script>
@@ -900,7 +931,7 @@
 <div class="sp" id="sp" hidden role="dialog" aria-label="Поставка"><div class="sp-sc" id="spSc">
   <div class="sp-top"><button class="sp-x" id="spClose" type="button" aria-label="Назад"><svg viewBox="0 0 11 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9.5l7.5 8"/></svg></button><h2>Поставка</h2><span class="sp-pad"></span></div>
   <div class="sp-body">
-    <div id="ivPick"><label class="sl-file" for="ivFile">Из накладной Докс (PDF)</label><input type="file" id="ivFile" accept="application/pdf,.pdf" hidden/></div>
+    <div id="ivPick"><label class="sl-file" for="ivFile">Из накладной Докс (PDF)</label><input type="file" id="ivFile" accept="application/pdf,.pdf" hidden/><label class="sl-file iv-shot" for="ivShot">Из скринов накладной</label><input type="file" id="ivShot" accept="image/*" multiple hidden/></div>
     <div id="iv" hidden></div>
     <div class="search"><input id="spQ" type="search" placeholder="Найти позицию" autocomplete="off" enterkeyhint="search"/></div>
     <div id="spRes"></div>
@@ -1396,7 +1427,7 @@
     var dupe=((st&&st.supplies)||[]).some(function(x){ return x.doc===parsed.id; })||draft.some(function(x){ return x.doc===parsed.id; });
     var sameNum=!dupe&&(((st&&st.supplies)||[]).some(function(x){ return x.doc&&String(x.doc).split('#')[0]===parsed.num; }));
     IV={meta:parsed,dupe:dupe,sameNum:sameNum,rows:parsed.rows.map(function(r){
-      var row={name:r.name,ut:r.ut,unit:r.unit,doc:r.doc,price:r.price,fact:ivStr(parsed.pending?r.doc:r.fact),cm:'',skip:false,key:null,mult:'',sug:[]};
+      var row={name:r.name,ut:r.ut,unit:r.unit,doc:r.doc,price:r.price,fact:ivStr(parsed.pending?r.doc:r.fact),cm:r.cm||'',kv:r.kv||0,skip:false,key:null,mult:'',sug:[]};
       var saved=supm()[r.ut];
       if(saved&&ivMap[saved.k]){ ivSetKey(row,saved.k); if(saved.s) row.byName=true; }
       else { var nm=ivByName(r.name); if(nm){ row.nsv={k:nm.k,m:nm.m,u:nm.u}; row.byName=true; ivSetKey(row,nm.k); } else row.sug=ivUniq(ivNameSug(r.name).concat(ivSuggest(r.name))).slice(0,4); }
@@ -1405,7 +1436,8 @@
     $('sp').classList.add('iv-on'); ivRender(); SPSC.scrollTop=0;
   }
   function ivClose(){ IV=null; ivBox.hidden=true; ivBox.innerHTML=''; $('sp').classList.remove('iv-on'); }
-  function ivQty(r){ var f=P(r.fact), o=ivMap[r.key]; if(!o||f===null||f<0) return null; if(ivConv(r,o)){ var m=ivM(r.mult); if(!(m>0)) return null; return {q:r3(f*m),f:f,m:m}; } return {q:r3(f),f:f,m:null}; }
+  function ivQty(r){ var f=P(r.fact), o=ivMap[r.key]; if(!o||f===null||f<0) return null; if(r.kv>0&&o.u==='шт'&&/^дал/i.test(ivBase(r.unit))) return {q:r3(f*10/r.kv),f:f,m:null};   // «6 дал» по 30 л = 2 кеги
+    if(ivConv(r,o)){ var m=ivM(r.mult); if(!(m>0)) return null; return {q:r3(f*m),f:f,m:m}; } return {q:r3(f),f:f,m:null}; }
   function ivRender(){
     ivBox.hidden=false; ivBox.innerHTML=''; var m=IV.meta;
     var info=el('p','sl-info'); info.innerHTML='Накладная № <b></b> от <b></b> · <span></span><br><span></span>';
@@ -1413,11 +1445,12 @@
     ivBox.appendChild(info);
     if(IV.dupe) ivBox.appendChild(el('p','sl-warn','Эта накладная уже внесена в остатки. Если добавить ещё раз, остаток задвоится.'));
     else if(IV.sameNum) ivBox.appendChild(el('p','sl-warn','Накладная с этим номером уже вносилась, но в другой версии. Проверь, что не задваиваешь.'));
+    if(m.shot) ivBox.appendChild(el('p','sp-hint','Прочитано со скрина: проверь названия и количества, распознавание бывает неточным. Цены не нужны, их не читаю.'));
     if(m.pending) ivBox.appendChild(el('p','sp-hint','В Докс она ещё не принята: «принято» заполнено так же, как по документу. Поправь там, где пришло иначе.'));
     ivMsg=el('p','sp-msg err'); ivMsg.hidden=true; ivBox.appendChild(ivMsg);
     IV.rows.forEach(function(r){ r.el=ivCard(r); ivBox.appendChild(r.el); });
     var ft=el('div','iv-foot'); ivAdd=el('button','main'); ivAdd.type='button'; var cn=el('button','','Отмена'); cn.type='button';
-    ivAdd.addEventListener('click',ivCommit); cn.addEventListener('click',ivClose); ft.appendChild(ivAdd); ft.appendChild(cn); ivBox.appendChild(ft); ivFoot();
+    ivAdd.addEventListener('click',ivCommit); cn.addEventListener('click',function(){ ivQ=[]; ivClose(); }); ft.appendChild(ivAdd); ft.appendChild(cn); ivBox.appendChild(ft); ivFoot();
   }
   var ivMsg=null, ivAdd=null;
   function ivFoot(){ if(!ivAdd||!IV) return; var n=IV.rows.filter(function(r){ return !r.skip&&r.key; }).length; ivAdd.textContent='Добавить в поставку · '+n+' поз.'; }
@@ -1487,7 +1520,7 @@
     });
     if(bad.length){ ivShowMsg('Не всё готово — '+bad.slice(0,3).join('; ')+(bad.length>3?' и ещё '+(bad.length-3):'')+'. Выбери позицию или нажми «Не вносить».'); return; }
     if(!add.length){ ivShowMsg('Нечего вносить: по всем позициям количество 0 или они отмечены «Не вносить».'); return; }
-    function go(){ add.forEach(function(x){ draft.push(x); }); var n=add.length; ivClose(); renderDraft(); spShowMsg('Из накладной добавлено позиций: '+n+(zero?' (не пришло: '+zero+')':'')+'. Проверь список и нажми «Сохранить поставку».'); SPSC.scrollTop=0; }
+    function go(){ add.forEach(function(x){ draft.push(x); }); var n=add.length; ivClose(); renderDraft(); var nextDoc=ivQ.shift(); spShowMsg('Из накладной добавлено позиций: '+n+(zero?' (не пришло: '+zero+')':'')+'. Проверь список и нажми «Сохранить поставку».'); SPSC.scrollTop=0; if(nextDoc){ ivStart(nextDoc); ivShowMsg('Следующая накладная со скринов: № '+nextDoc.num+'. Из предыдущей добавлено позиций: '+n+'.'); } }
     if(IV.dupe){
       var d=HIP.dialog('<h3>Накладная уже внесена</h3><p></p><button class="main" id="d-ok">Добавить всё равно</button><button id="d-x">Не надо</button>'); rootEl.appendChild(d.el.parentNode);
       d.el.querySelector('p').textContent='Остатки по ней уже увеличены. Если добавить снова, они задвоятся.'; d.el.querySelector('#d-x').onclick=d.close; d.el.querySelector('#d-ok').onclick=function(){ d.close(); go(); };
@@ -1501,6 +1534,116 @@
       var parsed=ivParse(await ivRead(await f.arrayBuffer())); spShowMsg(''); ivStart(parsed);
     }catch(e){ spShowMsg(e&&e.message==='lib'?'Не загрузился модуль чтения PDF — нужен интернет. Попробуй ещё раз.':((e&&e.message)||'Не получилось прочитать PDF.'),true); }
     ivFile.value='';
+  });
+
+
+  // ---------- поставка по скринам накладной (распознавание текста прямо в телефоне) ----------
+  var OCRJS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', OCRLANG='https://cdn.jsdelivr.net/npm/@tesseract.js-data/rus@1.0.0/4.0.0_best_int', ocrLib=null, ivQ=[];
+  function ocrLoad(){
+    if(window.Tesseract) return Promise.resolve(); if(ocrLib) return ocrLib;
+    ocrLib=new Promise(function(ok,no){ var s2=document.createElement('script'); s2.src=OCRJS; s2.onload=ok; s2.onerror=function(){ ocrLib=null; no(new Error('ocrlib')); }; document.head.appendChild(s2); });
+    return ocrLib;
+  }
+  function shotCanvas(file){   // скрин → холст (мелкий текст читается лучше, если чуть увеличить)
+    return new Promise(function(ok,no){
+      var url=URL.createObjectURL(file), im=new Image();
+      im.onload=function(){
+        var k=window.__shk||1, c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+        var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url); ok(c);
+      };
+      im.onerror=function(){ URL.revokeObjectURL(url); no(new Error('Не смог открыть картинку.')); };
+      im.src=url;
+    });
+  }
+  var SHUNIT=/^(бут|дал|шт|кг|л|уп|упак|кег|бан|пач|кор|ящ|пак|мл|порц|набор)[а-яё.]*\s*(\(.*\))?\.?$/i;
+  function shNorm(n){ return String(n||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"'“”„]/g,'').replace(/\s+/g,' ').trim(); }
+  function shGrp(n){ var m={'А':'A','В':'B','С':'C','Е':'E','Н':'H','К':'K','М':'M','О':'O','Р':'P','Т':'T','Х':'X'}; return String(n||'').toUpperCase().replace(/[АВСЕНКМОРТХ]/g,function(c){ return m[c]; }).replace(/[^A-Z0-9]/g,''); }
+  function shOne(text){
+    var lines=String(text||'').split(/\r?\n/).map(function(x){ return x.replace(/\s+/g,' ').trim(); }).filter(Boolean);
+    var num='', date='', sup='', h=-1, i, m;
+    for(i=0;i<lines.length&&i<14;i++){
+      if(!num&&(m=/№\s*([^\s]+)/.exec(lines[i]))){ num=m[1].replace(/[.,;:]+$/,''); }
+      if(!date&&(m=/(\d{2}\.\d{2}\.\d{4})/.exec(lines[i]))&&/от\s|Поставк|Фактич/i.test(lines[i])) date=m[1];
+      if(!sup&&/^(ООО|АО|ИП|ОАО|ЗАО|ПАО)(?=[\s"«]|$)/.test(lines[i])) sup=lines[i];
+      if(/Поставк|Фактичес/i.test(lines[i])){ h=i; break; }
+    }
+    var from=h>=0?h+1:0;
+    if(h<0){ for(i=0;i<lines.length&&i<14;i++){ if(/№|^ООО|^АО|^ИП|VPN|УРМ|VPM|Включ|загружа|данные могут|^от\s/i.test(lines[i])) from=i+1; else if(i>=from) break; } }
+    var rows=[], cur=[], q=null, c1=null, pre='', st='name';
+    function dg(t){ t=String(t).replace(/[|\]!Il]/g,'1'); return /^\d+(?:[.,]\d+)?$/.test(t)?parseFloat(t.replace(',','.')):null; }
+    function flush(unit){
+      var guess=false;
+      if(!q&&c1&&cur[c1.i]!==undefined){ q={dn:c1.v,fq:c1.v}; guess=true; cur[c1.i]=c1.rest; }
+      var nm=cur.join(' ').replace(/\s+/g,' ').replace(/[,;\s]+$/,'').trim();
+      if((nm.match(/"/g)||[]).length%2) nm+='"';
+      if(nm&&unit) rows.push({name:nm,unit:unit,q:q,guess:guess,vol:null});
+      cur=[]; q=null; c1=null; pre='';
+    }
+    for(i=from;i<lines.length;i++){
+      var l=lines[i];
+      if(st==='after'){
+        if(/^(Объ[её]м|Крепость|Код|Алкокод|Импортер|Итого)/i.test(l)){ var vm=/Объ[её]м\s*:?\s*(\d+(?:[.,]\d+)?)/i.exec(l); if(vm&&rows.length) rows[rows.length-1].vol=parseFloat(vm[1].replace(',','.')); continue; }
+        if(/[х×x]\s*[\d\s]+[.,]\d\d/.test(l)||l.length<=2) continue;
+        st='name';
+      }
+      var qm=/^(.*?)\s+([\d.,|\]!Il]+)\s+([\d.,|\]!Il]+)$/.exec(l), a1=qm?dg(qm[2]):null, a2=qm?dg(qm[3]):null;
+      if(qm&&qm[1]&&a1!==null&&a2!==null&&(/\d/.test(qm[2])||/\d/.test(qm[3]))&&!SHUNIT.test(l)){ q={dn:a1,fq:a2}; l=qm[1]; }
+      else {
+        var sm=/^(.*?)\s+[|\]!]?\s*(\d+(?:[.,]\d+)?)$/.exec(l);
+        if(sm&&sm[1]&&!c1&&!SHUNIT.test(l)) c1={i:cur.length,v:parseFloat(sm[2].replace(',','.')),rest:sm[1]};
+        else if(!/\d/.test(l)&&l.length<=4&&/,$/.test(l)){ pre=l.replace(/,+$/,''); continue; }
+      }
+      if(pre&&/^[а-яё]/.test(l)){ var ov=0; for(var kk=Math.min(pre.length,l.length,4);kk>0;kk--){ if(pre.slice(-kk)===l.slice(0,kk)){ ov=kk; break; } } l=pre+l.slice(ov); } pre='';
+      if(l.length<=22&&SHUNIT.test(l)&&cur.length){ flush(l.replace(/\s+/g,' ')); st='after'; continue; }
+      cur.push(l);
+    }
+    return {num:num,date:date,sup:sup,rows:rows};
+  }
+  function shBuild(pages){   // несколько скринов → накладные (скрины одного номера склеиваются, повтор на стыке убирается)
+    var docs=[], last=null;
+    pages.forEach(function(p){
+      var d=last;
+      if(p.num){ var g=shGrp(p.num); d=null; docs.forEach(function(x){ if(x.g===g) d=x; }); if(!d){ d={g:g,num:p.num,date:p.date,sup:p.sup,rows:[]}; docs.push(d); } }
+      else if(!d){ d={g:'?',num:'',date:p.date,sup:p.sup,rows:[]}; docs.push(d); }
+      if(!d.date&&p.date) d.date=p.date; if(!d.sup&&p.sup) d.sup=p.sup;
+      var key=function(r){ return shNorm(r.name)+'|'+(r.q?r.q.fq:''); }, k0=0, mx=Math.min(d.rows.length,p.rows.length);
+      for(var k=mx;k>0;k--){ var ok=true; for(var j=0;j<k;j++) if(key(d.rows[d.rows.length-k+j])!==key(p.rows[j])){ ok=false; break; } if(ok){ k0=k; break; } }
+      p.rows.slice(k0).forEach(function(r){ d.rows.push(r); });
+      last=d;
+    });
+    return docs.filter(function(d){ return d.rows.length; }).map(function(d){
+      var t=new Date(), dd=d.date||(('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear());
+      var num=d.num||'со скрина';
+      return {num:num,ver:'',date:dd,id:num+'#',supplier:d.sup,status:'со скрина',pending:false,shot:true,rows:d.rows.map(function(r){
+        var cm='', fq=r.q?r.q.fq:null, dn=r.q?r.q.dn:null;
+        if(/^дал/i.test(r.unit)&&r.vol>0&&fq>0){ var kegs=fq*10/r.vol; if(Math.abs(kegs-Math.round(kegs))<0.01) cm=Math.round(kegs)+' × '+fmt(r.vol)+' л (бочки/кеги)'; }
+        if(r.guess) cm=(cm?cm+'; ':'')+'количество прочитано неуверенно — проверь';
+        return {name:r.name,ut:'n:'+shNorm(r.name),unit:r.unit,doc:dn,fact:fq,price:0,sum:0,cm:cm,kv:(/^дал/i.test(r.unit)&&r.vol>0)?r.vol:0};
+      })};
+    });
+  }
+  var ivShot=$('ivShot');
+  ivShot.addEventListener('change',async function(){
+    var files=[].slice.call(ivShot.files||[]); if(!files.length) return;
+    var w=null;
+    try{
+      if(!st||!st.baseline) throw new Error('Данных по остаткам пока нет: сначала отправь инвенту.');
+      spShowMsg('Готовлю распознавание текста (в первый раз грузится около 3 МБ)…');
+      await ocrLoad();
+      w=await window.Tesseract.createWorker('rus',1,{langPath:OCRLANG,gzip:true});
+      var pages=[];
+      for(var i=0;i<files.length;i++){
+        spShowMsg('Читаю скрин '+(i+1)+' из '+files.length+'…');
+        var r=await w.recognize(await shotCanvas(files[i]));
+        var pg=shOne(r.data.text);
+        if(!pg.rows.length) throw new Error('На скрине '+(i+1)+' не нашёл позиций. Нужен экран накладной с названиями и колонками «Поставка / Фактически».');
+        pages.push(pg);
+      }
+      var docs=shBuild(pages); if(!docs.length) throw new Error('Не нашёл позиций на скринах.');
+      spShowMsg(''); ivQ=docs.slice(1); ivStart(docs[0]);
+      if(docs.length>1) ivShowMsg('На скринах '+docs.length+' накладных. Это первая, после неё откроется следующая.');
+    }catch(e){ spShowMsg(e&&e.message==='ocrlib'?'Не загрузился модуль распознавания — нужен интернет. Попробуй ещё раз.':((e&&e.message)||'Не получилось прочитать скрины.'),true); }
+    finally{ if(w){ try{ w.terminate(); }catch(e2){} } ivShot.value=''; }
   });
 
   spQ.addEventListener('input',function(){ if(pick) return; spResults(); });
@@ -1967,7 +2110,20 @@
   // идём. Приходя: страница стартует закрытой этим же цветом и плавно проявляется.
   var OWN = 'stock';
   var KEY = 'navfade';
-  var FADE_IN = 480, FADE_OUT = 650, OVERSCAN = 24;
+  // Вид перехода: push (по умолчанию, быстрый «наезд» листа, как в приложениях), fade (быстрое затемнение),
+  // old (прежний, медленный). Переключить: добавить к адресу любой страницы ?nav=push, ?nav=fade или ?nav=old.
+  var MODE = 'push', NAVK = 'hip:nav:' + (location.pathname.split('/')[1] || '');
+  try{ var qm = /[?&]nav=(push|fade|old)\b/.exec(location.search); if(qm) localStorage.setItem(NAVK, qm[1]); MODE = localStorage.getItem(NAVK) || 'push'; }catch(e){}
+  if(MODE !== 'push' && MODE !== 'fade' && MODE !== 'old') MODE = 'push';
+  var VT = !!window.__navVT;
+  var FADE_IN = 480, FADE_OUT = (MODE === 'old') ? 650 : (MODE === 'fade' ? 260 : 400), OVERSCAN = 24;
+  if(MODE !== 'old'){
+    // быстрее проявляется и содержимое страницы (раньше 0,55 с с задержками)
+    document.documentElement.classList.add('nav-fast');
+    var fastCss = document.createElement('style');
+    fastCss.textContent = 'html.nav-fast .tagline, html.nav-fast .pills, html.nav-fast main, html.nav-fast footer, html.nav-fast .nav-row, html.nav-fast .search-row, html.nav-fast #count, html.nav-fast #scroll-area, html.nav-fast .wrap{transition-duration:.36s !important; transition-delay:0s !important;}';
+    document.head.appendChild(fastCss);
+  }
   var SKINS = {
     chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
     bar:  { bg:'#3B3632', img:'bg-bar.jpg',  tint:'rgba(54,49,45,0.84)',    size:'420px auto', theme:'#3B3632' },
@@ -2009,20 +2165,27 @@
   // ----- Горизонтальное смещение (как открытие чата в Telegram) -----
   // Поверх страницы въезжает «лист» с цветом и узором целевой страницы, а сама страница
   // чуть уезжает в противоположную сторону и темнеет. dir: 1 — лист едет справа, -1 — слева.
-  var SLIDE_MS = 520;
+  var SLIDE_MS = MODE === 'old' ? 520 : (MODE === 'fade' ? 260 : 460), EASE = MODE === 'old' ? 'cubic-bezier(.32,.08,.24,1)' : 'cubic-bezier(.22,.9,.28,1)';
   function slideOut(to, dir, done){
-    var v = makeVeil(to), st = v.style;
+    var v = makeVeil(to), st = v.style, b = document.body;
     v.classList.add('nav-sheet');
-    st.opacity = '1'; st.pointerEvents = 'auto';
+    st.pointerEvents = 'auto';
+    if(MODE === 'fade'){
+      st.opacity = '0'; void v.offsetHeight;
+      st.transition = 'opacity ' + SLIDE_MS + 'ms ease';
+      requestAnimationFrame(function(){ st.opacity = '1'; });
+      setTimeout(done, SLIDE_MS + 30);
+      return;
+    }
+    st.opacity = '1';
     st.transform = 'translateX(' + (dir * 100) + '%)';
     st.boxShadow = (dir > 0 ? '-14px' : '14px') + ' 0 36px rgba(0,0,0,.18)';
-    var b = document.body;
-    b.style.transition = 'transform ' + SLIDE_MS + 'ms cubic-bezier(.32,.08,.24,1), filter ' + SLIDE_MS + 'ms ease';
+    b.style.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE + ', filter ' + SLIDE_MS + 'ms ease';
     void v.offsetHeight;
-    st.transition = 'transform ' + SLIDE_MS + 'ms cubic-bezier(.32,.08,.24,1)';
+    st.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE;
     requestAnimationFrame(function(){
       st.transform = 'translateX(0)';
-      b.style.transform = 'translateX(' + (-dir * 20) + '%)'; b.style.filter = 'brightness(.86)';
+      b.style.transform = 'translateX(' + (-dir * 28) + '%)'; b.style.filter = 'brightness(.8)';
     });
     setTimeout(done, SLIDE_MS + 40);
   }
@@ -2045,12 +2208,21 @@
       var reveal = function(){
         if(revealed) return; revealed = true;
         inVeil.style.transition = 'opacity ' + FADE_OUT + 'ms ease';
+        var bd = document.body;
+        if(MODE === 'push'){
+          // страница не просто проявляется, а доезжает на место: продолжение того же движения
+          bd.style.transition = 'none'; bd.style.opacity = '0';
+          bd.style.transform = 'translateX(' + (OWN === 'home' ? -52 : 52) + 'px)';
+          void bd.offsetHeight;
+          bd.style.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE + ', opacity ' + Math.round(SLIDE_MS * 0.8) + 'ms ease-out';
+        }
         root.classList.remove('entry-veil');
         inVeil.style.opacity = '0';
+        if(MODE === 'push'){ requestAnimationFrame(function(){ bd.style.opacity = '1'; bd.style.transform = ''; }); setTimeout(function(){ bd.style.transition = ''; bd.style.opacity = ''; }, SLIDE_MS + 60); }
         setTimeout(function(){ dropVeil(inVeil); }, FADE_OUT + 80);
       };
       window.addEventListener('load', function(){
-        requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(reveal, 140); }); });
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(reveal, MODE === 'old' ? 140 : 30); }); });
       });
       setTimeout(reveal, 3500); // страховка, если load задержался
     }
@@ -2068,9 +2240,11 @@
     leaving = true;
     var href = a.getAttribute('href');
     if(themeMeta) themeMeta.setAttribute('content', SKINS[to].theme);
-    try{ sessionStorage.setItem(KEY, to + '|' + Date.now()); if(to !== 'home') sessionStorage.setItem('lastCard', to); }catch(err){}
+    try{ if(!VT) sessionStorage.setItem(KEY, to + '|' + Date.now()); if(to !== 'home') sessionStorage.setItem('lastCard', to); if(VT) sessionStorage.setItem('navdir', to === 'home' ? 'back' : 'fwd'); }catch(err){}
     // между картами — replace: в истории остаётся «главная → карта», и стрелка «назад» всегда ведёт на главную
-    slideOut(to, to === 'home' ? -1 : 1, function(){ if(to === 'home'){ window.location.href = href; } else { window.location.replace(href); } });
+    var go = function(){ if(to === 'home'){ window.location.href = href; } else { window.location.replace(href); } };
+    if(VT){ document.documentElement.setAttribute('data-nav-dir', to === 'home' ? 'back' : 'fwd'); go(); return; }
+    slideOut(to, to === 'home' ? -1 : 1, go);
   }
   var links = document.querySelectorAll('a[data-nav]:not(#backBtn)');
   for(var i = 0; i < links.length; i++){ links[i].addEventListener('click', onNavClick); }
@@ -2086,8 +2260,9 @@
       try{ viaHome = sessionStorage.getItem('fromHome') === '1'; }catch(err){}
       if(viaHome && window.history.length > 1){
         e.preventDefault();
-        try{ sessionStorage.setItem(KEY, 'home|' + Date.now()); }catch(err){}
-        if(!reduceMotion()){
+        try{ if(VT){ sessionStorage.setItem('navdir', 'back'); document.documentElement.setAttribute('data-nav-dir', 'back'); } else sessionStorage.setItem(KEY, 'home|' + Date.now()); }catch(err){}
+        if(VT){ window.history.back(); }
+        else if(!reduceMotion()){
           if(leaving) return; leaving = true;
           if(themeMeta) themeMeta.setAttribute('content', SKINS.home.theme);
           slideOut('home', -1, function(){ window.history.back(); });

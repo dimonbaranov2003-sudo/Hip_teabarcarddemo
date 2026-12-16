@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, maximum-scale=1" name="viewport"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="ХиП Бар"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta content="#3B3632" name="theme-color"/>
+<title>Кухня</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#3B3632; --surface:#3B3632; --surface-2:#46403B; --ink:#F4ECDF; --muted:#C2B9AF;
+    --line:rgba(222,180,120,0.28); --accent:#D6A56D; --accent-ink:#EDCFA3;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--bg);
+    background-image:linear-gradient(rgba(54,49,45,0.84), rgba(54,49,45,0.84)), url("bg-bar.jpg");
+    background-size:420px auto, 420px auto;
+    background-position:top center, top center;
+    background-repeat:repeat, repeat;
+    color:var(--ink);
+    font-family:'Manrope',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:48px;
+    min-height:100vh;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif;}
+
+  /* Скрытые радио, управляющие вкладками-фильтрами — работают даже без JS. */
+  .tab-radio{
+    position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0;
+    clip:rect(0 0 0 0); overflow:hidden; white-space:nowrap;
+  }
+
+  header.topbar{
+    border-bottom:1px solid var(--line);
+    padding:20px 16px 16px;
+  }
+  .brand{display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:10px; text-align:center;}
+  .brand h1{margin:0;}
+  .brand-logo{height:28px; width:auto; display:block;}
+  .brand .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.09em;
+    color:var(--accent); text-transform:uppercase;
+  }
+  .tagline{
+    display:block; text-align:center; font-family:'Manrope',sans-serif; font-size:.76rem;
+    color:var(--muted); line-height:1.5; margin:0 auto 16px; max-width:340px;
+  }
+
+  /* ---------- Вход по анимированному переходу с главной ---------- */
+  /* Логотип уже "долетел" на своё место и виден сразу — остальное содержимое
+     мягко проявляется вокруг него, без тёмного экрана поверх страницы. */
+  .tagline, .pills, main, footer{
+    transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);
+  }
+  .pills{ transition-delay:.06s; }
+  main{ transition-delay:.12s; }
+  footer{ transition-delay:.18s; }
+  html.entry-veil .tagline,
+  html.entry-veil .pills,
+  html.entry-veil main,
+  html.entry-veil footer{
+    opacity:0; transform:translateY(10px);
+  }
+
+  .pills{display:flex; flex-wrap:wrap; justify-content:center; gap:8px;}
+  .pill{
+    flex:0 0 auto; font-family:'Manrope',sans-serif; font-size:.76rem; font-weight:700;
+    padding:9px 14px; border-radius:9px; border:1.5px solid var(--line);
+    background:var(--surface); color:var(--ink); white-space:nowrap; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  @media (hover:hover){
+    .pill:hover{border-color:var(--accent);}
+  }
+
+  main{padding:26px 16px 8px; max-width:560px; margin:0 auto;}
+
+  .demo-box{
+    border:1.5px dashed var(--line); border-radius:18px;
+    padding:56px 22px 50px; text-align:center;
+    background:rgba(244,236,223,0.025);
+  }
+  .demo-eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:.66rem; letter-spacing:.13em;
+    text-transform:uppercase; color:var(--accent); margin:0 0 14px;
+  }
+  .demo-title{
+    font-family:'Fraunces',serif; font-weight:500; font-size:1.34rem;
+    color:var(--ink); margin:0 0 12px; letter-spacing:-.01em;
+  }
+  .demo-text{
+    font-family:'Manrope',sans-serif; font-size:.85rem; color:var(--muted);
+    line-height:1.6; max-width:300px; margin:0 auto;
+  }
+
+  /* ---------- Вкладки-фильтры на чистом CSS ---------- */
+  #tab-sets:checked ~ main .demo-panel:not([data-cat="sets"]){display:none;}
+  #tab-sets:checked ~ header label[for="tab-sets"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  #tab-cocktail:checked ~ main .demo-panel:not([data-cat="cocktail"]){display:none;}
+  #tab-cocktail:checked ~ header label[for="tab-cocktail"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  #tab-calc:checked ~ main .demo-panel:not([data-cat="calc"]){display:none;}
+  #tab-calc:checked ~ header label[for="tab-calc"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+
+  /* ---------- Подпись: тап "d.b wish" — контакты проявляются под ней ---------- */
+  .sig{border:none; padding:0; margin-top:8px; text-align:center;}
+  .sig-input{
+    position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0;
+    clip:rect(0 0 0 0); overflow:hidden; white-space:nowrap;
+  }
+  .sig-name{
+    display:inline-block; cursor:pointer; padding:4px 3px;
+    -webkit-tap-highlight-color:transparent;
+    transition:opacity .2s ease;
+  }
+  .sig-logo{height:24px; width:auto; display:block;}
+  @media (hover:hover){
+    .sig-name:hover{ opacity:.75; }
+  }
+  .sig-reveal{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    max-height:0; opacity:0; filter:blur(6px); transform:translateY(-4px) scale(.96);
+    overflow:hidden; pointer-events:none;
+    transition:max-height 1.15s cubic-bezier(.16,1,.3,1),
+               opacity 1.05s ease .12s,
+               filter 1.05s ease .12s,
+               transform 1.1s cubic-bezier(.16,1,.3,1) .08s;
+  }
+  .sig-input:checked ~ .sig-reveal{
+    max-height:70px; opacity:1; filter:blur(0); transform:translateY(0) scale(1);
+    pointer-events:auto; margin-top:6px;
+  }
+  .sig-tg{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:.8rem;
+    letter-spacing:.03em; color:var(--accent-ink); text-decoration:none;
+    border-bottom:1px dotted var(--line);
+  }
+  .sig-caption{
+    font-family:'Manrope',sans-serif; font-size:.66rem; color:var(--muted);
+    max-width:260px; line-height:1.45;
+  }
+  footer{
+    max-width:560px; margin:34px auto 0; padding:0 18px; color:var(--muted);
+    font-size:.74rem; line-height:1.5; text-align:center;
+  }
+
+  /* ---------- Премиксы Б/А: плашки как в чайной карте, в тёмной палитре ---------- */
+  #tab-premix:checked ~ main .demo-panel:not([data-cat="premix"]){display:none;}
+  #tab-premix:checked ~ header label[for="tab-premix"]{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+  .cat-head{display:flex; align-items:center; gap:8px; margin:0 0 6px 2px;}
+  .cat-head .dot{width:10px; height:10px; border-radius:50%; background:var(--accent);}
+  .cat-head h2{font-size:1.08rem; font-weight:600; margin:0; letter-spacing:-.01em; color:var(--ink);}
+  .cat-head .n{font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--muted);}
+  .cat-note{font-size:.76rem; color:var(--muted); line-height:1.5; margin:0 2px 14px;}
+  details.card{
+    display:block; background:var(--surface); border:1px solid var(--line);
+    border-left:4px solid var(--dot); border-radius:8px; margin-bottom:9px; overflow:hidden;
+    transition:box-shadow .18s ease, transform .18s ease;
+  }
+  @media (hover:hover){ details.card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.35); transform:translateY(-1px);} }
+  summary.card-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    cursor:pointer; padding:12px 12px 10px; list-style:none; -webkit-tap-highlight-color:transparent;
+  }
+  summary.card-head::-webkit-details-marker{display:none;}
+  summary.card-head::marker{content:'';}
+  .card-name{font-family:'Fraunces',serif; font-size:1.02rem; font-weight:500; line-height:1.25;}
+  .prep-note{font-family:'Manrope',sans-serif; font-size:.76rem; font-weight:400; color:var(--muted); font-style:italic;}
+  .chev{font-family:'IBM Plex Mono',monospace; color:var(--muted); font-size:.85rem; transition:transform .15s ease; flex:0 0 auto;}
+  details.card[open] .chev{transform:rotate(180deg);}
+  .card-content{height:0; overflow:hidden; transition:height .32s cubic-bezier(.4,0,.2,1);}
+  details.card[open] .card-content{height:auto;}
+  .card-content-inner{overflow:hidden; contain:content;}
+  .badges{display:flex; flex-wrap:wrap; gap:5px; padding:0 12px 11px;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; font-weight:600;
+    color:var(--dot); border:1px solid var(--dot); border-radius:4px; padding:2px 7px;
+    background:color-mix(in srgb, var(--dot) 10%, transparent);
+  }
+  .ing-table{width:100%; border-collapse:collapse; font-size:.86rem;}
+  .ing-table th{
+    text-align:right; font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:.62rem;
+    color:var(--muted); padding:6px 8px; border-top:1px solid var(--line);
+    background:var(--surface-2); white-space:nowrap;
+  }
+  .ing-table th:first-child{text-align:left; padding-left:10px;}
+  .ing-table td{padding:8px; border-top:1px solid var(--line); vertical-align:top;}
+  .ing-table td:first-child{padding-left:10px;}
+  .ing-table tr:nth-child(odd) td{background:rgba(255,255,255,0.02);}
+  .ing-table tr.total td{font-weight:700; background:color-mix(in srgb, var(--dot) 9%, transparent);}
+  .ing-amt{font-family:'IBM Plex Mono',monospace; font-size:.82rem; text-align:right; white-space:nowrap; font-weight:500;}
+  .decor-box{margin:12px 12px 12px; padding:9px 11px; background:var(--surface-2); border-radius:6px; border:1px solid var(--line);}
+  .decor-title{font-family:'IBM Plex Mono',monospace; font-size:.64rem; font-weight:600; color:var(--dot); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;}
+  .decor-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px;}
+  .decor-list li{display:flex; justify-content:space-between; gap:10px; font-size:.83rem; line-height:1.4;}
+  .decor-val{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--muted); white-space:nowrap; text-align:right; flex:0 0 auto;}
+  .card-note{margin:0 12px 12px; font-size:.76rem; color:var(--muted); font-style:italic; line-height:1.45;}
+
+  /* аккуратные таблицы на узких экранах */
+  .ing-table{table-layout:fixed;}
+  .ing-table th, .ing-table td{overflow-wrap:anywhere;}
+  .ing-table th{white-space:normal; line-height:1.25; vertical-align:bottom;}
+  .ing-table th:first-child, .ing-table td:first-child{width:42%;}
+  .ing-table td:not(:first-child), .ing-table th:not(:first-child){padding-right:10px;}
+
+  /* ---------- Назад и переход между картами ---------- */
+  .brand{position:relative; --logo-h:28px;}
+  .back-btn{
+    position:absolute; left:-10px; top:calc((var(--logo-h) - 44px) / 2);
+    width:44px; height:44px; display:flex; align-items:center; justify-content:center;
+    color:var(--accent-ink); text-decoration:none; -webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease;
+  }
+  .back-btn svg{width:11px; height:19px; display:block; transition:opacity .55s cubic-bezier(.22,1,.36,1);}
+  .back-btn:active{transform:translateX(-2px);}
+  .nav-row{display:flex; justify-content:center; align-items:center; margin-top:2px;}
+  .nav-link{
+    display:inline-flex; align-items:center; gap:8px; padding:9px 12px;
+    color:var(--accent-ink); text-decoration:none; -webkit-tap-highlight-color:transparent;
+    transition:opacity .15s ease;
+  }
+  .nav-link:active{opacity:.5;}
+  .nav-logo{
+    display:block; height:14px; aspect-ratio:900/113; background-color:currentColor;
+    -webkit-mask:url("logo-chai-wide.png") center/contain no-repeat; mask:url("logo-chai-wide.png") center/contain no-repeat;
+  }
+  .nav-arr{font-family:'IBM Plex Mono',monospace; font-size:1rem; line-height:1;}
+  .foot-date{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--accent); margin-bottom:8px;
+  }
+  .nav-row{transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);}
+  html.entry-veil .nav-row{opacity:0; transform:translateY(10px);}
+  html.entry-veil .back-btn svg{opacity:0;}
+
+  /* ---------- Банкетный алкоголь ---------- */
+  .brand{--logo-h:24px;}
+  .brand-logo{height:24px;}
+  .brand-title{margin:0; font-family:'Fraunces',serif; font-weight:500; font-size:1.15rem; line-height:30px; letter-spacing:-.01em; color:var(--ink);}
+  .search{padding:0 0 12px;}
+  .search input{
+    width:100%; font:500 .95rem 'Manrope',sans-serif; color:var(--ink); background:var(--surface);
+    border:1.5px solid var(--line); border-radius:10px; padding:11px 14px; -webkit-appearance:none; appearance:none;
+  }
+  .search input::placeholder{color:var(--muted);}
+  .search input:focus{outline:none; border-color:var(--accent);}
+  .pills.scroll{flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;}
+  .pills.scroll::-webkit-scrollbar{display:none;}
+  button.pill{font-family:'Manrope',sans-serif;}
+  .pill.on{background:var(--accent); border-color:var(--accent); color:var(--bg);}
+  .search, .pills{transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);}
+  html.entry-veil .search{opacity:0; transform:translateY(10px);}
+  .demo-panel{margin-bottom:22px;}
+  .item{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+    background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--dot); border-radius:8px;
+    padding:11px 12px; margin-bottom:8px;
+  }
+  .it-main{display:flex; flex-direction:column; gap:3px; min-width:0;}
+  .it-name{font-family:'Fraunces',serif; font-size:1rem; font-weight:500; line-height:1.25;}
+  .it-sub{font-size:.68rem; color:var(--muted); line-height:1.35; opacity:.9;}
+  .it-sup{font-family:'Manrope',sans-serif; font-size:.86rem; font-weight:700; color:var(--accent-ink); line-height:1.25;}
+  .it-note{align-self:flex-start; margin-top:2px; font-family:'IBM Plex Mono',monospace; font-size:.64rem; font-weight:600; color:var(--accent-ink); border:1px solid var(--accent); border-radius:4px; padding:2px 6px;}
+  .it-price{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:.92rem; color:var(--accent-ink); white-space:nowrap; flex:0 0 auto;}
+  .empty{text-align:center; color:var(--muted); font-size:.85rem; padding:30px 0;}
+  .empty[hidden]{display:none;}
+  .item[hidden]{display:none !important;}
+
+  /* ---------- Инвента ---------- */
+  .brand{--logo-h:30px;}
+  .inv-meta{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 0 10px;}
+  .inv-meta input{font:500 .9rem 'Manrope',sans-serif; color:var(--ink); background:var(--surface); border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; width:100%; min-width:0; -webkit-appearance:none; appearance:none;}
+  .inv-meta input:focus{outline:none; border-color:var(--accent-ink);}
+  .inv-mode{display:flex; align-items:center; gap:10px; margin:0 0 16px; font-size:.8rem; color:var(--muted); line-height:1.35;}
+  .inv-mode input{width:20px; height:20px; accent-color:var(--accent-ink); flex:0 0 auto;}
+  .item{flex-wrap:wrap; align-items:center;}
+  .it-main{flex:1 1 120px; min-width:0;}
+  .inv-fields{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; flex:0 0 auto; align-items:flex-start;}
+  .inv-fld{display:flex; flex-direction:column; gap:3px; align-items:flex-end;}
+  .inv-fld label{font-family:'IBM Plex Mono',monospace; font-size:.56rem; letter-spacing:.04em; color:var(--muted);}
+  .inv-in{width:88px; font:600 1rem 'IBM Plex Mono',monospace; text-align:right; color:var(--ink); background:var(--bg); border:1.5px solid var(--line); border-radius:8px; padding:9px 10px; -webkit-appearance:none; appearance:none;}
+  .inv-in:focus{outline:none; border-color:var(--accent-ink); background:var(--surface);}
+  .inv-in.has{border-color:var(--accent-ink); background:var(--surface);}
+  .inv-row{display:flex; gap:6px; align-items:center;}
+  .inv-plus{width:36px; height:42px; font:700 1.2rem 'Manrope',sans-serif; line-height:1; color:var(--accent-ink); background:var(--surface); border:1.5px solid var(--line); border-radius:8px; padding:0; -webkit-tap-highlight-color:transparent;}
+  .inv-plus:active{background:var(--surface-2);}
+  .v-sum{min-height:.9rem; font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600; color:var(--accent-ink);}
+  .inv-bd{display:none;} body.monthly .inv-bd{display:flex;}
+  .inv-tare-btn{align-self:flex-start; margin-top:4px; font:600 .7rem 'Manrope',sans-serif; color:var(--accent-ink); background:none; border:1px solid var(--accent); border-radius:6px; padding:3px 8px;}
+  .inv-tare{flex:1 0 100%; display:flex; gap:10px; align-items:flex-end; padding-top:10px; margin-top:10px; border-top:1px dashed var(--line);}
+  .inv-tare[hidden]{display:none;}
+  .inv-res{margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:.8rem; color:var(--accent-ink); padding-bottom:10px;}
+  .inv-reset{display:block; margin:8px auto 0; background:none; border:none; color:var(--muted); font:600 .78rem 'Manrope',sans-serif; text-decoration:underline; padding:10px;}
+  main{padding-bottom:130px;}
+  .inv-dock{position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; gap:12px; align-items:center; justify-content:space-between; padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to bottom, rgba(59,54,50,0), var(--bg) 38%);}
+  .inv-prog{font-family:'IBM Plex Mono',monospace; font-size:.74rem; color:var(--muted);}
+  .inv-send{font:700 .95rem 'Manrope',sans-serif; color:var(--bg); background:var(--accent-ink); border:none; border-radius:12px; padding:13px 20px; box-shadow:0 8px 18px -8px rgba(30,26,23,.55);}
+  .inv-modal{position:fixed; inset:0; z-index:100; background:rgba(24,21,18,.45); display:flex; align-items:flex-end; justify-content:center;}
+  .inv-modal[hidden]{display:none;}
+  .inv-sheet{width:100%; max-width:520px; background:var(--bg); border-radius:18px 18px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:10px;}
+  .inv-sheet h3{margin:0; font-family:'Fraunces',serif; font-weight:500; font-size:1.2rem;}
+  .inv-sheet p{margin:0 0 4px; font-size:.84rem; color:var(--muted); line-height:1.4; word-break:break-word;}
+  .inv-sheet button{font:700 .95rem 'Manrope',sans-serif; border-radius:12px; padding:13px; border:1.5px solid var(--accent-ink); background:var(--surface); color:var(--accent-ink);}
+  .inv-sheet button.main{background:var(--accent-ink); color:var(--bg);}
+  .inv-kp{position:fixed; left:0; right:0; bottom:0; z-index:90; background:var(--bg); border-top:1px solid var(--line); padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px)); box-shadow:0 -10px 24px -14px rgba(30,26,23,.5); user-select:none; -webkit-user-select:none;}
+  .inv-kp[hidden]{display:none;}
+  .kp-top{display:flex; align-items:center; gap:10px; padding:2px 4px 8px;}
+  .kp-name{flex:1; min-width:0; font-family:'Fraunces',serif; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .kp-sum{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:.85rem; color:var(--accent-ink);}
+  .kp-done{font:700 .85rem 'Manrope',sans-serif; color:var(--accent-ink); background:none; border:none; padding:6px 8px;}
+  .kp-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:7px;}
+  .kp-grid button{font:600 1.35rem 'IBM Plex Mono',monospace; height:50px; border-radius:11px; border:1px solid var(--line); background:var(--surface); color:var(--ink); touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
+  .kp-grid button:active{background:var(--surface-2);}
+  .kp-grid .op{color:var(--accent-ink); background:var(--surface-2);}
+  .kp-grid .next{grid-column:span 2; background:var(--accent-ink); color:var(--bg); border-color:var(--accent-ink); font:700 1rem 'Manrope',sans-serif;}
+  body.kp-open .inv-dock{display:none;}
+  body.kp-open main{padding-bottom:360px;}
+  .inv-in.act{border-color:var(--accent-ink); background:var(--surface); box-shadow:0 0 0 3px rgba(107,88,88,.2);}
+  /* ---------- Как в чайной карте: компактные позиции ---------- */
+  main{padding:14px 14px 130px;}
+  body.kp-open main{padding-bottom:300px;}
+  .search input{padding:9px 12px; font-size:.9rem; border-radius:9px;}
+  .pills.scroll{flex-wrap:wrap; overflow:visible; gap:7px;}
+  .pill{font-size:.68rem; padding:5px 9px; border-radius:7px; border:1.5px solid var(--line);}
+  .pill.on{border-color:var(--accent-ink);}
+  .cat-head{margin:0 0 10px 2px;}
+  .cat-head h2{font-size:1.08rem; font-weight:700; letter-spacing:-.01em;}
+  .cat-head .n{font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--muted);}
+  .demo-panel{margin-bottom:18px;}
+  .item{padding:8px 10px 8px 12px; margin-bottom:9px; border-radius:8px; align-items:center; gap:10px;}
+  .it-name{font-size:1.02rem; line-height:1.25;}
+  .inv-fields{gap:6px; align-items:center;}
+  .inv-fld{align-items:flex-end; gap:2px;}
+  .inv-in{width:76px; font-size:.92rem; padding:6px 9px; border-radius:7px;}
+  .inv-in::placeholder{color:var(--muted); opacity:.55; font-weight:500;}
+  .v-sum{min-height:0; font-size:.7rem;}
+  .inv-mode{font-size:.76rem; margin:0 0 14px;}
+  .inv-send{padding:11px 18px; font-size:.9rem;}
+  .kp-grid{gap:6px;} .kp-grid button{height:44px; font-size:1.2rem;}
+  .kp-top{padding:0 4px 6px;}
+  .it-expr{display:block; margin-top:3px; font-family:'IBM Plex Mono',monospace; font-size:.74rem; font-weight:600; color:var(--accent-ink); line-height:1.35; word-break:break-word;}
+  .it-expr:empty{display:none;}
+  .kp-line{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding:2px 6px 10px; min-height:32px;}
+  .kp-expr{flex:1; min-width:0; max-height:3.9em; overflow-y:auto; font:600 1.15rem/1.3 'IBM Plex Mono',monospace; word-break:break-all; color:var(--ink);}
+  .kp-expr:empty::before{content:'введите число'; font-family:'Manrope',sans-serif; font-size:.85rem; font-weight:500; color:var(--muted); opacity:.7;}
+  .kp-sum{font-size:1.15rem; font-weight:700; white-space:nowrap;}
+  body.kp-open main{padding-bottom:340px;}
+  .inv-sheet .hint{font-size:.76rem; color:var(--muted); margin:0;}
+  .brand-title{font-family:'Manrope',sans-serif; font-weight:800; font-size:20px; line-height:30px; letter-spacing:.02em; text-transform:uppercase; color:#F4ECDF;}
+
+  /* ================= ДИЗАЙН-СИСТЕМА: общая для всех страниц ================= */
+  :root{--sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --h-ctl:46px; --h-pill:30px; --pad-x:16px;}
+  header.topbar{padding:var(--sp-5) var(--pad-x) var(--sp-3);}
+  .brand{gap:var(--sp-2); margin-bottom:var(--sp-3);}
+  .brand h1{margin:0; height:32px; display:flex; align-items:center; justify-content:center;}
+  .brand-logo{height:var(--logo-h); width:auto; display:block;}
+  .brand-title{line-height:32px;}
+  .back-btn{top:-6px;}
+  .nav-row{margin:0;}
+  .search-row, .search{position:relative; margin:0 0 var(--sp-3); padding:0;}
+  .search::before{content:'⌕'; position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:1.2rem; font-weight:700; color:var(--accent-ink); pointer-events:none;}
+  #search, #ingSearch, .search input{width:100%; height:var(--h-ctl); padding:0 14px 0 42px; border-radius:var(--r-md); border:1.5px solid var(--accent); background:var(--surface); color:var(--ink); font:600 1rem 'Manrope',sans-serif; box-sizing:border-box; outline:none; -webkit-appearance:none; appearance:none;}
+  #search:focus, #ingSearch:focus, .search input:focus{border-color:var(--accent-ink); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);}
+  .pills, .pills.scroll{display:flex; flex-wrap:wrap; justify-content:flex-start; gap:var(--sp-2); overflow:visible; padding:0;}
+  .pill, button.pill{display:inline-flex; align-items:center; gap:6px; height:var(--h-pill); padding:0 12px; border-radius:var(--r-sm); font:700 .72rem 'Manrope',sans-serif; box-sizing:border-box; border:1.5px solid var(--dot,var(--line)); background:var(--surface); color:var(--ink);}
+  main{padding:var(--sp-4) var(--pad-x) var(--sp-6); max-width:560px; margin:0 auto;}
+  .cat-head{display:flex; align-items:center; gap:var(--sp-2); margin:0 2px var(--sp-3);}
+  .cat-head h2{margin:0; font-size:1.08rem; font-weight:700; letter-spacing:-.01em;}
+  .cat-note{font-size:.78rem; line-height:1.45; margin:0 2px var(--sp-3);}
+  section.category, .demo-panel{margin-bottom:var(--sp-5);}
+  details.card, .group, .item, .ing-hit{border-radius:var(--r-md); margin-bottom:10px; border-left-width:4px;}
+  summary.card-head{padding:var(--sp-3) 14px;}
+  .item{padding:var(--sp-3) 14px;}
+  .group-title{padding:var(--sp-3) 14px 4px;}
+  .badges{padding:0 14px var(--sp-3);}
+  .decor-box{margin:14px 14px 14px;}
+  .ing-table th:first-child, .ing-table td:first-child, .group th:first-child, .group td:first-child{padding-left:14px;}
+  .ing-table th:last-child, .ing-table td:last-child, .group th:last-child, .group td:last-child{padding-right:14px;}
+  .inv-send, .sc-go{height:var(--h-ctl); padding:0 20px; border-radius:var(--r-md); font:700 .9rem 'Manrope',sans-serif;}
+  .scale-btn{height:40px; padding:0 16px; border-radius:var(--r-md);}
+  .sc-chip{height:42px; padding:0 14px; border-radius:var(--r-md);}
+  .inv-sheet button, .sc-x{border-radius:var(--r-md);}
+  .inv-sheet button{height:var(--h-ctl); padding:0 14px;}
+  .inv-sheet, .sc-sheet{border-radius:var(--r-xl) var(--r-xl) 0 0;}
+  .brand-title{font-size:20px;}
+  main{padding-bottom:130px;}
+  .item{padding:10px 14px;}
+  /* ================= Инвента бар ================= */
+  .item{padding:6px 10px 6px 14px; margin-bottom:8px; gap:8px; align-items:center; flex-wrap:nowrap;}
+  .it-name{font-size:.98rem; line-height:1.22;}
+  .it-main{flex:1 1 0; min-width:0;}
+  .fld2{display:flex; align-items:center; gap:6px; flex:0 0 auto;}
+  .inv-in{width:84px; height:34px; padding:0 9px; font-size:.9rem; border-radius:var(--r-sm);}
+  .u{flex:0 0 26px; font:600 .68rem 'IBM Plex Mono',monospace; color:var(--muted);}
+  .split-btn{align-self:flex-start; text-align:left; margin-top:3px; padding:0; background:none; border:none; color:var(--accent-ink); font:600 .72rem 'Manrope',sans-serif; text-decoration:underline; text-underline-offset:2px;}
+  .item.grp{display:block; padding:8px 10px 10px 14px;}
+  .grp-head{display:flex; align-items:center; gap:8px;}
+  .tot-v{min-width:84px; text-align:right; font:600 .95rem 'IBM Plex Mono',monospace; color:var(--accent-ink);}
+  .subs{display:flex; flex-direction:column; gap:6px; margin-top:8px;}
+  .sub{display:grid; grid-template-columns:1fr 30px; align-items:center; gap:4px 6px; padding-bottom:6px; border-bottom:1px dashed var(--line);}
+  .sub:last-child{border-bottom:none; padding-bottom:0;}
+  .sub-line{grid-column:1 / -1; display:flex; align-items:center; gap:6px;}
+  .sub-n{min-width:0; width:100%; height:34px; padding:0 10px; font:500 .88rem 'Manrope',sans-serif; color:var(--ink); background:var(--bg); border:1.5px solid var(--line); border-radius:var(--r-sm); -webkit-appearance:none; appearance:none;}
+  .sub-n:focus{outline:none; border-color:var(--accent-ink);}
+  .sub-n::placeholder{color:var(--muted); opacity:.7;}
+  .sub-x{flex:0 0 30px; height:34px; padding:0; background:none; border:none; color:var(--muted); font:400 1.3rem/1 'Manrope',sans-serif;}
+  .sub-expr{flex:1 1 auto; padding-left:6px; font:600 .72rem 'IBM Plex Mono',monospace; color:var(--accent-ink); line-height:1.3; padding-left:2px;}
+  .sub-expr:empty{display:none;}
+  .grp-actions{display:flex; gap:16px; margin-top:8px;}
+  .grp-actions button{padding:2px 0; background:none; border:none; color:var(--accent-ink); font:600 .74rem 'Manrope',sans-serif; text-decoration:underline; text-underline-offset:2px;}
+  .clear-all{display:block; margin:18px auto 0; padding:10px; background:none; border:none; color:var(--muted); font:600 .76rem 'Manrope',sans-serif; text-decoration:underline;}
+  .demo-panel{margin-bottom:16px;}
+  /* ================= Остатки ================= */
+  .qv{display:flex; align-items:baseline; gap:5px; flex:0 0 auto;}
+  .qv b{font:600 1rem 'IBM Plex Mono',monospace; color:var(--ink);}
+  .item.st-ok{border-left-color:#7FB08A !important;}
+  .item.st-low{border-left-color:#E0A458 !important;}
+  .item.st-crit{border-left-color:#D8584E !important;}
+  .srows{display:flex; flex-direction:column; margin-top:6px;}
+  .srow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0 7px 10px; border-top:1px dashed var(--line); border-left:3px solid transparent; margin-left:-2px;}
+  .srow.st-ok{border-left-color:#7FB08A;} .srow.st-low{border-left-color:#E0A458;} .srow.st-crit{border-left-color:#D8584E;}
+  .srow .sn{display:flex; flex-direction:column; min-width:0; font:500 .9rem 'Manrope',sans-serif;}
+  .norm-note{font:600 .68rem 'IBM Plex Mono',monospace; color:var(--muted); margin-top:2px;}
+  .item.is-hidden, .srow.is-hidden{opacity:.45;}
+  .pill.edit-only{display:none;} body.edit .pill.edit-only{display:inline-flex;}
+  body.edit .item, body.edit .srow{cursor:pointer;}
+  #meta{margin:0 2px 12px;}
+</style>
+<style id="nx">
+  /* ===== Вид «как в Notion»: плоские строки, чёткие разделители, маленькие скругления. Цвета и фоны — прежние. ===== */
+  :root{
+    --nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    --r-sm:4px; --r-md:6px; --r-lg:8px; --r-xl:10px; --h-ctl:40px; --h-pill:28px;
+    --row:rgba(244,236,223,.05); --row-line:rgba(237,207,163,.26); --field:rgba(244,236,223,.07);
+  }
+  *{font-family:var(--nf) !important; letter-spacing:normal;}
+  body{font-variant-numeric:tabular-nums;}
+  header.topbar{border-bottom:1px solid var(--row-line);}
+
+  /* поиск */
+  #search, #ingSearch, .search input{height:40px; padding-top:0; padding-bottom:0; border:0; border-radius:6px; background:var(--field); box-shadow:inset 0 0 0 1px var(--row-line); font-weight:400; font-size:.95rem; color:var(--ink);}
+  #search:focus, #ingSearch:focus, .search input:focus{border:0; box-shadow:0 0 0 2px var(--accent);}
+  #search::placeholder, #ingSearch::placeholder, .search input::placeholder{font-weight:400;}
+  .search::before, .search-row::before{color:var(--muted); font-weight:400;}
+
+  /* фильтры — «теги» */
+  .pill, button.pill{height:28px; padding:0 11px; border:0; border-radius:4px; background:var(--field); color:var(--ink); font-weight:500; font-size:.8rem; display:inline-flex; align-items:center;}
+  .pill.on{background:var(--accent); color:var(--bg);}
+  #tab-sets:checked ~ header label[for="tab-sets"], #tab-cocktail:checked ~ header label[for="tab-cocktail"], #tab-calc:checked ~ header label[for="tab-calc"], #tab-premix:checked ~ header label[for="tab-premix"]{border:0;}
+
+  /* разделы */
+  .cat-head{margin:6px 2px 8px;}
+  .cat-head h2{font-size:1.2rem; font-weight:700; letter-spacing:-.01em;}
+  .cat-head .dot{width:8px; height:8px;}
+  .cat-head .n{font-size:.8rem;}
+  .cat-note{margin:0 2px 10px;}
+
+  /* строки списка: сплошные, с отчётливой линией между ними и цветной меткой слева */
+  details.card, .item{background:var(--row); border:0; border-bottom:1px solid var(--row-line); border-left:3px solid var(--dot,var(--accent)); border-radius:0; margin:0; box-shadow:none; transform:none;}
+  details.card:hover{box-shadow:none; transform:none;}
+  .demo-panel{margin-bottom:22px;}
+  .demo-panel > :is(details.card,.item):first-of-type{border-top:1px solid var(--row-line); border-top-left-radius:6px;}
+  .cat-head ~ :is(details.card,.item):last-of-type{border-bottom-left-radius:6px;}
+  summary.card-head{padding:11px 12px;}
+  .card-name{font-weight:600; font-size:.98rem;}
+  .prep-note{font-style:normal; font-weight:400;}
+  .chev{color:var(--muted);}
+  .badges{padding:0 12px 10px;}
+  .badge{border:0; border-radius:3px; padding:1px 7px; font-weight:500; font-size:.7rem; background:color-mix(in srgb, var(--dot) 20%, transparent);}
+  .ing-table th{font-weight:500; text-transform:none; letter-spacing:0; background:rgba(244,236,223,.06); border-top:1px solid var(--row-line);}
+  .ing-table td{border-top:1px solid var(--row-line);}
+  .ing-table tr:nth-child(odd) td{background:rgba(244,236,223,.035);}
+  .decor-box{border-radius:6px; background:rgba(244,236,223,.05); border:1px solid var(--row-line);}
+  .decor-title{text-transform:none; letter-spacing:0; font-weight:600; font-size:.72rem;}
+
+  /* позиции банкетного меню */
+  .item{padding:10px 12px; gap:14px; align-items:center;}
+  .it-name{font-weight:600; font-size:.98rem; color:var(--ink);}
+  .it-sup{display:inline-block; align-self:flex-start; margin-top:2px; padding:0 6px; border-radius:3px; background:rgba(244,236,223,.1); color:var(--ink); font-weight:500; font-size:.72rem; line-height:1.5;}
+  .it-sub{font-size:.72rem; color:var(--muted); opacity:1;}
+  .it-note{margin-top:3px; padding:0 6px; border:0; border-radius:3px; background:color-mix(in srgb, var(--accent) 24%, transparent); color:var(--accent-ink); font-weight:500; font-size:.68rem; line-height:1.55;}
+  .it-price{font-weight:600; font-size:.9rem; color:var(--accent-ink);}
+
+  /* калькулятор и пересчёт */
+  .seg{border-radius:8px; background:var(--row); border-color:var(--row-line);}
+  .seg-btn{border-radius:6px; font-weight:500;}
+  .calc-box{border-radius:8px; background:var(--row); border-color:var(--row-line);}
+  .calc-label, .calc-info{text-transform:none; letter-spacing:0;}
+  .step-btn, .num-in, .size-btn, .rm-open, .add-open, .calc-reset, .scale-btn, .scale-banner, .chip{border-radius:6px; border-color:var(--row-line);}
+  .size-btn, .step-btn, .chip{background:var(--field);}
+  .result{border-radius:6px; border-color:var(--row-line);}
+  .res-num{font-weight:700;}
+  .sc-sheet{border-radius:12px 12px 0 0; border-color:var(--row-line);}
+  .sc-chip, .sc-custom input, .sc-go{border-radius:6px;}
+  .sc-chip{border-width:1px; border-color:var(--row-line); background:var(--field);}
+  .sc-chip.on{background:var(--accent); border-color:var(--accent);}
+  .sc-sheet h3{font-weight:700;}
+  .scale-btn{border-width:1px;}
+  .foot-date, .tagline{letter-spacing:0;}
+</style>
+<style id="nx-inv">
+  .inv-meta input{border:1px solid var(--row-line); border-radius:6px; background:var(--field); font-weight:400;}
+  .inv-meta input:focus{border-color:var(--accent);}
+  .inv-in{border:1px solid var(--row-line); border-radius:6px; background:var(--field); font-weight:600;}
+  .inv-in.has, .inv-in:focus, .inv-in.act{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); box-shadow:none;}
+  .inv-plus{border:1px solid var(--row-line); border-radius:6px; background:var(--field);}
+  .inv-fld label{text-transform:none; letter-spacing:0;}
+  .inv-tare{border-top:1px solid var(--row-line);}
+  .inv-tare-btn{border-width:1px; border-color:var(--row-line); border-radius:4px;}
+  .inv-dock, .inv-kp{border-top:1px solid var(--row-line);}
+  .inv-send{border-radius:6px; background:var(--accent); font-weight:600;}
+  .inv-sheet{border-radius:12px 12px 0 0; border-top:1px solid var(--row-line);}
+  .inv-sheet button{border-radius:6px; border-width:1px; border-color:var(--row-line); font-weight:500;}
+  .inv-sheet button.main{background:var(--accent); border-color:transparent; color:var(--bg); font-weight:600;}
+  .inv-sheet h3{font-weight:700;}
+  .inv-kp button{border-radius:6px;}
+  .clear-all{border-radius:6px;}
+  .it-expr{color:var(--accent-ink);}
+</style>
+<style id="nx2">
+  /* ===== Шаг 2: системный шрифт, ещё ближе к Notion ===== */
+  :root{--nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;}
+  body{line-height:1.45;}
+  /* жирное — названия; тонкое — составы и описания */
+  .card-name, .it-name, .group-title, .bq-it .nm, .bq-res .mn b, .bq-ev-h .d, .cat-head h2, .rest-name, .ix-head{font-weight:600;}
+  .prep-note, .ing-name, .ing-table td, .group td, .decor-name, .decor-list li, .it-sub, .bq-it .sb, .bq-ev-h .tt, .cat-note, .group-title .note{font-weight:400;}
+  .ing-amt, .decor-val{font-weight:500;}
+  .it-sup, .bq-grp, .bq-qty{font-weight:600;}
+  .bq-qty{font-weight:700;}
+  .badge, .it-note, .bq-when{font-weight:600;}
+
+  /* строки без цветных полос слева — как в базе Notion; цвет остаётся в заголовках и тегах */
+  details.card, .item, .group{border-left:0; border-radius:0; padding-left:0;}
+  details.card > summary.card-head{padding-left:4px;}
+  .item{padding-left:4px;}
+  .group-title{padding-left:4px;}
+  .badges{padding-left:4px;}
+  .cat-head .dot{width:10px; height:10px; border-radius:3px;}
+  .bq-res{border-left:0; padding-left:4px;}
+  .bq-ev{border-left:1px solid var(--row-line);}
+
+  /* стрелка раскрытия: ▸ → ▾ */
+  .chev{font-size:0 !important; width:18px; text-align:center;}
+  .chev::before{content:'▸'; font-size:.8rem; display:inline-block; color:var(--muted); transition:transform .15s ease;}
+  details.card[open] .chev{transform:none !important;}
+  details.card[open] .chev::before{transform:rotate(90deg);}
+
+  /* подсказки — «выноска» */
+  .cat-note{background:var(--row); border-radius:6px; padding:9px 12px; margin:0 0 10px; color:var(--muted);}
+
+  /* таблицы составов: полная сетка линий, как в таблице Notion */
+  .ing-table, .group table{border:1px solid var(--row-line); border-radius:4px; border-collapse:separate; border-spacing:0; overflow:hidden;}
+  .ing-table td, .ing-table th, .group td, .group th{border-top:0 !important; border-bottom:1px solid var(--row-line);}
+  .ing-table tr:last-child td, .group tr:last-child td{border-bottom:0;}
+  .ing-table td + td, .ing-table th + th, .group td + td, .group th + th{border-left:1px solid var(--row-line);}
+  .ing-table td:first-child{padding-left:10px;}
+  .ing-table th, .group th{font-weight:600; color:var(--muted);}
+  .ing-table tr.total td{font-weight:700;}
+  .card-content-inner{padding:0 10px 10px;}
+  .decor-box{margin:10px 0 0;}
+  .badges{padding:0 0 10px;}
+  .card-note{margin:8px 0 0;}
+
+  /* поля и кнопки: плоские, тонкая рамка */
+  .pill, button.pill{box-shadow:none;}
+  .bq-btn, .scale-btn, .seg-btn, .size-btn, .step-btn, .chip, .add-open, .calc-reset, .inv-send, .inv-sheet button{box-shadow:none;}
+  .bq-top, header.topbar{backdrop-filter:none;}
+
+  /* банкеты */
+  .bq-grp{background:transparent; padding-left:14px; color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em;}
+  .bq-it .nm{font-size:.96rem;}
+  .bq-qty{background:color-mix(in srgb, var(--accent) 22%, transparent); border-radius:4px;}
+</style>
+<style id="nx3">
+  /* ===== Шаг 3: списки от края до края, как в Notion. Цвета и фоны — прежние ===== */
+  :root{--bleed:16px;}
+  details.card, .item, .group{margin-left:calc(-1 * var(--bleed)); margin-right:calc(-1 * var(--bleed)); border-left:0; border-right:0; border-radius:0;}
+  details.card > summary.card-head{padding:12px var(--bleed);}
+  details.card > summary.card-head:active{background:rgba(128,128,128,.12);}
+  .item{padding:11px var(--bleed);}
+  .group-title{padding:12px var(--bleed) 4px;}
+  .card-content-inner{padding:0 0 12px;}
+  .badges{padding:0 var(--bleed) 10px;}
+  .decor-box{margin:12px var(--bleed) 0;}
+  .card-note{margin:8px var(--bleed) 0;}
+  .ing-table, .group table{border-left:0; border-right:0; border-radius:0;}
+  .ing-table td:first-child, .ing-table th:first-child, .group td:first-child, .group th:first-child{padding-left:var(--bleed);}
+  .ing-table td:last-child, .ing-table th:last-child, .group td:last-child, .group th:last-child{padding-right:var(--bleed);}
+  .inv-tare{margin-left:0;}
+
+  /* банкеты: карточка и строки — во всю ширину */
+  .bq-ev{margin:0 calc(-1 * var(--bleed)) 12px; border-left:0; border-right:0; border-radius:0;}
+  .bq-ev-h{padding:11px var(--bleed);}
+  .bq-ev-h:active{background:rgba(128,128,128,.12);}
+  .bq-grp{padding:10px var(--bleed) 4px;}
+  .bq-it{padding:9px var(--bleed);}
+  .bq-it.ed{padding:10px var(--bleed);}
+  .bq-edit{padding:12px var(--bleed);}
+  .bq-col .bq-act{padding:10px var(--bleed);}
+  .bq-col .bq-edit + .bq-act{padding-top:0;}
+  .bq-res{margin:0 calc(-1 * var(--bleed)); padding:10px var(--bleed);}
+  .bq-empty{padding-left:var(--bleed); padding-right:var(--bleed);}
+  details.bq-past > summary{margin-left:2px;}
+</style>
+<style id="nx4">
+  /* ===== Шаг 4: цветные метки категорий, крупнее фильтры, читаемее мелкий текст ===== */
+  details.card, .item, .group{border-left:3px solid var(--dot,transparent);}
+  details.card > summary.card-head{padding-left:calc(var(--bleed) - 3px);}
+  .item{padding-left:calc(var(--bleed) - 3px);}
+  .group-title{padding-left:calc(var(--bleed) - 3px);}
+  .bq-res{border-left:3px solid var(--dot,transparent); padding-left:calc(var(--bleed) - 3px);}
+
+  /* фильтры — удобнее попадать пальцем */
+  .pill, button.pill{height:36px; padding:0 14px; font-size:.86rem;}
+  .pills, .pills.scroll{gap:8px;}
+  .bq-chip{height:36px; padding:0 13px; font-size:.86rem;}
+  .pill .n{font-size:.74rem;}
+
+  /* мелкий текст крупнее и контрастнее */
+  .it-sub, .bq-it .sb{font-size:.78rem;}
+  .it-sup{font-size:.78rem;}
+  .it-note, .bq-it .sb b{font-size:.74rem;}
+  .prep-note, .card-note, .cat-note, .group-title .note{font-size:.82rem;}
+  .ing-table th, .group th{font-size:.72rem;}
+  .ing-table td, .group td{font-size:.9rem;}
+  .decor-list li{font-size:.88rem;}
+  .decor-val{font-size:.82rem;}
+  .badge{font-size:.76rem;}
+  .bq-ev-h .c, .bq-lbl{font-size:.8rem;}
+  .bq-grp{font-size:.74rem;}
+  .inv-fld label{font-size:.68rem;}
+  .inv-prog{font-size:.8rem;}
+  .count, #count{font-size:.8rem;}
+  :root{--muted:#D0C7BD;}
+</style>
+<style id="ux3">
+  /* iOS приближает страницу при фокусе на поле со шрифтом меньше 16px и потом сдвигает её вбок — шрифт полей 16px, горизонтальный сдвиг запрещён */
+  html,body{overflow-x:hidden; overflow-x:clip; max-width:100%;}
+  input,select,textarea{font-size:16px !important;}
+</style>
+<style id="kt">
+  .kt-lead{margin:0 auto; max-width:340px; text-align:center; font-size:.84rem; line-height:1.45; color:var(--muted);}
+  main{padding:18px 16px 130px; max-width:560px; margin:0 auto;}
+  .kt-card{border:1px solid var(--line); border-radius:12px; padding:14px; background:rgba(244,236,223,.045); display:flex; flex-direction:column; gap:6px;}
+  .kt-lb{display:block; margin:6px 0 0; font:600 .74rem 'Manrope',sans-serif; letter-spacing:.02em; color:var(--muted);}
+  .kt-in{width:100%; height:46px; padding:0 12px; border:0; border-radius:8px; background:rgba(244,236,223,.09); box-shadow:inset 0 0 0 1px rgba(237,207,163,.2); color:var(--ink); font-family:'Manrope',sans-serif; outline:none; -webkit-appearance:none; appearance:none; min-width:0;}
+  .kt-in:focus{box-shadow:inset 0 0 0 1.5px var(--accent);}
+  .kt-in::placeholder{color:rgba(194,185,175,.6);}
+  input[type=date].kt-in{min-height:46px; text-align:left;}
+  .kt-chips{display:flex; gap:6px; overflow-x:auto; margin:6px -14px 0; padding:2px 14px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+  .kt-chips::-webkit-scrollbar{display:none;}
+  .kt-chip{flex:0 0 auto; height:34px; padding:0 12px; border:0; border-radius:7px; background:rgba(244,236,223,.09); color:var(--ink); font:500 .86rem 'Manrope',sans-serif; cursor:pointer; white-space:nowrap;}
+  .kt-chip:active{background:rgba(244,236,223,.18);}
+  .kt-row{display:flex; gap:10px; align-items:flex-start;}
+  .kt-col{flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:6px;}
+  .kt-col-u{flex:1.5 1 0;}
+  .kt-units{display:flex; flex-wrap:wrap; gap:6px; margin-top:0;}
+  .kt-u{flex:1 0 auto; min-width:44px; height:46px; padding:0 10px; border:0; border-radius:8px; background:rgba(244,236,223,.09); box-shadow:inset 0 0 0 1px rgba(237,207,163,.2); color:var(--ink); font:600 .92rem 'Manrope',sans-serif; cursor:pointer;}
+  .kt-u.on{background:var(--accent); color:var(--bg); box-shadow:none;}
+  .kt-go{margin-top:12px; height:52px; border:0; border-radius:10px; background:var(--accent-ink); color:var(--bg); font:700 1.02rem 'Manrope',sans-serif; cursor:pointer;}
+  .kt-go:disabled{opacity:.55;}
+  .kt-go:active{filter:brightness(.94);}
+  .kt-msg{margin:8px 0 0; font-size:.88rem; color:#9DC8A6; text-align:center;}
+  .kt-msg.err{color:#E8A18C;}
+  .kt-notice{padding:10px 12px; border-radius:8px; background:rgba(214,165,109,.14); border:1px solid rgba(214,165,109,.35); font-size:.86rem; line-height:1.45; color:var(--accent-ink);}
+  .kt-notice a{color:var(--accent-ink); font-weight:700;}
+  .kt-sec{margin-top:26px;}
+  .kt-mon{display:flex; align-items:center; justify-content:center; gap:18px; margin-bottom:6px;}
+  .kt-mon b{font:600 1.05rem 'Fraunces',serif; min-width:150px; text-align:center; text-transform:capitalize;}
+  .kt-mon button{width:42px; height:42px; border:0; border-radius:8px; background:rgba(244,236,223,.09); color:var(--ink); font:400 1.5rem/1 'Manrope',sans-serif; cursor:pointer;}
+  .kt-mon button:disabled{opacity:.3;}
+  .kt-h{margin:18px 0 6px; font:600 .78rem 'Manrope',sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--accent-ink);}
+  .kt-tot{border-top:1px solid var(--line);}
+  .kt-tr{display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid rgba(237,207,163,.14); font-size:1rem;}
+  .kt-tr span{font-weight:600; min-width:0; overflow-wrap:anywhere;}
+  .kt-tr b{flex:0 0 auto; font:700 1.02rem 'IBM Plex Mono',monospace; color:var(--accent-ink);}
+  .kt-empty{padding:16px 0; color:var(--muted); font-size:.9rem;}
+  .kt-acts{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .kt-btn{flex:1; height:46px; border:1px solid var(--line); border-radius:9px; background:rgba(244,236,223,.07); color:var(--ink); font:600 .9rem 'Manrope',sans-serif; cursor:pointer;}
+  .kt-btn:active{background:rgba(244,236,223,.16);}
+  .kt-list{border-top:1px solid var(--line);}
+  .kt-li{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(237,207,163,.14);}
+  .kt-li .t{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-weight:600; font-size:.96rem; line-height:1.25;}
+  .kt-li .t small{font-weight:400; font-size:.78rem; color:var(--muted);}
+  .kt-li .t em{font-style:normal; color:#E8C592; font-size:.76rem;}
+  .kt-li .q{flex:0 0 auto; font:600 .92rem 'IBM Plex Mono',monospace; color:var(--ink);}
+  .kt-li .x{flex:0 0 40px; width:40px; height:40px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:1.1rem; cursor:pointer;}
+  .kt-li .x:active{background:rgba(244,236,223,.12);}
+  .kt-toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-width:86vw; padding:10px 16px; border-radius:10px; background:#F4ECDF; color:#2D2926; font:600 .9rem 'Manrope',sans-serif; z-index:50; box-shadow:0 6px 20px rgba(0,0,0,.35);}
+  .kt-toast[hidden]{display:none;}
+  .kt-btn-main{flex:1 1 100%; background:var(--accent-ink); color:var(--bg); border-color:transparent; font-weight:700;}
+  .kt-btn-main:active{background:var(--accent-ink); filter:brightness(.94);}
+  .kt-btn:disabled{opacity:.55;}
+  .kt-replink{margin:10px 0 0; font-size:.86rem; line-height:1.45; color:var(--muted);}
+  .kt-replink a{display:block; margin-bottom:4px; color:var(--accent-ink); font-weight:700; font-size:.98rem; overflow-wrap:anywhere;}
+  .kt-add{margin-top:12px; height:46px; border:1px dashed rgba(237,207,163,.5); border-radius:10px; background:transparent; color:var(--accent-ink); font:600 .92rem 'Manrope',sans-serif; cursor:pointer;}
+  .kt-add:active{background:rgba(244,236,223,.1);}
+  .kt-go{margin-top:8px;}
+  .kt-basket{margin-top:12px; border:1px solid var(--line); border-radius:10px; background:rgba(244,236,223,.06);}
+  .kt-basket .h{padding:8px 12px 2px; font:600 .72rem 'Manrope',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);}
+  .kt-bl{display:flex; align-items:center; gap:8px; padding:4px 4px 4px 12px; font-size:.96rem;}
+  .kt-bl span{flex:1; min-width:0; overflow-wrap:anywhere; font-weight:600;}
+  .kt-bl b{flex:0 0 auto; font:600 .9rem 'IBM Plex Mono',monospace; color:var(--accent-ink);}
+  .kt-bl button{flex:0 0 40px; width:40px; height:40px; border:0; background:transparent; color:var(--muted); font-size:1.05rem; cursor:pointer;}
+  .kt-seg{display:flex; gap:4px; padding:3px; border-radius:9px; background:rgba(244,236,223,.07);}
+  .kt-seg button{flex:1; height:38px; border:0; border-radius:7px; background:transparent; color:var(--muted); font:600 .88rem 'Manrope',sans-serif; cursor:pointer;}
+  .kt-seg button.on{background:rgba(244,236,223,.16); color:var(--ink);}
+  .kt-ta{height:auto; min-height:150px; padding:11px 12px; line-height:1.5; resize:vertical; font-size:16px;}
+  .kt-hint{margin:6px 0 0; font-size:.78rem; line-height:1.45; color:var(--muted);}
+  .kt-prev{margin-top:10px; border:1px solid var(--line); border-radius:10px; background:rgba(244,236,223,.06);}
+  .kt-pl{display:flex; align-items:baseline; gap:8px; padding:6px 12px; border-bottom:1px solid rgba(237,207,163,.12); font-size:.94rem;}
+  .kt-pl:last-child{border-bottom:0;}
+  .kt-pl span{flex:1; min-width:0; overflow-wrap:anywhere; font-weight:600;}
+  .kt-pl span small{display:block; margin-top:1px; font-weight:400; font-size:.74rem; color:#E8C592;}
+  .kt-pl b{flex:0 0 auto; font:600 .9rem 'IBM Plex Mono',monospace; color:var(--accent-ink);}
+  .kt-pl.bad span{color:#E8A18C;}
+  .kt-pl.bad b{color:#E8A18C; font-family:'Manrope',sans-serif; font-weight:600; font-size:.78rem;}
+  .kt-pl.skip{opacity:.55;}
+  .kt-pl.warn b{color:#E8C592;}
+
+</style>
+<script id="nav-early">
+(function(){
+  // Вид перехода (?nav=push|fade|old) и настоящий «наезд страницы» там, где браузер умеет (iOS 18.2+, Chrome): работает без шторки.
+  var mode='push';
+  try{ var k='hip:nav:'+(location.pathname.split('/')[1]||''); var q=/[?&]nav=(push|fade|old)\b/.exec(location.search); if(q) localStorage.setItem(k,q[1]); mode=localStorage.getItem(k)||'push'; }catch(e){}
+  if(mode!=='push'&&mode!=='fade'&&mode!=='old') mode='push';
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var vt=mode==='push'&&!rm&&('onpagereveal' in window);
+  window.__navMode=mode; window.__navVT=vt;
+  if('onpagereveal' in window){
+    addEventListener('pagereveal',function(e){ if(!e.viewTransition) return; if(!vt){ e.viewTransition.skipTransition(); e.viewTransition.finished.catch(function(){}); e.viewTransition.ready.catch(function(){}); e.viewTransition.updateCallbackDone.catch(function(){}); return; } var d='fwd'; try{ d=sessionStorage.getItem('navdir')||'fwd'; sessionStorage.removeItem('navdir'); }catch(x){} document.documentElement.setAttribute('data-nav-dir',d); });
+    addEventListener('pageswap',function(e){ if(e.viewTransition&&!vt){ e.viewTransition.skipTransition(); e.viewTransition.finished.catch(function(){}); e.viewTransition.ready.catch(function(){}); } });
+  }
+})();
+</script>
+<style id="nav-vt">
+@media (prefers-reduced-motion: no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-group(root){animation-duration:.46s; animation-timing-function:cubic-bezier(.22,.9,.28,1);}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.46s; animation-timing-function:cubic-bezier(.22,.9,.28,1); animation-fill-mode:both; mix-blend-mode:normal;}
+  ::view-transition-old(root){animation-name:nvOutL; z-index:1;}
+  ::view-transition-new(root){animation-name:nvInR; z-index:2;}
+  html[data-nav-dir="back"]::view-transition-old(root){animation-name:nvOutR; z-index:3;}
+  html[data-nav-dir="back"]::view-transition-new(root){animation-name:nvInL; z-index:1;}
+  @keyframes nvOutL{to{transform:translateX(-28%); filter:brightness(.78);}}
+  @keyframes nvInR{from{transform:translateX(100%);}}
+  @keyframes nvOutR{to{transform:translateX(100%);}}
+  @keyframes nvInL{from{transform:translateX(-28%); filter:brightness(.78);}}
+}
+</style>
+</head>
+<body>
+<script>
+(function(){
+  var entering = false;
+  try{ entering = sessionStorage.getItem('fly:kitchen.html') === '1'; sessionStorage.removeItem('fly:kitchen.html'); }catch(e){}
+  if(entering){
+    document.documentElement.classList.add('entry-veil');
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function reveal(){ document.documentElement.classList.remove('entry-veil'); }
+    if(reduceMotion){ reveal(); }
+    else{
+      window.addEventListener('load', function(){
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(reveal, 90); }); });
+      });
+    }
+  }
+})();
+</script>
+<header class="topbar">
+<div class="brand">
+<a class="back-btn" id="backBtn" href="index.html" data-nav="home" aria-label="В меню"><svg viewBox="0 0 11 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9.5l7.5 8"/></svg></a>
+<h1 class="brand-title" id="ttl">Кухня</h1>
+</div>
+<p class="kt-lead">Что бар взял с кухни за месяц: пиши списком, как в чате. Шеф видит общий итог.</p>
+</header>
+<main id="app">
+<section class="kt-card" id="ktForm">
+  <div id="ktNotice" class="kt-notice" hidden></div>
+  <div class="kt-seg" role="tablist"><button type="button" id="ktMMany" role="tab">Списком</button><button type="button" id="ktMOne" role="tab">По одной</button></div>
+  <div id="ktMany">
+    <label class="kt-lb" for="ktText">Что взяли (по строке на позицию)</label>
+    <textarea id="ktText" class="kt-in kt-ta" rows="7" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Мёд - 0,5&#10;Лимон - 1,6&#10;Наршараб - 2"></textarea>
+    <p class="kt-hint">Всё в кг: 0,6 — это 600 г. Наршараб — в штуках. Другая единица — допиши: «Сливки - 2 шт».</p>
+    <div class="kt-prev" id="ktPrevw" hidden></div>
+  </div>
+  <div id="ktOne">
+    <label class="kt-lb" for="ktItem">Что взяли</label>
+    <input id="ktItem" class="kt-in" type="text" autocomplete="off" autocapitalize="sentences" placeholder="Например, мёд" maxlength="80"/>
+    <div class="kt-chips" id="ktChips"></div>
+    <div class="kt-row">
+      <div class="kt-col">
+        <label class="kt-lb" for="ktQty">Сколько</label>
+        <input id="ktQty" class="kt-in" type="text" inputmode="decimal" autocomplete="off" placeholder="0,5" maxlength="9"/>
+      </div>
+      <div class="kt-col kt-col-u">
+        <span class="kt-lb">Единица</span>
+        <div class="kt-units" id="ktUnits"></div>
+      </div>
+    </div>
+  </div>
+  <div class="kt-row kt-row2">
+    <div class="kt-col"><label class="kt-lb" for="ktWho">Кто взял</label><input id="ktWho" class="kt-in" type="text" autocomplete="off" placeholder="Имя" maxlength="40"/></div>
+    <div class="kt-col"><label class="kt-lb" for="ktDate">Дата</label><input id="ktDate" class="kt-in" type="date"/></div>
+  </div>
+  <div id="ktOne2">
+    <label class="kt-lb" for="ktNote">Комментарий (если нужен)</label>
+    <input id="ktNote" class="kt-in" type="text" autocomplete="off" placeholder="Для чего, например, на банкет" maxlength="120"/>
+    <div class="kt-basket" id="ktBasket" hidden></div>
+    <button class="kt-add" id="ktAdd" type="button">+ Добавить ещё позицию</button>
+  </div>
+  <button class="kt-go" id="ktGo" type="button">Отправить</button>
+  <p class="kt-msg" id="ktMsg" hidden></p>
+</section>
+
+<section class="kt-sec">
+  <div class="kt-mon"><button type="button" id="ktPrev" aria-label="Предыдущий месяц">‹</button><b id="ktMon"></b><button type="button" id="ktNext" aria-label="Следующий месяц">›</button></div>
+  <h2 class="kt-h">Итого за месяц</h2>
+  <div id="ktTotals" class="kt-tot"></div>
+  <div class="kt-acts" id="ktActs"><button type="button" class="kt-btn kt-btn-main" id="ktSheet">Таблица Google для шефа</button><button type="button" class="kt-btn" id="ktCopy">Скопировать текстом</button><button type="button" class="kt-btn" id="ktCsv">Файл для Excel</button></div>
+  <p class="kt-replink" id="ktRep" hidden></p>
+  <h2 class="kt-h">Записи</h2>
+  <div id="ktList" class="kt-list"></div>
+</section>
+</main>
+<footer class="sig">
+  <input type="checkbox" id="sig-toggle" class="sig-input"/>
+  <label for="sig-toggle" class="sig-name"><img alt="d.b wish" class="sig-logo" src="sig-wish-dark.png"/></label>
+  <div class="sig-reveal">
+    <a class="sig-tg" href="https://t.me/wish_adc" target="_blank" rel="noopener">@wish_adc</a>
+  </div>
+</footer>
+<script src="core.js"></script>
+<script>
+(function(){
+  var $=function(i){ return document.getElementById(i); };
+  var LS_Q='hip:kitchen:q', LS_WHO='hip:kitchen:who', LS_IT='hip:kitchen:items', LS_UNIT='hip:kitchen:unit';
+  var UNITS=['кг','г','л','мл','шт','порц'];
+  var DEFAULT_ITEMS=[['Апельсин','кг'],['Лимон','кг'],['Яблоко','кг'],['Груша','кг'],['Грейпфрут','кг'],['Лайм','кг'],['Имбирь','кг'],['Мёд','кг'],['Сахар','кг'],['Наршараб','шт'],['Гранат','кг'],['Огурцы','кг'],['Мята','кг'],['Базилик','кг'],['Кинза','кг'],['Морковь','кг'],['Мороженое шоколад','кг'],['Сливки взбитые','шт'],['Клубника','кг'],['Банан','кг']];
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} return null; }
+  function jget(k,d){ try{ var v=JSON.parse(ls(k)||'null'); return v==null?d:v; }catch(e){ return d; } }
+  function pad(n){ return (n<10?'0':'')+n; }
+  function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  var MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  var MONG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  function fmt(n){ var r=Math.round(n*1000)/1000; return String(r).replace('.',','); }
+  function esc(s){ return String(s==null?'':s); }
+
+  var URL_='', unit=ls(LS_UNIT)||'кг', items=jget(LS_IT,[]), moves=[], pending=jget(LS_Q,[]), cur=new Date(), busy=false, needScript=false;
+  cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+  var nowMon=new Date(); nowMon=new Date(nowMon.getFullYear(),nowMon.getMonth(),1);
+  function monKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1); }
+  function monRange(d){ var l=new Date(d.getFullYear(),d.getMonth()+1,0); return {from:monKey(d)+'-01',to:monKey(d)+'-'+pad(l.getDate())}; }
+  function cacheKey(){ return 'hip:kitchen:m:'+monKey(cur); }
+
+  var toastEl=document.createElement('div'); toastEl.className='kt-toast'; toastEl.hidden=true; document.body.appendChild(toastEl);
+  function toast(t){ toastEl.textContent=t; toastEl.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){ toastEl.hidden=true; },2600); }
+  function note(html){ var n=$('ktNotice'); if(!html){ n.hidden=true; return; } n.innerHTML=html; n.hidden=false; }
+  function msg(t,err){ var m=$('ktMsg'); if(!t){ m.hidden=true; return; } m.textContent=t; m.className='kt-msg'+(err?' err':''); m.hidden=false; }
+
+  // ---------- единицы: г и кг, мл и л складываются вместе ----------
+  function norm(s){ return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim(); }
+  function base(q,u){ if(u==='г') return {q:q/1000,u:'кг'}; if(u==='мл') return {q:q/1000,u:'л'}; return {q:q,u:u}; }
+  function totals(list){
+    var m={}, order=[];
+    list.forEach(function(r){
+      var q=parseFloat(String(r.qty).replace(',','.')); if(!(q>0)) return;
+      var b=base(q,r.unit), k=norm(r.item)+'|'+b.u;
+      if(!m[k]){ var nm=r.item.trim(); m[k]={name:nm.charAt(0).toUpperCase()+nm.slice(1),u:b.u,q:0}; order.push(k); }
+      m[k].q+=b.q;
+    });
+    return order.map(function(k){ return m[k]; }).sort(function(a,b){ return a.name.localeCompare(b.name,'ru'); });
+  }
+  function nice(t){   // 0,05 кг → 50 г, 0,3 л → 300 мл — чтобы мелочь читалась
+    if(t.u==='кг'&&t.q<1) return {q:Math.round(t.q*1000),u:'г'};
+    if(t.u==='л'&&t.q<1) return {q:Math.round(t.q*1000),u:'мл'};
+    return {q:t.q,u:t.u};
+  }
+
+  // ---------- подсказки ----------
+  function allItems(){
+    var seen={}, out=[];
+    items.concat(DEFAULT_ITEMS.map(function(x){ return {n:x[0],u:x[1]}; })).forEach(function(x){ var k=norm(x.n); if(!k||seen[k]) return; seen[k]=1; out.push(x); });
+    return out;
+  }
+  function renderChips(){
+    var box=$('ktChips'), q=norm($('ktItem').value); box.innerHTML='';
+    var list=allItems().filter(function(x){ return !q||norm(x.n).indexOf(q)>-1; }).slice(0,14);
+    list.forEach(function(x){
+      var b=document.createElement('button'); b.type='button'; b.className='kt-chip'; b.textContent=x.n;
+      b.addEventListener('click',function(){ $('ktItem').value=x.n; if(x.u&&UNITS.indexOf(x.u)>-1) setUnit(x.u); renderChips(); $('ktQty').focus(); });
+      box.appendChild(b);
+    });
+    box.style.display=list.length?'':'none';
+  }
+  function setUnit(u){ unit=u; ls(LS_UNIT,u); [].forEach.call($('ktUnits').children,function(b){ b.classList.toggle('on',b.getAttribute('data-u')===u); }); }
+  function renderUnits(){
+    var box=$('ktUnits'); box.innerHTML='';
+    UNITS.forEach(function(u){ var b=document.createElement('button'); b.type='button'; b.className='kt-u'+(u===unit?' on':''); b.textContent=u; b.setAttribute('data-u',u); b.addEventListener('click',function(){ setUnit(u); }); box.appendChild(b); });
+  }
+
+  // ---------- вывод ----------
+  function shown(){   // записи месяца с ещё не отправленными
+    var inMon=monRange(cur), ids={}; moves.forEach(function(r){ ids[r.id]=1; });
+    var extra=pending.filter(function(p){ return p.date>=inMon.from&&p.date<=inMon.to&&!ids[p.id]; });
+    return moves.concat(extra).sort(function(a,b){ return a.date===b.date?String(b.ts||'').localeCompare(String(a.ts||'')):(a.date<b.date?1:-1); });
+  }
+  function render(){
+    $('ktMon').textContent=MON[cur.getMonth()]+' '+cur.getFullYear();
+    $('ktNext').disabled=cur.getTime()>=nowMon.getTime();
+    var list=shown(), tot=totals(list), box=$('ktTotals'); box.innerHTML='';
+    if(!tot.length){ var e=document.createElement('div'); e.className='kt-empty'; e.textContent='В этом месяце записей пока нет.'; box.appendChild(e); }
+    tot.forEach(function(t){ var n=nice(t), r=document.createElement('div'); r.className='kt-tr'; var s=document.createElement('span'); s.textContent=t.name; var b=document.createElement('b'); b.textContent=fmt(n.q)+' '+n.u; r.appendChild(s); r.appendChild(b); box.appendChild(r); });
+    $('ktActs').style.display=tot.length?'':'none'; showRep(tot.length?ls('hip:kitchen:rep:'+monKey(cur)):'');
+    var L=$('ktList'); L.innerHTML='';
+    if(!list.length){ var e2=document.createElement('div'); e2.className='kt-empty'; e2.textContent='Пусто.'; L.appendChild(e2); }
+    var pend={}; pending.forEach(function(p){ pend[p.id]=1; });
+    list.forEach(function(r){
+      var li=document.createElement('div'); li.className='kt-li';
+      var t=document.createElement('div'); t.className='t';
+      var s=document.createElement('span'); s.textContent=r.item; t.appendChild(s);
+      var d=r.date.split('-'), sm=document.createElement('small'); sm.textContent=(+d[2])+' '+MONG[+d[1]-1]+(r.who?' · '+r.who:'')+(r.note?' · '+r.note:''); t.appendChild(sm);
+      if(pend[r.id]){ var em=document.createElement('em'); em.textContent='ещё не отправлено, отправится само, как появится связь'; t.appendChild(em); }
+      var q=document.createElement('span'); q.className='q'; q.textContent=fmt(parseFloat(String(r.qty).replace(',','.')))+' '+r.unit;
+      var x=document.createElement('button'); x.className='x'; x.type='button'; x.setAttribute('aria-label','Удалить'); x.textContent='✕'; x.addEventListener('click',function(){ askDel(r); });
+      li.appendChild(t); li.appendChild(q); li.appendChild(x); L.appendChild(li);
+    });
+  }
+
+  // ---------- связь с таблицей ----------
+  function connect(){
+    var cached=HIP.sheet.cachedUrl(); if(cached) URL_=cached;
+    return HIP.sheet.url().then(function(u){ URL_=u||URL_; }).catch(function(){}).then(function(){
+      if(!URL_) note('Таблица ещё не подключена. Админу: открой «График смен», нажми на подпись внизу и подключи таблицу — потом эта страница заработает сама.');
+      return URL_;
+    });
+  }
+  function load(){
+    var c=jget(cacheKey(),null); if(c){ moves=c; render(); } else { moves=[]; render(); }
+    if(!URL_) return Promise.resolve();
+    var r=monRange(cur), want=monKey(cur);
+    return HIP.sheet.get(URL_,{action:'moves',from:r.from,to:r.to}).then(function(j){
+      if(want!==monKey(cur)) return;
+      if(!j.moves){ needScript=true; note('В таблице стоит старая версия скрипта — журнал «Кухня» не заработает. Админу: вставь новый код (Code.gs) и обнови развёртывание, как в инструкции.'); return; }
+      needScript=false; note('');
+      moves=j.moves; ls(cacheKey(),JSON.stringify(moves));
+      if(j.items&&j.items.length){ items=j.items; ls(LS_IT,JSON.stringify(items)); renderChips(); }
+      render();
+    }).catch(function(e){ if(!c) note('Не получилось загрузить: '+((e&&e.message)||'нет связи')+'. Записать можно, отправится позже.'); });
+  }
+  function flush(){
+    if(!URL_||needScript||!pending.length||busy) return Promise.resolve();
+    busy=true; var p=Promise.resolve();
+    pending.slice().forEach(function(rec){
+      p=p.then(function(){ return HIP.sheet.post(URL_,{action:'mvAdd',id:rec.id,date:rec.date,who:rec.who,item:rec.item,qty:rec.qty,unit:rec.unit,note:rec.note,ts:rec.ts}); })
+         .then(function(){ pending=pending.filter(function(x){ return x.id!==rec.id; }); ls(LS_Q,JSON.stringify(pending)); moves.push(rec); });
+    });
+    return p.then(function(){ busy=false; ls(cacheKey(),JSON.stringify(moves)); render(); return load(); }).catch(function(e){ busy=false; render(); });
+  }
+
+  // ---------- запись: списком, как сообщение в чате, или по одной ----------
+  var basket=jget('hip:kitchen:basket',[]), mode=ls('hip:kitchen:mode')==='one'?'one':'many';
+  function today(){ return ymd(new Date()); }
+  function uid(){ return 'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+  function saveBasket(){ ls('hip:kitchen:basket',basket.length?JSON.stringify(basket):null); }
+  function renderBasket(){
+    var box=$('ktBasket'); box.innerHTML='';
+    if(!basket.length){ box.hidden=true; goText(); return; }
+    box.hidden=false;
+    var h=document.createElement('div'); h.className='h'; h.textContent='В списке'; box.appendChild(h);
+    basket.forEach(function(x,i){
+      var r=document.createElement('div'); r.className='kt-bl';
+      var s=document.createElement('span'); s.textContent=x.item+(x.note?' · '+x.note:'');
+      var q=document.createElement('b'); q.textContent=fmt(x.q)+' '+x.unit;
+      var d=document.createElement('button'); d.type='button'; d.setAttribute('aria-label','Убрать'); d.textContent='✕';
+      d.addEventListener('click',function(){ basket.splice(i,1); saveBasket(); renderBasket(); });
+      r.appendChild(s); r.appendChild(q); r.appendChild(d); box.appendChild(r);
+    });
+    goText();
+  }
+  function goText(){
+    var n=mode==='many'?parsed.filter(function(x){ return x.ok; }).length:basket.length;
+    $('ktGo').textContent=n?'Отправить ('+n+')':'Отправить';
+  }
+
+  // --- разбор списка ---
+  var UMAP={'кг':'кг','kg':'кг','кило':'кг','г':'г','гр':'г','грамм':'г','граммов':'г','л':'л','литр':'л','литров':'л','мл':'мл','шт':'шт','штук':'шт','штуки':'шт','уп':'шт','упак':'шт','упаковка':'шт','упаковки':'шт','упаковок':'шт','порц':'порц','порция':'порц','порции':'порц'};
+  function lev(a,b){ var m=a.length,n=b.length,d=[],i,j; for(i=0;i<=m;i++){ d[i]=[i]; } for(j=1;j<=n;j++) d[0][j]=j;
+    for(i=1;i<=m;i++) for(j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1)); return d[m][n]; }
+  function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+  // привести название к уже известному («мед» → «Мёд», «наршраб» → «Наршараб»)
+  function canon(raw){
+    var nm=raw.replace(/[«»"'`]/g,'').replace(/\s+/g,' ').trim(), n=norm(nm), list=allItems(), i;
+    for(i=0;i<list.length;i++) if(norm(list[i].n)===n) return {name:list[i].n,u:list[i].u,fixed:false};
+    if(n.length>=4){
+      var pre=list.filter(function(x){ return norm(x.n).indexOf(n)===0; });
+      if(pre.length===1) return {name:pre[0].n,u:pre[0].u,fixed:true};
+      var lim=n.length>=7?2:1, best=null, bd=9, tie=false;
+      list.forEach(function(x){ var k=norm(x.n); if(Math.abs(k.length-n.length)>lim) return; var d=lev(n,k); if(d<bd){ bd=d; best=x; tie=false; } else if(d===bd) tie=true; });
+      if(best&&bd<=lim&&!tie) return {name:best.n,u:best.u,fixed:true};
+    }
+    return {name:cap(nm),u:null,fixed:false};
+  }
+  var DEFU={}; DEFAULT_ITEMS.forEach(function(x){ DEFU[norm(x[0])]=x[1]; });
+  function parseList(text){
+    var out=[];
+    String(text||'').split(/\r?\n/).forEach(function(raw){
+      var line=raw.replace(/^[\s•*·\-–—]+/,'').replace(/\s*\b\d{1,2}:\d{2}\b\s*$/,'').trim();
+      if(!line) return;
+      if(!/\d/.test(line)){ out.push({skip:true,line:raw.trim()}); return; }
+      var m=/^(.*?[^\s\d.,\-–—:=])\s*(?:[-–—:=]+\s*|\s+)(\d+(?:[.,]\d+)?)\s*([A-Za-zА-Яа-яЁё.]*)\s*$/.exec(line);
+      if(!m){ out.push({bad:true,line:line,why:'не понял'}); return; }
+      var q=parseFloat(m[2].replace(',','.')), ut=m[3].toLowerCase().replace(/\.$/,'');
+      if(!(q>0)){ out.push({bad:true,line:line,why:'нет количества'}); return; }
+      var unitX=null; if(ut){ unitX=UMAP[ut]; if(!unitX){ out.push({bad:true,line:line,why:'не знаю единицу «'+m[3]+'»'}); return; } }
+      var c=canon(m[1]), u=unitX||DEFU[norm(c.name)]||(c.u&&c.u!=='г'?c.u:null)||'кг';
+      if(!unitX&&c.u==='г') u='кг';
+      out.push({ok:true,item:c.name,q:q,unit:u,fixedFrom:c.fixed?cap(m[1].trim()):'',warn:(u==='кг'&&q>=20)||(u==='шт'&&q>=100)});
+    });
+    return out;
+  }
+  var parsed=[];
+  function renderPreview(){
+    var t=$('ktText').value; ls('hip:kitchen:draft',t.trim()?t:null);
+    parsed=parseList(t); var box=$('ktPrevw'); box.innerHTML='';
+    if(!parsed.length){ box.hidden=true; goText(); return; }
+    box.hidden=false;
+    parsed.forEach(function(p){
+      var r=document.createElement('div'), s=document.createElement('span'), b=document.createElement('b');
+      if(p.ok){ r.className='kt-pl'+(p.warn?' warn':''); s.textContent=p.item; b.textContent=fmt(p.q)+' '+p.unit;
+        var notes=[]; if(p.fixedFrom) notes.push('исправил из «'+p.fixedFrom+'»'); if(p.warn) notes.push('точно '+(p.unit==='кг'?'кг':'столько')+'? проверь число');
+        if(notes.length){ var sm=document.createElement('small'); sm.textContent=notes.join(' · '); s.appendChild(sm); }
+      } else if(p.bad){ r.className='kt-pl bad'; s.textContent=p.line; b.textContent=p.why;
+      } else { r.className='kt-pl skip'; s.textContent=p.line; b.textContent='пропущено'; }
+      r.appendChild(s); r.appendChild(b); box.appendChild(r);
+    });
+    goText();
+  }
+  $('ktText').addEventListener('input',renderPreview);
+
+  // --- режимы ---
+  function setMode(m){
+    mode=m; ls('hip:kitchen:mode',m); msg('');
+    $('ktMany').hidden=(m!=='many'); $('ktOne').hidden=(m!=='one'); $('ktOne2').hidden=(m!=='one');
+    $('ktMMany').classList.toggle('on',m==='many'); $('ktMOne').classList.toggle('on',m==='one');
+    $('ktMMany').setAttribute('aria-selected',m==='many'); $('ktMOne').setAttribute('aria-selected',m==='one');
+    goText();
+  }
+  $('ktMMany').addEventListener('click',function(){ setMode('many'); });
+  $('ktMOne').addEventListener('click',function(){ setMode('one'); });
+
+  // --- по одной ---
+  function readLine(){
+    var item=$('ktItem').value.replace(/\s+/g,' ').trim(), qs=$('ktQty').value.replace(',','.').replace(/\s/g,''), q=parseFloat(qs);
+    if(!item&&!qs) return null;
+    if(!item){ msg('Напиши, что взяли.',true); $('ktItem').focus(); return false; }
+    if(!(q>0)||!/^\d+(\.\d+)?$/.test(qs)){ msg('Укажи количество числом, например 0,5.',true); $('ktQty').focus(); return false; }
+    return {item:canon(item).name,q:q,unit:unit,note:$('ktNote').value.trim()};
+  }
+  function clearFields(){ $('ktItem').value=''; $('ktQty').value=''; $('ktNote').value=''; renderChips(); }
+  $('ktAdd').addEventListener('click',function(){
+    var x=readLine(); if(x===false) return;
+    if(x===null){ msg('Впиши, что взяли и сколько.',true); $('ktItem').focus(); return; }
+    basket.push(x); saveBasket(); clearFields(); msg(''); renderBasket(); $('ktItem').focus();
+  });
+  $('ktItem').addEventListener('input',renderChips);
+
+  // --- отправка ---
+  $('ktGo').addEventListener('click',function(){
+    var lines=[], who=$('ktWho').value.trim(), date=$('ktDate').value||today(), popOne=false;
+    if(mode==='many'){
+      if(!parsed.some(function(p){ return p.ok; })){ msg('Впиши список: «Мёд - 0,5», по строке на позицию.',true); $('ktText').focus(); return; }
+      if(parsed.some(function(p){ return p.bad; })){ msg('Есть строки, которые я не понял (красные). Поправь их или удали.',true); return; }
+      lines=parsed.filter(function(p){ return p.ok; }).map(function(p){ return {item:p.item,q:p.q,unit:p.unit,note:''}; });
+    } else {
+      var x=readLine(); if(x===false) return;
+      if(x){ basket.push(x); popOne=true; }
+      if(!basket.length){ msg('Впиши, что взяли и сколько.',true); $('ktItem').focus(); return; }
+      lines=basket.slice();
+    }
+    if(!who){ if(popOne) basket.pop(); msg('Напиши своё имя: шеф должен видеть, кто брал.',true); $('ktWho').focus(); return; }
+    ls(LS_WHO,who);
+    var n=lines.length, now=Date.now();
+    lines.forEach(function(b,i){
+      pending.push({id:uid(),date:date,who:who,item:b.item,qty:String(b.q),unit:b.unit,note:b.note||'',ts:new Date(now+i).toISOString()});
+      if(!items.some(function(y){ return norm(y.n)===norm(b.item); })) items.unshift({n:b.item,u:b.unit});
+    });
+    ls(LS_Q,JSON.stringify(pending)); ls(LS_IT,JSON.stringify(items));
+    if(mode==='many'){ $('ktText').value=''; renderPreview(); } else { basket=[]; saveBasket(); clearFields(); renderBasket(); }
+    msg('');
+    var d=date.split('-'); if(date.slice(0,7)!==monKey(cur)){ cur=new Date(+d[0],+d[1]-1,1); load(); }
+    render(); toast(n>1?'Отправлено: '+n+' поз.':'Отправлено');
+    flush();
+  });
+
+  // ---------- удаление ----------
+  function askDel(r){
+    var d=HIP.dialog('<h3>Удалить запись?</h3><p></p><button class="main" id="k-ok">Удалить</button><button id="k-x">Не надо</button>');
+    d.el.querySelector('p').textContent=r.item+' · '+fmt(parseFloat(String(r.qty).replace(',','.')))+' '+r.unit+(r.who?' · '+r.who:'');
+    d.el.querySelector('#k-x').onclick=d.close;
+    d.el.querySelector('#k-ok').onclick=function(){
+      var wasPending=pending.some(function(p){ return p.id===r.id; });
+      if(wasPending){ pending=pending.filter(function(p){ return p.id!==r.id; }); ls(LS_Q,JSON.stringify(pending)); render(); d.close(); return; }
+      d.el.querySelector('p').textContent='Удаляю…';
+      HIP.sheet.post(URL_,{action:'mvDel',id:r.id}).then(function(){ moves=moves.filter(function(x){ return x.id!==r.id; }); ls(cacheKey(),JSON.stringify(moves)); render(); d.close(); toast('Удалено'); })
+        .catch(function(e){ d.el.querySelector('p').textContent='Не получилось: '+((e&&e.message)||'нет связи'); });
+    };
+  }
+
+  // ---------- отчёт ----------
+  function reportText(){
+    var tot=totals(shown()), end=(cur.getTime()===nowMon.getTime())?new Date():new Date(cur.getFullYear(),cur.getMonth()+1,0);
+    var head='Кухня → бар, '+MON[cur.getMonth()]+' '+cur.getFullYear()+' (на '+pad(end.getDate())+'.'+pad(end.getMonth()+1)+')';
+    return head+'\n'+tot.map(function(t){ var n=nice(t); return t.name+' — '+fmt(n.q)+' '+n.u; }).join('\n');
+  }
+  $('ktCopy').addEventListener('click',function(){
+    var t=reportText();
+    function ok(){ toast('Скопировано — вставь в чат шефу'); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok).catch(fallback); } else fallback();
+    function fallback(){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(e){ toast('Не получилось скопировать'); } document.body.removeChild(ta); }
+  });
+  $('ktCsv').addEventListener('click',function(){
+    var list=shown(), tot=totals(list), q=function(s){ return '"'+String(s).replace(/"/g,'""')+'"'; };
+    var rows=[['Позиция','Всего','Ед.']].concat(tot.map(function(t){ var n=nice(t); return [t.name,fmt(n.q),n.u]; }));
+    rows.push([]); rows.push(['Дата','Кто','Позиция','Кол-во','Ед.','Комментарий']);
+    list.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).forEach(function(r){ rows.push([r.date,r.who,r.item,fmt(parseFloat(String(r.qty).replace(',','.'))),r.unit,r.note||'']); });
+    var csv='﻿'+rows.map(function(r){ return r.map(q).join(';'); }).join('\r\n');
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}), a=document.createElement('a'), name='kitchen-'+monKey(cur)+'.csv';
+    if(navigator.canShare&&window.File){ try{ var f=new File([blob],name,{type:'text/csv'}); if(navigator.canShare({files:[f]})){ navigator.share({files:[f],title:'Кухня '+monKey(cur)}).catch(function(){}); return; } }catch(e){} }
+    a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(a.href); },1500);
+  });
+
+  // ---------- Google-таблица для шефа ----------
+  function showRep(url){
+    var p=$('ktRep'); p.innerHTML=''; if(!url){ p.hidden=true; return; }
+    var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; a.textContent='Открыть таблицу «Кухня → бар, '+MON[cur.getMonth()]+'»';
+    p.appendChild(a); p.appendChild(document.createTextNode('Чтобы шеф её открыл: в Google Таблицах нажми «Поделиться» → «Все, у кого есть ссылка». Если нажать кнопку ещё раз, та же таблица обновится.')); p.hidden=false;
+  }
+  $('ktSheet').addEventListener('click',function(){
+    var btn=$('ktSheet');
+    if(!URL_||needScript){ toast(needScript?'Сначала обнови скрипт таблицы':'Таблица не подключена'); return; }
+    btn.disabled=true; var old=btn.textContent; btn.textContent='Собираю таблицу…';
+    flush().then(function(){
+      if(pending.length) throw new Error('Не все записи ушли, проверь связь');
+      var end=(cur.getTime()===nowMon.getTime())?today():ymd(new Date(cur.getFullYear(),cur.getMonth()+1,0));
+      return HIP.sheet.post(URL_,{action:'mvReport',month:monKey(cur),upto:end});
+    }).then(function(j){
+      if(!j||!j.url) throw new Error('В таблице старая версия скрипта — обнови код');
+      ls('hip:kitchen:rep:'+monKey(cur),j.url); showRep(j.url); toast('Таблица готова');
+    }).catch(function(e){ toast((e&&e.message)||'Не получилось'); }).then(function(){ btn.disabled=false; btn.textContent=old; });
+  });
+
+  // ---------- месяцы ----------
+  $('ktPrev').addEventListener('click',function(){ cur=new Date(cur.getFullYear(),cur.getMonth()-1,1); load(); });
+  $('ktNext').addEventListener('click',function(){ if(cur.getTime()>=nowMon.getTime()) return; cur=new Date(cur.getFullYear(),cur.getMonth()+1,1); load(); });
+
+  // ---------- старт ----------
+  $('ktWho').value=ls(LS_WHO)||''; $('ktDate').value=today(); $('ktDate').max=today();
+  renderUnits(); renderChips(); $('ktText').value=ls('hip:kitchen:draft')||''; renderBasket(); renderPreview(); setMode(mode); render();
+  connect().then(function(){ return load(); }).then(flush);
+  window.addEventListener('online',function(){ flush(); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&URL_){ $('ktDate').value=$('ktDate').value||today(); flush().then(load); } });
+})();
+
+</script>
+<script>
+(function(){
+  // ---------- Плавный переход между страницами: перелив цвета ----------
+  // Уходя со страницы: поверх неё плавно проступает цвет (и узор) карты, в которую
+  // идём. Приходя: страница стартует закрытой этим же цветом и плавно проявляется.
+  var OWN = 'kitchen';
+  var KEY = 'navfade';
+  // Вид перехода: push (по умолчанию, быстрый «наезд» листа, как в приложениях), fade (быстрое затемнение),
+  // old (прежний, медленный). Переключить: добавить к адресу любой страницы ?nav=push, ?nav=fade или ?nav=old.
+  var MODE = 'push', NAVK = 'hip:nav:' + (location.pathname.split('/')[1] || '');
+  try{ var qm = /[?&]nav=(push|fade|old)\b/.exec(location.search); if(qm) localStorage.setItem(NAVK, qm[1]); MODE = localStorage.getItem(NAVK) || 'push'; }catch(e){}
+  if(MODE !== 'push' && MODE !== 'fade' && MODE !== 'old') MODE = 'push';
+  var VT = !!window.__navVT;
+  var FADE_IN = 480, FADE_OUT = (MODE === 'old') ? 650 : (MODE === 'fade' ? 260 : 400), OVERSCAN = 24;
+  if(MODE !== 'old'){
+    // быстрее проявляется и содержимое страницы (раньше 0,55 с с задержками)
+    document.documentElement.classList.add('nav-fast');
+    var fastCss = document.createElement('style');
+    fastCss.textContent = 'html.nav-fast .tagline, html.nav-fast .pills, html.nav-fast main, html.nav-fast footer, html.nav-fast .nav-row, html.nav-fast .search-row, html.nav-fast #count, html.nav-fast #scroll-area, html.nav-fast .wrap{transition-duration:.36s !important; transition-delay:0s !important;}';
+    document.head.appendChild(fastCss);
+  }
+  var SKINS = {
+    chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
+    bar:  { bg:'#3B3632', img:'bg-bar.jpg',  tint:'rgba(54,49,45,0.84)',    size:'420px auto', theme:'#3B3632' },
+    kitchen: { bg:'#3B3632', img:'bg-bar.jpg', tint:'rgba(54,49,45,0.84)', size:'420px auto', theme:'#3B3632' },
+    clean: { bg:'#3B3632', img:'bg-bar.jpg', tint:'rgba(54,49,45,0.84)', size:'420px auto', theme:'#3B3632' },
+    stock: { bg:'#3B3632', img:'bg-bar.jpg', tint:'rgba(54,49,45,0.84)', size:'420px auto', theme:'#3B3632' },
+    home: { bg:'#E6DACF', img:'bg-autumn.jpg', tint:'rgba(230,218,207,0)', size:'cover', theme:'#E6DACF' }
+  };
+  var root = document.documentElement;
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var ownTheme = themeMeta ? themeMeta.getAttribute('content') : null;
+  var leaving = false;
+
+  function reduceMotion(){
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function makeVeil(to){
+    var c = SKINS[to], v = document.createElement('div'), st = v.style;
+    v.className = 'nav-veil';
+    st.position = 'fixed';
+    st.top = st.left = st.right = st.bottom = (-OVERSCAN) + 'px';
+    st.zIndex = '2147483000'; st.opacity = '0'; st.pointerEvents = 'none';
+    st.backgroundColor = c.bg;
+    if(c.img && c.size === 'cover'){
+      // домашний фон: рисуем ровно так же, как на самой странице (по размеру экрана), чтобы при переходе не было сдвига картинки
+      var im = document.createElement('div'), is = im.style;
+      is.position = 'absolute'; is.top = is.left = is.right = is.bottom = OVERSCAN + 'px';
+      is.background = 'url("' + c.img + '") center top / cover no-repeat';
+      v.appendChild(im);
+    } else if(c.img){
+      st.backgroundImage = 'linear-gradient(' + c.tint + ',' + c.tint + '), url("' + c.img + '")';
+      st.backgroundSize = c.size + ', ' + c.size;
+      st.backgroundPosition = 'center ' + OVERSCAN + 'px, center ' + OVERSCAN + 'px';
+      st.backgroundRepeat = 'repeat';
+    }
+    root.appendChild(v);
+    return v;
+  }
+  function dropVeil(v){ if(v && v.parentNode) v.parentNode.removeChild(v); }
+
+  // ----- Горизонтальное смещение (как открытие чата в Telegram) -----
+  // Поверх страницы въезжает «лист» с цветом и узором целевой страницы, а сама страница
+  // чуть уезжает в противоположную сторону и темнеет. dir: 1 — лист едет справа, -1 — слева.
+  var SLIDE_MS = MODE === 'old' ? 520 : (MODE === 'fade' ? 260 : 460), EASE = MODE === 'old' ? 'cubic-bezier(.32,.08,.24,1)' : 'cubic-bezier(.22,.9,.28,1)';
+  function slideOut(to, dir, done){
+    var v = makeVeil(to), st = v.style, b = document.body;
+    v.classList.add('nav-sheet');
+    st.pointerEvents = 'auto';
+    if(MODE === 'fade'){
+      st.opacity = '0'; void v.offsetHeight;
+      st.transition = 'opacity ' + SLIDE_MS + 'ms ease';
+      requestAnimationFrame(function(){ st.opacity = '1'; });
+      setTimeout(done, SLIDE_MS + 30);
+      return;
+    }
+    st.opacity = '1';
+    st.transform = 'translateX(' + (dir * 100) + '%)';
+    st.boxShadow = (dir > 0 ? '-14px' : '14px') + ' 0 36px rgba(0,0,0,.18)';
+    b.style.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE + ', filter ' + SLIDE_MS + 'ms ease';
+    void v.offsetHeight;
+    st.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE;
+    requestAnimationFrame(function(){
+      st.transform = 'translateX(0)';
+      b.style.transform = 'translateX(' + (-dir * 28) + '%)'; b.style.filter = 'brightness(.8)';
+    });
+    setTimeout(done, SLIDE_MS + 40);
+  }
+  function resetBody(){
+    var bd = document.body; bd.style.transition = 'none'; bd.style.transform = ''; bd.style.filter = '';
+    void bd.offsetHeight; bd.style.transition = '';
+  }
+
+  // ----- Приход -----
+  var flag = null;
+  try{ flag = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); }catch(e){}
+  if(flag){
+    var parts = String(flag).split('|');
+    var fresh = (Date.now() - (parseInt(parts[1], 10) || 0)) < 15000;
+    if(parts[0] === OWN && fresh && !reduceMotion()){
+      var inVeil = makeVeil(OWN);
+      inVeil.style.opacity = '1'; inVeil.style.pointerEvents = 'auto';
+      root.classList.add('entry-veil');
+      var revealed = false;
+      var reveal = function(){
+        if(revealed) return; revealed = true;
+        inVeil.style.transition = 'opacity ' + FADE_OUT + 'ms ease';
+        var bd = document.body;
+        if(MODE === 'push'){
+          // страница не просто проявляется, а доезжает на место: продолжение того же движения
+          bd.style.transition = 'none'; bd.style.opacity = '0';
+          bd.style.transform = 'translateX(' + (OWN === 'home' ? -52 : 52) + 'px)';
+          void bd.offsetHeight;
+          bd.style.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE + ', opacity ' + Math.round(SLIDE_MS * 0.8) + 'ms ease-out';
+        }
+        root.classList.remove('entry-veil');
+        inVeil.style.opacity = '0';
+        if(MODE === 'push'){ requestAnimationFrame(function(){ bd.style.opacity = '1'; bd.style.transform = ''; }); setTimeout(function(){ bd.style.transition = ''; bd.style.opacity = ''; }, SLIDE_MS + 60); }
+        setTimeout(function(){ dropVeil(inVeil); }, FADE_OUT + 80);
+      };
+      window.addEventListener('load', function(){
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(reveal, MODE === 'old' ? 140 : 30); }); });
+      });
+      setTimeout(reveal, 3500); // страховка, если load задержался
+    }
+  }
+
+  // ----- Уход -----
+  function onNavClick(e){
+    var a = e.currentTarget;
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if(reduceMotion()) return;
+    var to = a.getAttribute('data-nav');
+    if(!SKINS[to]) return;
+    e.preventDefault();
+    if(leaving) return;
+    leaving = true;
+    var href = a.getAttribute('href');
+    if(themeMeta) themeMeta.setAttribute('content', SKINS[to].theme);
+    try{ if(!VT) sessionStorage.setItem(KEY, to + '|' + Date.now()); if(to !== 'home') sessionStorage.setItem('lastCard', to); if(VT) sessionStorage.setItem('navdir', to === 'home' ? 'back' : 'fwd'); }catch(err){}
+    // между картами — replace: в истории остаётся «главная → карта», и стрелка «назад» всегда ведёт на главную
+    var go = function(){ if(to === 'home'){ window.location.href = href; } else { window.location.replace(href); } };
+    if(VT){ document.documentElement.setAttribute('data-nav-dir', to === 'home' ? 'back' : 'fwd'); go(); return; }
+    slideOut(to, to === 'home' ? -1 : 1, go);
+  }
+  var links = document.querySelectorAll('a[data-nav]:not(#backBtn)');
+  for(var i = 0; i < links.length; i++){ links[i].addEventListener('click', onNavClick); }
+
+
+  // Стрелка «назад»: если пришли с главной — это ровно «назад» в браузере,
+  // поэтому главная возвращается со своей анимацией (карточка сжимается обратно).
+  var backBtn = document.getElementById('backBtn');
+  if(backBtn){
+    backBtn.addEventListener('click', function(e){
+      if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var viaHome = false;
+      try{ viaHome = sessionStorage.getItem('fromHome') === '1'; }catch(err){}
+      if(viaHome && window.history.length > 1){
+        e.preventDefault();
+        try{ if(VT){ sessionStorage.setItem('navdir', 'back'); document.documentElement.setAttribute('data-nav-dir', 'back'); } else sessionStorage.setItem(KEY, 'home|' + Date.now()); }catch(err){}
+        if(VT){ window.history.back(); }
+        else if(!reduceMotion()){
+          if(leaving) return; leaving = true;
+          if(themeMeta) themeMeta.setAttribute('content', SKINS.home.theme);
+          slideOut('home', -1, function(){ window.history.back(); });
+        } else { window.history.back(); }
+      } else {
+        onNavClick.call(backBtn, e); // открыли карту напрямую — обычный переход в меню
+      }
+    });
+  }
+
+  // Кнопка «назад» вернула страницу из кэша браузера, пока поверх был цвет —
+  // плавно убираем его и возвращаем свой цвет системной шторки.
+  window.addEventListener('pageshow', function(ev){
+    if(!ev.persisted) return;
+    leaving = false; resetBody();
+    try{ sessionStorage.removeItem(KEY); }catch(err){}
+    if(themeMeta && ownTheme) themeMeta.setAttribute('content', ownTheme);
+    var old = document.querySelectorAll('.nav-veil');
+    for(var j = 0; j < old.length; j++){
+      (function(v){
+        v.style.pointerEvents = 'none';
+        v.style.transition = 'opacity .45s ease';
+        v.style.opacity = '0';
+        setTimeout(function(){ dropVeil(v); }, 520);
+      })(old[j]);
+    }
+  });
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+</body>
+</html>

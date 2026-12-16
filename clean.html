@@ -688,6 +688,36 @@
   html,body{overflow-x:hidden; overflow-x:clip; max-width:100%;}
   input,select,textarea{font-size:16px !important;}
 </style>
+<script id="nav-early">
+(function(){
+  // Вид перехода (?nav=push|fade|old) и настоящий «наезд страницы» там, где браузер умеет (iOS 18.2+, Chrome): работает без шторки.
+  var mode='push';
+  try{ var k='hip:nav:'+(location.pathname.split('/')[1]||''); var q=/[?&]nav=(push|fade|old)\b/.exec(location.search); if(q) localStorage.setItem(k,q[1]); mode=localStorage.getItem(k)||'push'; }catch(e){}
+  if(mode!=='push'&&mode!=='fade'&&mode!=='old') mode='push';
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var vt=mode==='push'&&!rm&&('onpagereveal' in window);
+  window.__navMode=mode; window.__navVT=vt;
+  if('onpagereveal' in window){
+    addEventListener('pagereveal',function(e){ if(!e.viewTransition) return; if(!vt){ e.viewTransition.skipTransition(); e.viewTransition.finished.catch(function(){}); e.viewTransition.ready.catch(function(){}); e.viewTransition.updateCallbackDone.catch(function(){}); return; } var d='fwd'; try{ d=sessionStorage.getItem('navdir')||'fwd'; sessionStorage.removeItem('navdir'); }catch(x){} document.documentElement.setAttribute('data-nav-dir',d); });
+    addEventListener('pageswap',function(e){ if(e.viewTransition&&!vt){ e.viewTransition.skipTransition(); e.viewTransition.finished.catch(function(){}); e.viewTransition.ready.catch(function(){}); } });
+  }
+})();
+</script>
+<style id="nav-vt">
+@media (prefers-reduced-motion: no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-group(root){animation-duration:.46s; animation-timing-function:cubic-bezier(.22,.9,.28,1);}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.46s; animation-timing-function:cubic-bezier(.22,.9,.28,1); animation-fill-mode:both; mix-blend-mode:normal;}
+  ::view-transition-old(root){animation-name:nvOutL; z-index:1;}
+  ::view-transition-new(root){animation-name:nvInR; z-index:2;}
+  html[data-nav-dir="back"]::view-transition-old(root){animation-name:nvOutR; z-index:3;}
+  html[data-nav-dir="back"]::view-transition-new(root){animation-name:nvInL; z-index:1;}
+  @keyframes nvOutL{to{transform:translateX(-28%); filter:brightness(.78);}}
+  @keyframes nvInR{from{transform:translateX(100%);}}
+  @keyframes nvOutR{to{transform:translateX(100%);}}
+  @keyframes nvInL{from{transform:translateX(-28%); filter:brightness(.78);}}
+}
+</style>
 </head>
 <body>
 <script>
@@ -902,7 +932,20 @@ var CL = [
   // идём. Приходя: страница стартует закрытой этим же цветом и плавно проявляется.
   var OWN = 'clean';
   var KEY = 'navfade';
-  var FADE_IN = 480, FADE_OUT = 650, OVERSCAN = 24;
+  // Вид перехода: push (по умолчанию, быстрый «наезд» листа, как в приложениях), fade (быстрое затемнение),
+  // old (прежний, медленный). Переключить: добавить к адресу любой страницы ?nav=push, ?nav=fade или ?nav=old.
+  var MODE = 'push', NAVK = 'hip:nav:' + (location.pathname.split('/')[1] || '');
+  try{ var qm = /[?&]nav=(push|fade|old)\b/.exec(location.search); if(qm) localStorage.setItem(NAVK, qm[1]); MODE = localStorage.getItem(NAVK) || 'push'; }catch(e){}
+  if(MODE !== 'push' && MODE !== 'fade' && MODE !== 'old') MODE = 'push';
+  var VT = !!window.__navVT;
+  var FADE_IN = 480, FADE_OUT = (MODE === 'old') ? 650 : (MODE === 'fade' ? 260 : 400), OVERSCAN = 24;
+  if(MODE !== 'old'){
+    // быстрее проявляется и содержимое страницы (раньше 0,55 с с задержками)
+    document.documentElement.classList.add('nav-fast');
+    var fastCss = document.createElement('style');
+    fastCss.textContent = 'html.nav-fast .tagline, html.nav-fast .pills, html.nav-fast main, html.nav-fast footer, html.nav-fast .nav-row, html.nav-fast .search-row, html.nav-fast #count, html.nav-fast #scroll-area, html.nav-fast .wrap{transition-duration:.36s !important; transition-delay:0s !important;}';
+    document.head.appendChild(fastCss);
+  }
   var SKINS = {
     chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
     bar:  { bg:'#3B3632', img:'bg-bar.jpg',  tint:'rgba(54,49,45,0.84)',    size:'420px auto', theme:'#3B3632' },
@@ -945,20 +988,27 @@ var CL = [
   // ----- Горизонтальное смещение (как открытие чата в Telegram) -----
   // Поверх страницы въезжает «лист» с цветом и узором целевой страницы, а сама страница
   // чуть уезжает в противоположную сторону и темнеет. dir: 1 — лист едет справа, -1 — слева.
-  var SLIDE_MS = 520;
+  var SLIDE_MS = MODE === 'old' ? 520 : (MODE === 'fade' ? 260 : 460), EASE = MODE === 'old' ? 'cubic-bezier(.32,.08,.24,1)' : 'cubic-bezier(.22,.9,.28,1)';
   function slideOut(to, dir, done){
-    var v = makeVeil(to), st = v.style;
+    var v = makeVeil(to), st = v.style, b = document.body;
     v.classList.add('nav-sheet');
-    st.opacity = '1'; st.pointerEvents = 'auto';
+    st.pointerEvents = 'auto';
+    if(MODE === 'fade'){
+      st.opacity = '0'; void v.offsetHeight;
+      st.transition = 'opacity ' + SLIDE_MS + 'ms ease';
+      requestAnimationFrame(function(){ st.opacity = '1'; });
+      setTimeout(done, SLIDE_MS + 30);
+      return;
+    }
+    st.opacity = '1';
     st.transform = 'translateX(' + (dir * 100) + '%)';
     st.boxShadow = (dir > 0 ? '-14px' : '14px') + ' 0 36px rgba(0,0,0,.18)';
-    var b = document.body;
-    b.style.transition = 'transform ' + SLIDE_MS + 'ms cubic-bezier(.32,.08,.24,1), filter ' + SLIDE_MS + 'ms ease';
+    b.style.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE + ', filter ' + SLIDE_MS + 'ms ease';
     void v.offsetHeight;
-    st.transition = 'transform ' + SLIDE_MS + 'ms cubic-bezier(.32,.08,.24,1)';
+    st.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE;
     requestAnimationFrame(function(){
       st.transform = 'translateX(0)';
-      b.style.transform = 'translateX(' + (-dir * 20) + '%)'; b.style.filter = 'brightness(.86)';
+      b.style.transform = 'translateX(' + (-dir * 28) + '%)'; b.style.filter = 'brightness(.8)';
     });
     setTimeout(done, SLIDE_MS + 40);
   }
@@ -981,12 +1031,21 @@ var CL = [
       var reveal = function(){
         if(revealed) return; revealed = true;
         inVeil.style.transition = 'opacity ' + FADE_OUT + 'ms ease';
+        var bd = document.body;
+        if(MODE === 'push'){
+          // страница не просто проявляется, а доезжает на место: продолжение того же движения
+          bd.style.transition = 'none'; bd.style.opacity = '0';
+          bd.style.transform = 'translateX(' + (OWN === 'home' ? -52 : 52) + 'px)';
+          void bd.offsetHeight;
+          bd.style.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE + ', opacity ' + Math.round(SLIDE_MS * 0.8) + 'ms ease-out';
+        }
         root.classList.remove('entry-veil');
         inVeil.style.opacity = '0';
+        if(MODE === 'push'){ requestAnimationFrame(function(){ bd.style.opacity = '1'; bd.style.transform = ''; }); setTimeout(function(){ bd.style.transition = ''; bd.style.opacity = ''; }, SLIDE_MS + 60); }
         setTimeout(function(){ dropVeil(inVeil); }, FADE_OUT + 80);
       };
       window.addEventListener('load', function(){
-        requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(reveal, 140); }); });
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(reveal, MODE === 'old' ? 140 : 30); }); });
       });
       setTimeout(reveal, 3500); // страховка, если load задержался
     }
@@ -1004,9 +1063,11 @@ var CL = [
     leaving = true;
     var href = a.getAttribute('href');
     if(themeMeta) themeMeta.setAttribute('content', SKINS[to].theme);
-    try{ sessionStorage.setItem(KEY, to + '|' + Date.now()); if(to !== 'home') sessionStorage.setItem('lastCard', to); }catch(err){}
+    try{ if(!VT) sessionStorage.setItem(KEY, to + '|' + Date.now()); if(to !== 'home') sessionStorage.setItem('lastCard', to); if(VT) sessionStorage.setItem('navdir', to === 'home' ? 'back' : 'fwd'); }catch(err){}
     // между картами — replace: в истории остаётся «главная → карта», и стрелка «назад» всегда ведёт на главную
-    slideOut(to, to === 'home' ? -1 : 1, function(){ if(to === 'home'){ window.location.href = href; } else { window.location.replace(href); } });
+    var go = function(){ if(to === 'home'){ window.location.href = href; } else { window.location.replace(href); } };
+    if(VT){ document.documentElement.setAttribute('data-nav-dir', to === 'home' ? 'back' : 'fwd'); go(); return; }
+    slideOut(to, to === 'home' ? -1 : 1, go);
   }
   var links = document.querySelectorAll('a[data-nav]:not(#backBtn)');
   for(var i = 0; i < links.length; i++){ links[i].addEventListener('click', onNavClick); }
@@ -1022,8 +1083,9 @@ var CL = [
       try{ viaHome = sessionStorage.getItem('fromHome') === '1'; }catch(err){}
       if(viaHome && window.history.length > 1){
         e.preventDefault();
-        try{ sessionStorage.setItem(KEY, 'home|' + Date.now()); }catch(err){}
-        if(!reduceMotion()){
+        try{ if(VT){ sessionStorage.setItem('navdir', 'back'); document.documentElement.setAttribute('data-nav-dir', 'back'); } else sessionStorage.setItem(KEY, 'home|' + Date.now()); }catch(err){}
+        if(VT){ window.history.back(); }
+        else if(!reduceMotion()){
           if(leaving) return; leaving = true;
           if(themeMeta) themeMeta.setAttribute('content', SKINS.home.theme);
           slideOut('home', -1, function(){ window.history.back(); });
