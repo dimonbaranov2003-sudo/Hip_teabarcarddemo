@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#E6DACF">
+<meta name="theme-color" content="#EFE8DF">
 <title>Хачо и Пури — макет главной</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script id="nav-early">
 (function(){
   // Вид перехода (?nav=push|fade|old) и настоящий «наезд страницы» там, где браузер умеет (iOS 18.2+, Chrome): работает без шторки.
@@ -38,65 +37,57 @@
 </style>
 <style>
 :root{
-  --bg:#E6DACF; --surface:rgba(255,251,246,.62); --ink:#332C2C; --muted:#6D6262; --line:rgba(112,82,58,.26);
-  --accent:#C88A4E; --accent-ink:#fff; --chip:rgba(200,138,78,.16);
-  --graphite:#3B3632; --gold:#DEB478;
-  --ic-bar:#3B3632; --ic-tea:#3B3632; --ic-inv:#3B3632; --ic-stock:#3B3632; --ic-shift:#3B3632; --ic-clean:#3B3632; --ic-kit:#3B3632; --ic-ban:#3B3632;
+  --bg:#EFE8DF; --surface:#FBF8F3; --ink:#2B2622; --muted:#8A7D70; --line:rgba(60,45,30,.10);
+  --accent:#C88A4E; --accent-ink:#fff; --chip:rgba(200,138,78,.14);
+  --ic-bar:#3B3632; --ic-tea:#7C8B5E; --ic-inv:#B07A4A; --ic-stock:#5F7C8A; --ic-shift:#8A6A8F; --ic-clean:#6E8F7E; --ic-kit:#C0694B; --ic-ban:#9A5B5B;
   --nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",Arial,sans-serif;
 }
-html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("bg-autumn.jpg") center top / cover no-repeat}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1F1C1A; --surface:#2A2623; --ink:#F1EAE0; --muted:#9C8F82; --line:rgba(255,240,220,.09); --chip:rgba(200,138,78,.20);
+}}
+:root[data-theme="dark"]{--bg:#1F1C1A; --surface:#2A2623; --ink:#F1EAE0; --muted:#9C8F82; --line:rgba(255,240,220,.09); --chip:rgba(200,138,78,.20);}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}
-html,body{margin:0;color:var(--ink);font-family:var(--nf);-webkit-text-size-adjust:100%}
-body{min-height:100dvh;padding:0 14px calc(104px + env(safe-area-inset-bottom));}
-.top{display:flex;justify-content:center;padding:calc(22px + env(safe-area-inset-top)) 0 12px}
-.panel{background:rgba(255,251,246,.62);border:1px solid var(--line);border-radius:10px;padding:18px 14px 8px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.brand{margin:0;text-align:center;font:800 1.7rem/1 'Manrope',var(--nf);letter-spacing:.08em;color:#5A4636;display:flex;justify-content:center;align-items:baseline;gap:.4em}
-.brand i{font:600 .8rem 'Manrope',var(--nf);letter-spacing:0;color:var(--accent);font-style:normal}
-.rule{height:1px;background:var(--line);margin:16px 0 4px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--nf);-webkit-text-size-adjust:100%}
+body{min-height:100dvh;padding:0 16px calc(104px + env(safe-area-inset-bottom));}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 2px 6px}
 .top .who{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
-.avatar{display:block;line-height:0}.avatar img{height:34px;width:auto}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--ic-bar);color:#E8C48E;display:grid;place-items:center;font-weight:700;font-size:.8rem;border:0;font-family:var(--nf);text-decoration:none}
 h1{font-size:2rem;line-height:1.1;margin:6px 2px 18px;font-weight:750;letter-spacing:-.02em}
-.sec{font-size:.72rem;margin-left:2px!important;font-weight:600;color:#6B5342;text-transform:uppercase;letter-spacing:.07em;margin:22px 6px 8px}
-.group{margin:0 -14px}
-.row{display:flex;align-items:center;gap:13px;padding:10px 14px;text-decoration:none;color:inherit;position:relative;transition:background .15s}
-.row+.row::before{content:"";position:absolute;left:63px;right:14px;top:0;height:1px;background:var(--line)}
+.sec{font-size:.74rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:22px 6px 8px}
+.group{background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.row{display:flex;align-items:center;gap:13px;padding:11px 14px;text-decoration:none;color:inherit;position:relative;transition:background .15s}
+.row+.row::before{content:"";position:absolute;left:62px;right:0;top:0;height:1px;background:var(--line)}
 .row:active{background:var(--chip)}
-.ico{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--accent);box-shadow:inset 0 0 0 1px rgba(222,180,120,.28)}
+.ico{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff}
 .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .txt{flex:1;min-width:0}
 .t{font-size:1rem;font-weight:600;line-height:1.25}
 .s{font-size:.8rem;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--chip);color:var(--accent)}
 .chev{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-.bigc{border-radius:10px;padding:12px 16px;min-height:84px;display:flex;align-items:center;justify-content:space-between;text-decoration:none;position:relative;overflow:hidden;margin-bottom:10px;border:1px solid var(--line)}
-.bigc.tea{background:linear-gradient(rgba(244,236,223,.37),rgba(244,236,223,.37)),url("bg-chai.jpg") center/cover;background-color:#F4ECDF;color:#332C2C}
-.bigc.bar{background:linear-gradient(rgba(54,49,45,.84),rgba(54,49,45,.84)),url("bg-bar.jpg") center/cover;background-color:#3B3632;color:#F4ECDF;border-color:rgba(222,180,120,.28)}
-.bigc .ttl{font:800 1.3rem/1.1 'Manrope',var(--nf);letter-spacing:.03em;text-transform:uppercase}
-.bigc.bar .ttl{color:#F4ECDF;text-shadow:1.5px 1.5px 0 rgba(200,138,78,.55)}
-.bigc .d{font-size:.78rem;margin-top:6px;opacity:.75}
-.bigc.bar .d{color:#C88A4E;opacity:1}
-.bigc .go{flex:none;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
-.bigc.bar .go{color:#C88A4E}
-.big{display:block}
-/* нижняя строка — как поле ввода в Claude */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(230,218,207,.92) 55%,transparent);z-index:20}
-.composer{display:flex;align-items:center;gap:8px;background:#F4ECDF;border-radius:26px;padding:6px 6px 6px 8px;border:1.5px solid rgba(200,138,78,.55);box-shadow:0 6px 24px rgba(40,25,10,.14)}
-.cbtn{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--graphite);color:var(--gold);display:grid;place-items:center;cursor:pointer}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigc{border-radius:18px;padding:14px 14px 12px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:#fff;position:relative;overflow:hidden}
+.bigc.tea{background:linear-gradient(160deg,#8C9A6B,#66744A)}
+.bigc.bar{background:linear-gradient(160deg,#4A433D,#2E2A27)}
+.bigc .k{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+.bigc .d{font-size:.78rem;opacity:.78}
+.bigc .go{align-self:flex-end;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.bigc .go svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 62%,transparent);z-index:20}
+.composer{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:26px;padding:6px 6px 6px 8px;box-shadow:0 0 0 1px var(--line),0 6px 24px rgba(40,25,10,.12)}
+.cbtn{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--chip);color:var(--accent);display:grid;place-items:center;cursor:pointer}
 .cbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .composer input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 1rem var(--nf);padding:8px 4px}
 .composer input::placeholder{color:var(--muted)}
 .cbtn[hidden]{display:none}
 .cbtn.go{background:var(--accent);color:var(--accent-ink)}
-/* лист поверх: поиск и быстрый переход */
 .scrim{position:fixed;inset:0;background:rgba(20,12,4,.38);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));background:#F4ECDF;border-radius:22px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(20,10,0,.28);padding:8px;z-index:40;transform:translateY(24px) scale(.98);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.22,.9,.28,1),opacity .2s;max-height:56dvh;overflow:auto}
+.sheet{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--surface);border-radius:22px;box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(20,10,0,.28);padding:8px;z-index:40;transform:translateY(24px) scale(.98);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.22,.9,.28,1),opacity .2s;max-height:56dvh;overflow:auto}
 .sheet.on{transform:none;opacity:1;pointer-events:auto}
 .sheet .h{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;padding:8px 10px 4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 8px 10px}
 .chip{border:0;border-radius:999px;padding:8px 14px;background:var(--chip);color:var(--ink);font:600 .88rem var(--nf);text-decoration:none}
-.chip.on{background:var(--accent);color:#fff}
 .hit{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;text-decoration:none;color:inherit}
 .hit:active{background:var(--chip)}
 .hit .ico{width:30px;height:30px;border-radius:8px}.hit .ico svg{width:17px;height:17px}
@@ -105,15 +96,16 @@ h1{font-size:2rem;line-height:1.1;margin:6px 2px 18px;font-weight:750;letter-spa
 </style>
 </head>
 <body>
-<div class="top"><a class="avatar" href="https://t.me/wish_adc" aria-label="Контакты"><img src="sig-wish-dark.png" alt="wish"></a></div>
-<main class="panel">
-<h1 class="brand">ХАЧО<i>и</i>ПУРИ</h1>
-<div class="rule"></div>
+<div class="top">
+  <span class="who" id="who"></span>
+  <a class="avatar" href="https://t.me/wish_adc" aria-label="Контакты">d.b</a>
+</div>
+<h1>Хачо и Пури</h1>
 
 <div class="sec">Карты</div>
 <div class="big">
-  <a class="bigc tea" href="chai.html"><span><div class="ttl">Чайная карта</div><div class="d">27.07.2026</div></span><span class="go">Открыть →</span></a>
-  <a class="bigc bar" href="bar.html"><span><div class="ttl">Барная карта</div><div class="d">05.10.2026</div></span><span class="go">Открыть →</span></a>
+  <a class="bigc tea" href="chai.html"><span><div class="k">Чайная</div><div class="d">обновлена 27.07.2026</div></span><span class="go"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+  <a class="bigc bar" href="bar.html"><span><div class="k">Барная</div><div class="d">обновлена 05.10.2026</div></span><span class="go"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
 </div>
 
 <div class="sec">Работа смены</div>
@@ -122,7 +114,6 @@ h1{font-size:2rem;line-height:1.1;margin:6px 2px 18px;font-weight:750;letter-spa
 <div class="sec">Склад</div>
 <div class="group" id="list2"></div>
 
-</main>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"></div>
 
@@ -159,6 +150,7 @@ var CH='<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
 function row(i){return '<a class="row" href="'+i.h+'"><span class="ico" style="background:var('+i.c+')"><svg viewBox="0 0 24 24">'+IC[i.k]+'</svg></span><span class="txt"><div class="t">'+i.t+'</div><div class="s">'+i.s+'</div></span>'+(i.tag?'<span class="tag">'+i.tag+'</span>':'')+CH+'</a>';}
 document.getElementById('list').innerHTML=ITEMS.filter(function(i){return i.g==1}).map(row).join('');
 document.getElementById('list2').innerHTML=ITEMS.filter(function(i){return i.g==2}).map(row).join('');
+var d=new Date(),h=d.getHours();document.getElementById('who').textContent=(h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер');
 
 var ALL=[{k:'tea',t:'Чайная карта',h:'chai.html',c:'--ic-tea'},{k:'bar',t:'Барная карта',h:'bar.html',c:'--ic-bar'}].concat(ITEMS);
 var sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim'),q=document.getElementById('q'),go=document.getElementById('go');
