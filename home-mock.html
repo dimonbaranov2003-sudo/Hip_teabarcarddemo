@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#E6DACF">
 <title>Хачо и Пури — макет главной</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script id="nav-early">
 (function(){
   // Вид перехода (?nav=push|fade|old) и настоящий «наезд страницы» там, где браузер умеет (iOS 18.2+, Chrome): работает без шторки.
@@ -47,16 +48,19 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 html,body{margin:0;color:var(--ink);font-family:var(--nf);-webkit-text-size-adjust:100%}
-body{min-height:100dvh;padding:0 16px calc(104px + env(safe-area-inset-bottom));}
-.top{display:flex;align-items:center;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 2px 6px}
+body{min-height:100dvh;padding:0 14px calc(104px + env(safe-area-inset-bottom));}
+.top{display:flex;justify-content:center;padding:calc(22px + env(safe-area-inset-top)) 0 12px}
+.panel{background:rgba(255,251,246,.62);border:1px solid var(--line);border-radius:10px;padding:18px 14px 8px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.brand{margin:0;text-align:center;font:800 1.7rem/1 'Manrope',var(--nf);letter-spacing:.08em;color:#5A4636;display:flex;justify-content:center;align-items:baseline;gap:.4em}
+.brand i{font:600 .8rem 'Manrope',var(--nf);letter-spacing:0;color:var(--accent);font-style:normal}
+.rule{height:1px;background:var(--line);margin:16px 0 4px}
 .top .who{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
-.avatar{display:block;line-height:0}.avatar img{height:30px;width:auto}
-.logo{filter:brightness(0) invert(.27) sepia(.55) saturate(1.5);display:block;height:64px;width:auto;margin:10px 2px 6px}
+.avatar{display:block;line-height:0}.avatar img{height:34px;width:auto}
 h1{font-size:2rem;line-height:1.1;margin:6px 2px 18px;font-weight:750;letter-spacing:-.02em}
-.sec{font-size:.74rem;font-weight:600;color:#6B5342;text-transform:uppercase;letter-spacing:.07em;margin:22px 6px 8px}
-.group{background:var(--surface);border-radius:10px;overflow:hidden;border:1px solid var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.row{display:flex;align-items:center;gap:13px;padding:11px 14px;text-decoration:none;color:inherit;position:relative;transition:background .15s}
-.row+.row::before{content:"";position:absolute;left:63px;right:0;top:0;height:1px;background:var(--line)}
+.sec{font-size:.72rem;margin-left:2px!important;font-weight:600;color:#6B5342;text-transform:uppercase;letter-spacing:.07em;margin:22px 6px 8px}
+.group{margin:0 -14px}
+.row{display:flex;align-items:center;gap:13px;padding:10px 14px;text-decoration:none;color:inherit;position:relative;transition:background .15s}
+.row+.row::before{content:"";position:absolute;left:63px;right:14px;top:0;height:1px;background:var(--line)}
 .row:active{background:var(--chip)}
 .ico{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--accent);box-shadow:inset 0 0 0 1px rgba(222,180,120,.28)}
 .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -65,10 +69,11 @@ h1{font-size:2rem;line-height:1.1;margin:6px 2px 18px;font-weight:750;letter-spa
 .s{font-size:.8rem;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--chip);color:var(--accent)}
 .chev{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-.bigc{border-radius:10px;padding:12px 16px;min-height:94px;display:flex;align-items:center;justify-content:space-between;text-decoration:none;position:relative;overflow:hidden;margin-bottom:10px;border:1px solid var(--line)}
+.bigc{border-radius:10px;padding:12px 16px;min-height:84px;display:flex;align-items:center;justify-content:space-between;text-decoration:none;position:relative;overflow:hidden;margin-bottom:10px;border:1px solid var(--line)}
 .bigc.tea{background:linear-gradient(rgba(244,236,223,.37),rgba(244,236,223,.37)),url("bg-chai.jpg") center/cover;background-color:#F4ECDF;color:#332C2C}
 .bigc.bar{background:linear-gradient(rgba(54,49,45,.84),rgba(54,49,45,.84)),url("bg-bar.jpg") center/cover;background-color:#3B3632;color:#F4ECDF;border-color:rgba(222,180,120,.28)}
-.bigc .lg{height:34px;width:auto;max-width:62%;display:block}
+.bigc .ttl{font:800 1.3rem/1.1 'Manrope',var(--nf);letter-spacing:.03em;text-transform:uppercase}
+.bigc.bar .ttl{color:#F4ECDF;text-shadow:1.5px 1.5px 0 rgba(200,138,78,.55)}
 .bigc .d{font-size:.78rem;margin-top:6px;opacity:.75}
 .bigc.bar .d{color:#C88A4E;opacity:1}
 .bigc .go{flex:none;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
@@ -100,16 +105,15 @@ h1{font-size:2rem;line-height:1.1;margin:6px 2px 18px;font-weight:750;letter-spa
 </style>
 </head>
 <body>
-<div class="top">
-  <span class="who" id="who"></span>
-  <a class="avatar" href="https://t.me/wish_adc" aria-label="Контакты"><img src="sig-wish-dark.png" alt="wish"></a>
-</div>
-<img class="logo" src="logo-hacho-puri-light.png" alt="Хачо и Пури">
+<div class="top"><a class="avatar" href="https://t.me/wish_adc" aria-label="Контакты"><img src="sig-wish-dark.png" alt="wish"></a></div>
+<main class="panel">
+<h1 class="brand">ХАЧО<i>и</i>ПУРИ</h1>
+<div class="rule"></div>
 
 <div class="sec">Карты</div>
 <div class="big">
-  <a class="bigc tea" href="chai.html"><span><img class="lg" src="logo-chai-wide.png" alt="Чайная карта"><div class="d">27.07.2026</div></span><span class="go">Открыть →</span></a>
-  <a class="bigc bar" href="bar.html"><span><img class="lg" src="logo-bar-wide-light.png" alt="Барная карта"><div class="d">05.10.2026</div></span><span class="go">Открыть →</span></a>
+  <a class="bigc tea" href="chai.html"><span><div class="ttl">Чайная карта</div><div class="d">27.07.2026</div></span><span class="go">Открыть →</span></a>
+  <a class="bigc bar" href="bar.html"><span><div class="ttl">Барная карта</div><div class="d">05.10.2026</div></span><span class="go">Открыть →</span></a>
 </div>
 
 <div class="sec">Работа смены</div>
@@ -118,6 +122,7 @@ h1{font-size:2rem;line-height:1.1;margin:6px 2px 18px;font-weight:750;letter-spa
 <div class="sec">Склад</div>
 <div class="group" id="list2"></div>
 
+</main>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"></div>
 
@@ -154,7 +159,6 @@ var CH='<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
 function row(i){return '<a class="row" href="'+i.h+'"><span class="ico" style="background:var('+i.c+')"><svg viewBox="0 0 24 24">'+IC[i.k]+'</svg></span><span class="txt"><div class="t">'+i.t+'</div><div class="s">'+i.s+'</div></span>'+(i.tag?'<span class="tag">'+i.tag+'</span>':'')+CH+'</a>';}
 document.getElementById('list').innerHTML=ITEMS.filter(function(i){return i.g==1}).map(row).join('');
 document.getElementById('list2').innerHTML=ITEMS.filter(function(i){return i.g==2}).map(row).join('');
-var d=new Date(),h=d.getHours();document.getElementById('who').textContent=(h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер');
 
 var ALL=[{k:'tea',t:'Чайная карта',h:'chai.html',c:'--ic-tea'},{k:'bar',t:'Барная карта',h:'bar.html',c:'--ic-bar'}].concat(ITEMS);
 var sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim'),q=document.getElementById('q'),go=document.getElementById('go');
