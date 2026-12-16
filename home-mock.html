@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EFE8DF">
+<meta name="theme-color" content="#E6DACF">
 <title>Хачо и Пури — макет главной</title>
 <script id="nav-early">
 (function(){
@@ -37,46 +37,47 @@
 </style>
 <style>
 :root{
-  --bg:#EFE8DF; --surface:#FBF8F3; --ink:#2B2622; --muted:#8A7D70; --line:rgba(60,45,30,.10);
-  --accent:#C88A4E; --accent-ink:#fff; --chip:rgba(200,138,78,.14);
-  --ic-bar:#3B3632; --ic-tea:#7C8B5E; --ic-inv:#B07A4A; --ic-stock:#5F7C8A; --ic-shift:#8A6A8F; --ic-clean:#6E8F7E; --ic-kit:#C0694B; --ic-ban:#9A5B5B;
+  --bg:#E6DACF; --surface:rgba(255,251,246,.62); --ink:#332C2C; --muted:#6D6262; --line:rgba(112,82,58,.26);
+  --accent:#C88A4E; --accent-ink:#fff; --chip:rgba(200,138,78,.16);
+  --graphite:#3B3632; --gold:#DEB478;
+  --ic-bar:#3B3632; --ic-tea:#3B3632; --ic-inv:#3B3632; --ic-stock:#3B3632; --ic-shift:#3B3632; --ic-clean:#3B3632; --ic-kit:#3B3632; --ic-ban:#3B3632;
   --nf:ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",Arial,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#1F1C1A; --surface:#2A2623; --ink:#F1EAE0; --muted:#9C8F82; --line:rgba(255,240,220,.09); --chip:rgba(200,138,78,.20);
-}}
-:root[data-theme="dark"]{--bg:#1F1C1A; --surface:#2A2623; --ink:#F1EAE0; --muted:#9C8F82; --line:rgba(255,240,220,.09); --chip:rgba(200,138,78,.20);}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("bg-autumn.jpg") center top / cover no-repeat}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--nf);-webkit-text-size-adjust:100%}
+html{background:var(--bg)}
+html,body{margin:0;color:var(--ink);font-family:var(--nf);-webkit-text-size-adjust:100%}
 body{min-height:100dvh;padding:0 16px calc(104px + env(safe-area-inset-bottom));}
 .top{display:flex;align-items:center;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 2px 6px}
 .top .who{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--ic-bar);color:#E8C48E;display:grid;place-items:center;font-weight:700;font-size:.8rem;border:0;font-family:var(--nf)}
+.avatar{display:block;line-height:0}.avatar img{height:30px;width:auto}
+.logo{filter:brightness(0) invert(.27) sepia(.55) saturate(1.5);display:block;height:64px;width:auto;margin:10px 2px 6px}
 h1{font-size:2rem;line-height:1.1;margin:6px 2px 18px;font-weight:750;letter-spacing:-.02em}
-.sec{font-size:.74rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:22px 6px 8px}
-.group{background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.sec{font-size:.74rem;font-weight:600;color:#6B5342;text-transform:uppercase;letter-spacing:.07em;margin:22px 6px 8px}
+.group{background:var(--surface);border-radius:10px;overflow:hidden;border:1px solid var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .row{display:flex;align-items:center;gap:13px;padding:11px 14px;text-decoration:none;color:inherit;position:relative;transition:background .15s}
-.row+.row::before{content:"";position:absolute;left:62px;right:0;top:0;height:1px;background:var(--line)}
+.row+.row::before{content:"";position:absolute;left:63px;right:0;top:0;height:1px;background:var(--line)}
 .row:active{background:var(--chip)}
-.ico{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.ico{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--accent);box-shadow:inset 0 0 0 1px rgba(222,180,120,.28)}
 .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .txt{flex:1;min-width:0}
 .t{font-size:1rem;font-weight:600;line-height:1.25}
 .s{font-size:.8rem;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--chip);color:var(--accent)}
 .chev{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.bigc{border-radius:18px;padding:14px 14px 12px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:#fff;position:relative;overflow:hidden}
-.bigc.tea{background:linear-gradient(160deg,#8C9A6B,#66744A)}
-.bigc.bar{background:linear-gradient(160deg,#4A433D,#2E2A27)}
-.bigc .k{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
-.bigc .d{font-size:.78rem;opacity:.78}
-.bigc .go{align-self:flex-end;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
-.bigc .go svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bigc{border-radius:10px;padding:12px 16px;min-height:94px;display:flex;align-items:center;justify-content:space-between;text-decoration:none;position:relative;overflow:hidden;margin-bottom:10px;border:1px solid var(--line)}
+.bigc.tea{background:linear-gradient(rgba(244,236,223,.37),rgba(244,236,223,.37)),url("bg-chai.jpg") center/cover;background-color:#F4ECDF;color:#332C2C}
+.bigc.bar{background:linear-gradient(rgba(54,49,45,.84),rgba(54,49,45,.84)),url("bg-bar.jpg") center/cover;background-color:#3B3632;color:#F4ECDF;border-color:rgba(222,180,120,.28)}
+.bigc .lg{height:34px;width:auto;max-width:62%;display:block}
+.bigc .d{font-size:.78rem;margin-top:6px;opacity:.75}
+.bigc.bar .d{color:#C88A4E;opacity:1}
+.bigc .go{flex:none;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.bigc.bar .go{color:#C88A4E}
+.big{display:block}
 /* нижняя строка — как поле ввода в Claude */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 62%,transparent);z-index:20}
-.composer{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:26px;padding:6px 6px 6px 8px;box-shadow:0 0 0 1px var(--line),0 6px 24px rgba(40,25,10,.12)}
-.cbtn{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--chip);color:var(--accent);display:grid;place-items:center;cursor:pointer}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(230,218,207,.92) 55%,transparent);z-index:20}
+.composer{display:flex;align-items:center;gap:8px;background:#F4ECDF;border-radius:26px;padding:6px 6px 6px 8px;border:1.5px solid rgba(200,138,78,.55);box-shadow:0 6px 24px rgba(40,25,10,.14)}
+.cbtn{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--graphite);color:var(--gold);display:grid;place-items:center;cursor:pointer}
 .cbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .composer input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 1rem var(--nf);padding:8px 4px}
 .composer input::placeholder{color:var(--muted)}
@@ -85,7 +86,7 @@ h1{font-size:2rem;line-height:1.1;margin:6px 2px 18px;font-weight:750;letter-spa
 /* лист поверх: поиск и быстрый переход */
 .scrim{position:fixed;inset:0;background:rgba(20,12,4,.38);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--surface);border-radius:22px;box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(20,10,0,.28);padding:8px;z-index:40;transform:translateY(24px) scale(.98);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.22,.9,.28,1),opacity .2s;max-height:56dvh;overflow:auto}
+.sheet{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));background:#F4ECDF;border-radius:22px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(20,10,0,.28);padding:8px;z-index:40;transform:translateY(24px) scale(.98);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.22,.9,.28,1),opacity .2s;max-height:56dvh;overflow:auto}
 .sheet.on{transform:none;opacity:1;pointer-events:auto}
 .sheet .h{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;padding:8px 10px 4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 8px 10px}
@@ -101,14 +102,14 @@ h1{font-size:2rem;line-height:1.1;margin:6px 2px 18px;font-weight:750;letter-spa
 <body>
 <div class="top">
   <span class="who" id="who"></span>
-  <a class="avatar" href="https://t.me/wish_adc" aria-label="Контакты">d.b</a>
+  <a class="avatar" href="https://t.me/wish_adc" aria-label="Контакты"><img src="sig-wish-dark.png" alt="wish"></a>
 </div>
-<h1>Хачо и Пури</h1>
+<img class="logo" src="logo-hacho-puri-light.png" alt="Хачо и Пури">
 
 <div class="sec">Карты</div>
 <div class="big">
-  <a class="bigc tea" href="chai.html"><span><div class="k">Чайная</div><div class="d">обновлена 27.07.2026</div></span><span class="go"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
-  <a class="bigc bar" href="bar.html"><span><div class="k">Барная</div><div class="d">обновлена 05.10.2026</div></span><span class="go"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+  <a class="bigc tea" href="chai.html"><span><img class="lg" src="logo-chai-wide.png" alt="Чайная карта"><div class="d">27.07.2026</div></span><span class="go">Открыть →</span></a>
+  <a class="bigc bar" href="bar.html"><span><img class="lg" src="logo-bar-wide-light.png" alt="Барная карта"><div class="d">05.10.2026</div></span><span class="go">Открыть →</span></a>
 </div>
 
 <div class="sec">Работа смены</div>
