@@ -679,40 +679,36 @@
 </style>
 <script id="nav-early">
 (function(){
-  // Вид перехода (?nav=push|fade|old) и настоящий «наезд страницы» там, где браузер умеет (iOS 18.2+, Chrome): работает без шторки.
+  // Вид перехода: push (по умолчанию) — страница уезжает влево, следующая въезжает справа; fade — затемнение; old — прежний медленный.
   var mode='push';
   try{ var k='hip:nav:'+(location.pathname.split('/')[1]||''); var q=/[?&]nav=(push|fade|old)\b/.exec(location.search); if(q) localStorage.setItem(k,q[1]); mode=localStorage.getItem(k)||'push'; }catch(e){}
   if(mode!=='push'&&mode!=='fade'&&mode!=='old') mode='push';
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var vt=mode==='push'&&!rm&&('onpagereveal' in window);
-  window.__navMode=mode; window.__navVT=vt;
-  if('onpagereveal' in window){
-    addEventListener('pagereveal',function(e){ if(!e.viewTransition) return; if(!vt){ e.viewTransition.skipTransition(); e.viewTransition.finished.catch(function(){}); e.viewTransition.ready.catch(function(){}); e.viewTransition.updateCallbackDone.catch(function(){}); return; } var d='fwd'; try{ d=sessionStorage.getItem('navdir')||'fwd'; sessionStorage.removeItem('navdir'); }catch(x){} document.documentElement.setAttribute('data-nav-dir',d); });
-    addEventListener('pageswap',function(e){ if(e.viewTransition&&!vt){ e.viewTransition.skipTransition(); e.viewTransition.finished.catch(function(){}); e.viewTransition.ready.catch(function(){}); } });
+  window.__navMode=mode; window.__navVT=false;
+  var de=document.documentElement;
+  if(mode==='push'&&!rm){
+    try{
+      var f=sessionStorage.getItem('navfade');
+      if(f){
+        var pp=String(f).split('|'); sessionStorage.removeItem('navfade');
+        if(Date.now()-(parseInt(pp[1],10)||0)<15000){ window.__navIn=(pp[0]==='home')?-1:1; de.classList.add('nv-pre'); setTimeout(function(){ de.classList.remove('nv-pre'); },2500); }
+      }
+    }catch(e){}
+    document.addEventListener('DOMContentLoaded',function(){
+      var d=window.__navIn; if(!d||!document.body||!document.body.animate){ de.classList.remove('nv-pre'); return; }
+      document.body.animate([{transform:'translateX('+(d*60)+'%)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.85,.25,1)',fill:'backwards'});
+      de.classList.remove('nv-pre');
+    });
   }
 })();
 </script>
-<style id="nav-vt">
-@media (prefers-reduced-motion: no-preference){
-  @view-transition{navigation:auto}
-  ::view-transition-group(root){animation-duration:.46s; animation-timing-function:cubic-bezier(.22,.9,.28,1);}
-  ::view-transition-old(root),::view-transition-new(root){animation-duration:.46s; animation-timing-function:cubic-bezier(.22,.9,.28,1); animation-fill-mode:both; mix-blend-mode:normal;}
-  ::view-transition-old(root){animation-name:nvOutL; z-index:1;}
-  ::view-transition-new(root){animation-name:nvInR; z-index:2;}
-  html[data-nav-dir="back"]::view-transition-old(root){animation-name:nvOutR; z-index:3;}
-  html[data-nav-dir="back"]::view-transition-new(root){animation-name:nvInL; z-index:1;}
-  @keyframes nvOutL{to{transform:translateX(-28%); filter:brightness(.78);}}
-  @keyframes nvInR{from{transform:translateX(100%);}}
-  @keyframes nvOutR{to{transform:translateX(100%);}}
-  @keyframes nvInL{from{transform:translateX(-28%); filter:brightness(.78);}}
-}
-</style>
+<style id="nav-vt">html.nv-pre body{opacity:0}</style>
 <style id="ui2">
 /* ui2: единый новый стиль (светлая/тёмная тема по системе). Переопределяет переменные страницы. */
 :root{
   --bg:#EFE8DF; --surface:#FBF8F3; --surface-2:#F3ECE2; --ink:#2B2622; --muted:#7A6D61;
   --line:rgba(60,45,30,.16); --row-line:rgba(60,45,30,.10); --row:rgba(60,45,30,.035); --field:rgba(60,45,30,.06);
-  --accent:#BE7F43; --accent-ink:#8A5426; --accent-line:rgba(190,127,67,.35);
+  --accent:#A6652B; --accent-ink:#7A4A1E; --accent-line:rgba(166,101,43,.35);
   --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
   color-scheme:light;
 }
@@ -725,6 +721,20 @@
 html,body{background:var(--bg)!important;background-image:none!important;color:var(--ink)}
 html::before,body::before{background-image:none!important}
 h1.brand-title{font:800 20px/30px 'Manrope',var(--nf)!important;text-transform:uppercase;letter-spacing:.02em!important;color:var(--ink)!important;margin:0}
+/* тёмные «зашитые» поверхности → переменные темы */
+.sh-pop,.sh-pop-n{background:var(--surface)!important}
+.sh-pop{box-shadow:0 14px 34px -10px rgba(40,25,10,.35)}
+.sp-top{background:color-mix(in srgb, var(--bg) 92%, transparent)!important}
+.sp-dock{background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 45%)!important}
+/* цвета статусов: в светлой теме темнее, чтобы читались */
+@media (prefers-color-scheme:light){
+  .sh-d.we span,.sh-wd span.we,.sh-cell.we .sh-cd{color:#C0553A!important}
+  .sh-nh button.ask,.cl-tag,.cl-reset.ask,.kt-msg.err,.kt-pl.bad span,.kt-pl.bad b,.warn,.bq-btn.dng{color:#B3452F!important}
+  .kt-li .t em,.kt-pl span small,.kt-pl.warn b,.iv-df,.tk-pm.off{color:#8A6212!important}
+}
+
+.badge:not(.season){color:color-mix(in srgb, var(--ink) 88%, var(--dot, var(--ink)))!important}
+@media (prefers-color-scheme:light){.badge:not(.season){background:color-mix(in srgb, var(--dot, #999) 16%, transparent)!important}}
 </style>
 </head>
 <body>
@@ -1554,30 +1564,13 @@ h1.brand-title{font:800 20px/30px 'Manrope',var(--nf)!important;text-transform:u
   // чуть уезжает в противоположную сторону и темнеет. dir: 1 — лист едет справа, -1 — слева.
   var SLIDE_MS = MODE === 'old' ? 520 : (MODE === 'fade' ? 260 : 460), EASE = MODE === 'old' ? 'cubic-bezier(.32,.08,.24,1)' : 'cubic-bezier(.22,.9,.28,1)';
   function slideOut(to, dir, done){
-    var v = makeVeil(to), st = v.style, b = document.body;
-    v.classList.add('nav-sheet');
-    st.pointerEvents = 'auto';
-    if(MODE === 'fade'){
-      st.opacity = '0'; void v.offsetHeight;
-      st.transition = 'opacity ' + SLIDE_MS + 'ms ease';
-      requestAnimationFrame(function(){ st.opacity = '1'; });
-      setTimeout(done, SLIDE_MS + 30);
-      return;
-    }
-    st.opacity = '1';
-    st.transform = 'translateX(' + (dir * 100) + '%)';
-    st.boxShadow = (dir > 0 ? '-14px' : '14px') + ' 0 36px rgba(0,0,0,.18)';
-    b.style.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE + ', filter ' + SLIDE_MS + 'ms ease';
-    void v.offsetHeight;
-    st.transition = 'transform ' + SLIDE_MS + 'ms ' + EASE;
-    requestAnimationFrame(function(){
-      st.transform = 'translateX(0)';
-      b.style.transform = 'translateX(' + (-dir * 28) + '%)'; b.style.filter = 'brightness(.8)';
-    });
-    setTimeout(done, SLIDE_MS + 40);
+    var b = document.body;
+    try{ b.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX('+(-dir*30)+'%)',opacity:0}],{duration:240,easing:'cubic-bezier(.3,0,.8,.55)',fill:'forwards'}); }catch(e){}
+    setTimeout(done, 245);
   }
   function resetBody(){
-    var bd = document.body; bd.style.transition = 'none'; bd.style.transform = ''; bd.style.filter = '';
+    var bd = document.body; try{ bd.getAnimations().forEach(function(a){ a.cancel(); }); }catch(e){}
+    bd.style.transition = 'none'; bd.style.transform = ''; bd.style.filter = ''; bd.style.opacity = '';
     void bd.offsetHeight; bd.style.transition = '';
   }
 
