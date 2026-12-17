@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="ХиП Бар"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
-<meta content="#F4ECDF" name="theme-color"/>
+<meta name="theme-color" content="#EFE8DF" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#1F1C1A" media="(prefers-color-scheme: dark)"/>
 <title>Чайная карта · 2026</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&amp;family=Manrope:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
@@ -605,6 +606,34 @@
   @keyframes nvInL{from{transform:translateX(-28%); filter:brightness(.78);}}
 }
 </style>
+<style id="ui2">
+/* ui2: единый новый стиль (светлая/тёмная тема по системе). Переопределяет переменные страницы. */
+:root{
+  --bg:#EFE8DF; --surface:#FBF8F3; --surface-2:#F3ECE2; --ink:#2B2622; --muted:#7A6D61;
+  --line:rgba(60,45,30,.16); --row-line:rgba(60,45,30,.10); --row:rgba(60,45,30,.035); --field:rgba(60,45,30,.06);
+  --accent:#BE7F43; --accent-ink:#8A5426; --accent-line:rgba(190,127,67,.35);
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1F1C1A; --surface:#2A2623; --surface-2:#332E2A; --ink:#F1EAE0; --muted:#A89C90;
+  --line:rgba(222,180,120,.22); --row-line:rgba(255,240,220,.10); --row:rgba(255,240,220,.04); --field:rgba(244,236,223,.07);
+  --accent:#D6A56D; --accent-ink:#EDCFA3; --accent-line:rgba(214,165,109,.35);
+  color-scheme:dark;
+}}
+html,body{background:var(--bg)!important;background-image:none!important;color:var(--ink)}
+html::before,body::before{background-image:none!important}
+h1.brand-title{font:800 20px/30px 'Manrope',var(--nf)!important;text-transform:uppercase;letter-spacing:.02em!important;color:var(--ink)!important;margin:0}
+:root{--row:var(--surface);--row-line:var(--line);--field:var(--row)}
+details.card,.item,.group{background:var(--surface)!important}
+@media (prefers-color-scheme:dark){.pill:not(.on){background:var(--surface-2)}}
+.pill{color:var(--ink)}
+.pill.on{color:var(--bg)}
+#search,#ingSearch,.search input{background:var(--surface)!important;color:var(--ink)!important}
+.pills .pill{background:var(--field)!important;box-shadow:inset 0 0 0 1px var(--line)!important;color:var(--ink)!important}
+.pills .pill.on{background:var(--accent)!important;box-shadow:none!important;color:#fff!important}
+@media (prefers-color-scheme:dark){.pills .pill.on{color:#2A1E10!important}}
+</style>
 </head>
 <body>
 <script>
@@ -633,7 +662,7 @@
 <header class="topbar">
 <div class="brand">
 <a class="back-btn" id="backBtn" href="index.html" data-nav="home" aria-label="В меню"><svg viewBox="0 0 11 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9.5l7.5 8"/></svg></a>
-<h1><img alt="Чайная карта" class="brand-logo" src="logo-chai-wide.png"/></h1>
+<h1 class="brand-title">Чайная карта</h1>
 <nav class="nav-row" aria-label="Переход между картами">
 <a class="nav-link" href="bar.html" data-nav="bar" aria-label="Барная карта"><span class="nav-logo" role="img" aria-label="Барная карта"></span><span class="nav-arr">→</span></a>
 </nav>
@@ -1407,11 +1436,7 @@
     fastCss.textContent = 'html.nav-fast .tagline, html.nav-fast .pills, html.nav-fast main, html.nav-fast footer, html.nav-fast .nav-row, html.nav-fast .search-row, html.nav-fast #count, html.nav-fast #scroll-area, html.nav-fast .wrap{transition-duration:.36s !important; transition-delay:0s !important;}';
     document.head.appendChild(fastCss);
   }
-  var SKINS = {
-    chai: { bg:'#F4ECDF', img:'bg-chai.jpg', tint:'rgba(244,236,223,0.37)', size:'460px auto', theme:'#F4ECDF' },
-    bar:  { bg:'#3B3632', img:'bg-bar.jpg',  tint:'rgba(54,49,45,0.84)',    size:'420px auto', theme:'#3B3632' },
-    home: { bg:'#E6DACF', img:'bg-autumn.jpg', tint:'rgba(230,218,207,0)', size:'cover', theme:'#E6DACF' }
-  };
+  var SKINS = (function(){ var bg=(getComputedStyle(document.documentElement).getPropertyValue('--bg')||'').trim()||'#EFE8DF'; var o={}; ['chai','bar','inventory','invbar','stock','clean','kitchen','shifts','banquet','home'].forEach(function(k){ o[k]={bg:bg,img:'',tint:'',size:'',theme:bg}; }); return o; })();
   var root = document.documentElement;
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   var ownTheme = themeMeta ? themeMeta.getAttribute('content') : null;
