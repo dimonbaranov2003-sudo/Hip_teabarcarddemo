@@ -578,13 +578,31 @@
 </style>
 <script id="nav-early">
 (function(){
-  // Вид перехода: push (по умолчанию) — страница уезжает влево, следующая въезжает справа; fade — затемнение; old — прежний медленный.
+  // Переход как в Telegram: новая страница въезжает справа поверх, прежняя уходит влево и темнеет; назад — наоборот.
   var mode='push';
   try{ var k='hip:nav:'+(location.pathname.split('/')[1]||''); var q=/[?&]nav=(push|fade|old)\b/.exec(location.search); if(q) localStorage.setItem(k,q[1]); mode=localStorage.getItem(k)||'push'; }catch(e){}
   if(mode!=='push'&&mode!=='fade'&&mode!=='old') mode='push';
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.__navMode=mode; window.__navVT=false;
-  var de=document.documentElement;
+  var de=document.documentElement, E='cubic-bezier(.32,.72,0,1)', SH='-14px 0 36px rgba(0,0,0,.30)';
+  function clean(){
+    try{ document.querySelectorAll('.nv-fx').forEach(function(n){ if(n.parentNode) n.parentNode.removeChild(n); }); }catch(e){}
+    var b=document.body; if(b){ b.style.position=''; b.style.zIndex=''; b.style.minHeight=''; b.style.boxShadow=''; }
+    de.classList.remove('nv-pre');
+  }
+  window.__nvClean=clean;
+  window.__nvArrive=function(d){
+    var b=document.body; if(!b||!b.animate||rm){ de.classList.remove('nv-pre'); return; }
+    var dim=document.createElement('div'); dim.className='nv-fx';
+    dim.style.cssText='position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;z-index:'+(d>0?'-1':'2147483000');
+    de.appendChild(dim);
+    var ms=400, kf, dk;
+    if(d>0){ b.style.position='relative'; b.style.zIndex='1'; b.style.minHeight='100vh'; b.style.boxShadow=SH; kf=[{transform:'translateX(100%)'},{transform:'translateX(0)'}]; dk=[{opacity:.22},{opacity:0}]; }
+    else { kf=[{transform:'translateX(-28%)'},{transform:'translateX(0)'}]; dk=[{opacity:.22},{opacity:0}]; }
+    var a=b.animate(kf,{duration:ms,easing:E,fill:'backwards'}); dim.animate(dk,{duration:ms,easing:E,fill:'both'});
+    de.classList.remove('nv-pre');
+    setTimeout(clean,ms+60);
+  };
   if(mode==='push'&&!rm){
     try{
       var f=sessionStorage.getItem('navfade');
@@ -593,27 +611,13 @@
         if(Date.now()-(parseInt(pp[1],10)||0)<15000){ window.__navIn=(pp[0]==='home')?-1:1; de.classList.add('nv-pre'); setTimeout(function(){ de.classList.remove('nv-pre'); },2500); }
       }
     }catch(e){}
-    document.addEventListener('DOMContentLoaded',function(){
-      var d=window.__navIn; if(!d||!document.body||!document.body.animate){ de.classList.remove('nv-pre'); return; }
-      document.body.animate([{transform:'translateX('+(d*60)+'%)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.85,.25,1)',fill:'backwards'});
-      de.classList.remove('nv-pre');
+    document.addEventListener('DOMContentLoaded',function(){ var d=window.__navIn; if(!d){ de.classList.remove('nv-pre'); return; } window.__navIn=0; window.__nvArrive(d); });
+    // страницу вернули из кэша кнопкой «назад»: тот же въезд
+    window.addEventListener('pageshow',function(e){
+      if(!e.persisted) return; var d=0;
+      try{ var f=sessionStorage.getItem('navfade'); if(f){ var p=String(f).split('|'); if(Date.now()-(parseInt(p[1],10)||0)<15000) d=(p[0]==='home')?-1:1; } }catch(er){}
+      if(d) setTimeout(function(){ window.__nvArrive(d); },0);
     });
-  }
-  // --- Переход как в Telegram: настоящая страница-получатель заранее грузится в невидимом фрейме и въезжает поверх ---
-  window.__nvMake=function(href){
-    var f=document.createElement('iframe'); f.src=href; f.setAttribute('aria-hidden','true'); f.tabIndex=-1; f.setAttribute('tabindex','-1');
-    f.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;border:0;margin:0;background:var(--bg,#EFE8DF);pointer-events:none;visibility:hidden;opacity:0;z-index:-1;color-scheme:light dark';
-    var o={href:href,frame:f,loaded:false,cbs:[]}; f.addEventListener('load',function(){ o.loaded=true; o.cbs.splice(0).forEach(function(c){ c(); }); });
-    (document.body||document.documentElement).appendChild(f); return o;
-  };
-  if(mode==='push'&&!rm){
-    document.addEventListener('pointerdown',function(e){
-      var a=e.target&&e.target.closest?e.target.closest('a[data-nav]'):null; if(!a) return;
-      var h=a.getAttribute('href'); if(!h||/^(https?:|#|mailto:|tel:)/.test(h)) return;
-      var p=window.__nvPre; if(p&&p.href===h) return; if(p&&p.frame.parentNode) p.frame.parentNode.removeChild(p.frame);
-      var o=window.__nvPre=window.__nvMake(h);
-      setTimeout(function(){ if(window.__nvPre===o){ window.__nvPre=null; if(o.frame.parentNode) o.frame.parentNode.removeChild(o.frame); } },6000);
-    },{passive:true,capture:true});
   }
 })();
 </script>
@@ -1511,7 +1515,7 @@ details.card,.item,.group{background:var(--surface)!important}
     fastCss.textContent = 'html.nav-fast .tagline, html.nav-fast .pills, html.nav-fast main, html.nav-fast footer, html.nav-fast .nav-row, html.nav-fast .search-row, html.nav-fast #count, html.nav-fast #scroll-area, html.nav-fast .wrap{transition-duration:.36s !important; transition-delay:0s !important;}';
     document.head.appendChild(fastCss);
   }
-  var SKINS = (function(){ var bg=(getComputedStyle(document.documentElement).getPropertyValue('--bg')||'').trim()||'#EFE8DF'; var o={}; ['chai','bar','inventory','invbar','stock','clean','kitchen','stoplist','shifts','banquet','home'].forEach(function(k){ o[k]={bg:bg,img:'',tint:'',size:'',theme:bg}; }); return o; })();
+  var SKINS = (function(){ var bg=(getComputedStyle(document.documentElement).getPropertyValue('--bg')||'').trim()||'#EFE8DF'; var o={}; ['chai','bar','inventory','invbar','stock','clean','kitchen','shifts','banquet','home'].forEach(function(k){ o[k]={bg:bg,img:'',tint:'',size:'',theme:bg}; }); return o; })();
   var root = document.documentElement;
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   var ownTheme = themeMeta ? themeMeta.getAttribute('content') : null;
@@ -1548,43 +1552,26 @@ details.card,.item,.group{background:var(--surface)!important}
   // Поверх страницы въезжает «лист» с цветом и узором целевой страницы, а сама страница
   // чуть уезжает в противоположную сторону и темнеет. dir: 1 — лист едет справа, -1 — слева.
   var SLIDE_MS = MODE === 'old' ? 520 : (MODE === 'fade' ? 260 : 460), EASE = MODE === 'old' ? 'cubic-bezier(.32,.08,.24,1)' : 'cubic-bezier(.22,.9,.28,1)';
-  function nvClean(){
-    try{ document.querySelectorAll('.nv-fx').forEach(function(n){ if(n.parentNode) n.parentNode.removeChild(n); }); }catch(e){}
-    var b=document.body; if(b){ b.style.position=''; b.style.zIndex=''; b.style.minHeight=''; b.style.boxShadow=''; }
-  }
+  function nvClean(){ if(window.__nvClean) window.__nvClean(); }
   function slideOut(to, dir, done){
-    var b = document.body, fin = false, EASE_T = 'cubic-bezier(.32,.72,0,1)', MS = 400;
+    var b = document.body, de = document.documentElement, fin = false, E = 'cubic-bezier(.32,.72,0,1)';
     function end(){ if(fin) return; fin = true; done(); }
-    var a = document.querySelector('a[data-nav="'+to+'"]'), href = a && a.getAttribute('href');
-    if(!b.animate || !href || !window.__nvMake){ try{ b.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX('+(-dir*30)+'%)',opacity:0}],{duration:240,easing:'cubic-bezier(.3,0,.8,.55)',fill:'forwards'}); }catch(e){} setTimeout(end, 245); return; }
-    var pre = window.__nvPre, o = (pre && pre.href === href) ? pre : window.__nvMake(href); window.__nvPre = null;
-    try{ sessionStorage.removeItem('navfade'); }catch(e){}
-    var started = false;
-    function run(){
-      if(started) return; started = true;
-      var f = o.frame, dim = document.createElement('div'); dim.className = 'nv-fx'; f.className = 'nv-fx';
-      var sh = '-14px 0 36px rgba(0,0,0,.30)';
-      f.style.visibility = 'visible'; f.style.opacity = '1';
-      dim.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;';
-      if(dir > 0){
-        // вперёд: новая страница въезжает справа поверх, текущая уходит влево с параллаксом и темнеет
-        f.style.zIndex = '2147483001'; f.style.boxShadow = sh; dim.style.zIndex = '2147483000';
-        document.body.appendChild(dim); document.documentElement.appendChild(f);
-        f.animate([{transform:'translateX(100%)'},{transform:'translateX(0)'}],{duration:MS,easing:EASE_T,fill:'both'});
-        dim.animate([{opacity:0},{opacity:.22}],{duration:MS,easing:EASE_T,fill:'both'});
-        b.animate([{transform:'translateX(0)'},{transform:'translateX(-28%)'}],{duration:MS,easing:EASE_T,fill:'both'});
-      } else {
-        // назад: текущая уезжает вправо, под ней проявляется предыдущая страница
-        f.style.zIndex = '0'; dim.style.zIndex = '0'; dim.style.opacity = '.22';
-        document.documentElement.appendChild(f); document.documentElement.appendChild(dim);
-        b.style.position = 'relative'; b.style.zIndex = '1'; b.style.minHeight = '100vh'; b.style.boxShadow = sh;
-        f.animate([{transform:'translateX(-28%)'},{transform:'translateX(0)'}],{duration:MS,easing:EASE_T,fill:'both'});
-        dim.animate([{opacity:.22},{opacity:0}],{duration:MS,easing:EASE_T,fill:'both'});
-        b.animate([{transform:'translateX(0)'},{transform:'translateX(100%)'}],{duration:MS,easing:EASE_T,fill:'both'});
-      }
-      setTimeout(end, MS + 30);
+    if(!b.animate){ end(); return; }
+    var dim = document.createElement('div'); dim.className = 'nv-fx';
+    dim.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;z-index:' + (dir > 0 ? '2147483000' : '-1');
+    de.appendChild(dim);
+    if(dir > 0){
+      // вперёд: текущая страница уходит влево с параллаксом и темнеет
+      b.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-22%)',opacity:1,offset:.75},{transform:'translateX(-28%)',opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+      dim.animate([{opacity:0},{opacity:.22}],{duration:260,easing:'ease-out',fill:'forwards'});
+      setTimeout(end, 265);
+    } else {
+      // назад: текущая страница уезжает вправо с тенью, под ней темнеет и светлеет фон
+      b.style.position = 'relative'; b.style.zIndex = '1'; b.style.minHeight = '100vh'; b.style.boxShadow = '-14px 0 36px rgba(0,0,0,.30)';
+      b.animate([{transform:'translateX(0)'},{transform:'translateX(100%)'}],{duration:300,easing:E,fill:'forwards'});
+      dim.animate([{opacity:.22},{opacity:0}],{duration:300,easing:E,fill:'forwards'});
+      setTimeout(end, 305);
     }
-    if(o.loaded) run(); else { o.cbs.push(run); setTimeout(run, 800); }
   }
   function resetBody(){
     var bd = document.body; try{ bd.getAnimations().forEach(function(a){ a.cancel(); }); }catch(e){}
@@ -1719,8 +1706,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
 /* ux2: выбранный фильтр сам подъезжает в видимую часть строки */
 (function(){ document.addEventListener('click',function(e){ var p=e.target.closest&&e.target.closest('.pills .pill'); if(!p) return; setTimeout(function(){ try{ p.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }catch(x){} },40); }); })();
 </script>
-<script src="stopcore.js"></script>
-<script>if(window.HIPStop) HIPStop.auto('tea');</script>
 <script id="swipe">
 /* Свайпы: от левого края — «назад» (как в iOS/Telegram, для PWA и встроенных браузеров), по календарю — месяц */
 (function(){
@@ -1729,52 +1714,48 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
   var W=function(){ return window.innerWidth||390; };
   /* --- назад от левого края --- */
   if(back){
-    var href=back.getAttribute('href'), mode=0, sx=0, sy=0, t0=0, lx=0, o=null, fr=null, dim=null, b=document.body, busy=false;
-    var EASE='cubic-bezier(.32,.72,0,1)';
-    function abort(){ if(o&&o.frame&&o.frame.parentNode&&!busy){ o.frame.parentNode.removeChild(o.frame); } o=null; }
+    var href=back.getAttribute('href'), mode=0, sx=0, sy=0, t0=0, lx=0, dim=null, b=document.body, busy=false, raf=0, E='cubic-bezier(.32,.72,0,1)';
     document.addEventListener('touchstart',function(e){
       if(busy||e.touches.length!==1){ mode=0; return; }
       var t=e.touches[0]; if(t.clientX>22){ mode=0; return; }
-      if(document.querySelector('.stop-ov,.sh-pop.on,.dlg-ov')) { mode=0; return; }
+      if(document.querySelector('.stop-ov,.sh-pop.on,.dlg-ov')){ mode=0; return; }
       sx=t.clientX; sy=t.clientY; t0=Date.now(); lx=0; mode=1;
-      if(window.__nvMake&&!o){ o=(window.__nvPre&&window.__nvPre.href===href)?window.__nvPre:window.__nvMake(href); window.__nvPre=null; }
     },{passive:true});
     document.addEventListener('touchmove',function(e){
       if(!mode) return; var t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
       if(mode===1){
-        if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){ mode=0; abort(); return; }
-        if(dx>10&&dx>Math.abs(dy)*1.3) engage(); else return;
+        if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){ mode=0; return; }
+        if(dx>10&&dx>Math.abs(dy)*1.3){ engage(); sx+=10; dx-=10; } else return;
       }
-      if(mode===2){ if(e.cancelable) e.preventDefault(); lx=Math.max(0,dx); apply(lx); }
+      if(mode===2){ if(e.cancelable) e.preventDefault(); lx=Math.max(0,dx); if(!raf) raf=requestAnimationFrame(frame); }
     },{passive:false});
     function engage(){
-      mode=2; if(!o){ mode=0; return; }
-      fr=o.frame; fr.className='nv-fx'; fr.style.visibility='visible'; fr.style.opacity='1'; fr.style.zIndex='0'; fr.style.transform='translateX(-28%)';
-      dim=document.createElement('div'); dim.className='nv-fx'; dim.style.cssText='position:fixed;inset:0;background:#000;opacity:.22;pointer-events:none;z-index:0';
-      de.appendChild(fr); de.appendChild(dim);
+      mode=2;
+      dim=document.createElement('div'); dim.className='nv-fx'; dim.style.cssText='position:fixed;inset:0;background:#000;opacity:.22;pointer-events:none;z-index:-1';
+      de.appendChild(dim);
       b.style.position='relative'; b.style.zIndex='1'; b.style.minHeight='100vh'; b.style.boxShadow='-14px 0 36px rgba(0,0,0,.30)'; b.style.willChange='transform';
     }
-    function apply(x){ var r=Math.min(1,x/W()); b.style.transform='translateX('+x+'px)'; fr.style.transform='translateX('+(-28*(1-r))+'%)'; dim.style.opacity=(.22*(1-r)).toFixed(3); }
-    function settle(x,ok){
-      busy=true; var tr='transform .3s '+EASE; b.style.transition=tr; fr.style.transition=tr; dim.style.transition='opacity .3s '+EASE;
-      b.style.transform=ok?'translateX(100%)':'translateX(0)'; fr.style.transform=ok?'translateX(0)':'translateX(-28%)'; dim.style.opacity=ok?'0':'.22';
+    function frame(){ raf=0; if(!dim) return; var r=Math.min(1,lx/W()); b.style.transform='translate3d('+lx+'px,0,0)'; dim.style.opacity=(.22*(1-r)).toFixed(3); }
+    function settle(ok){
+      busy=true; if(raf){ cancelAnimationFrame(raf); raf=0; }
+      var cur=lx, ms=ok?280:240;
+      b.style.transition='transform '+ms+'ms '+E; dim.style.transition='opacity '+ms+'ms '+E;
+      b.style.transform=ok?'translate3d(100%,0,0)':'translate3d(0,0,0)'; dim.style.opacity=ok?'0':'.22';
       setTimeout(function(){
         if(ok){
-          try{ sessionStorage.removeItem('navfade'); }catch(e){}
+          try{ sessionStorage.setItem('navfade','home|'+Date.now()); }catch(e){}
           var via=false; try{ via=sessionStorage.getItem('fromHome')==='1'; }catch(e){}
           if(via&&history.length>1) history.back(); else location.href=href;
         } else {
-          busy=false; b.style.transition=''; b.style.transform=''; b.style.position=''; b.style.zIndex=''; b.style.minHeight=''; b.style.boxShadow=''; b.style.willChange='';
-          [fr,dim].forEach(function(n){ if(n&&n.parentNode) n.parentNode.removeChild(n); }); o=null; fr=dim=null;
+          busy=false; b.style.transition=''; b.style.transform=''; b.style.willChange=''; if(window.__nvClean) window.__nvClean(); dim=null;
         }
-      },320);
+      },ms+20);
     }
-    function end(){
-      if(mode!==2){ mode=0; abort(); return; }
-      mode=0; var v=lx/Math.max(1,Date.now()-t0); settle(lx, lx>W()*0.32||v>0.55);
-    }
-    document.addEventListener('touchend',end,{passive:true});
-    document.addEventListener('touchcancel',function(){ if(mode===2) settle(lx,false); else { mode=0; abort(); } },{passive:true});
+    document.addEventListener('touchend',function(){
+      if(mode!==2){ mode=0; return; }
+      mode=0; var v=lx/Math.max(1,Date.now()-t0); settle(lx>W()*0.32||v>0.55);
+    },{passive:true});
+    document.addEventListener('touchcancel',function(){ if(mode===2){ mode=0; settle(false); } else mode=0; },{passive:true});
     window.addEventListener('pageshow',function(ev){ if(ev.persisted){ busy=false; mode=0; } });
   }
   /* --- месяцы свайпом (График, Кухня) --- */

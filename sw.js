@@ -1,7 +1,7 @@
 /* ХиП Бар: офлайн-кэш. Страницы, скрипты и данные берутся из сети (чтобы новые файлы подхватывались сразу),
    а при отсутствии сети — из кэша. Картинки и шрифты — из кэша, обновляются в фоне. */
 var V = 'hip-v1';
-var CORE = ['./', 'index.html', 'chai.html', 'bar.html', 'banquet.html', 'inventory.html', 'inventory-bar.html', 'stock.html', 'clean.html', 'kitchen.html', 'shifts.html', 'stoplist.html', 'stopcore.js',
+var CORE = ['./', 'index.html', 'chai.html', 'bar.html', 'banquet.html', 'inventory.html', 'inventory-bar.html', 'stock.html', 'clean.html', 'kitchen.html', 'shifts.html',
   'core.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'bg-autumn.jpg', 'bg-bar.jpg', 'bg-chai.jpg', 'bg-banquet-dark.jpg',
   'logo-banquet-wide-light.png', 'logo-banquet-wide.png', 'logo-bar-wide-light.png', 'logo-bar-wide.png', 'logo-chai-wide.png', 'logo-hacho-puri-light.png',
