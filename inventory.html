@@ -674,10 +674,19 @@
   window.__navMode=mode; window.__navVT=vt;
   if(vt){
     // настоящий «push» браузера (View Transitions): старый и новый экран рисуются как два слоя
-    var setDir=function(ev){ var d=null; try{ d=sessionStorage.getItem('navdir'); sessionStorage.removeItem('navdir'); }catch(e){} if(d) document.documentElement.setAttribute('data-vt',d); else if(!ev||ev.persisted||!document.documentElement.hasAttribute('data-vt')) document.documentElement.setAttribute('data-vt',''); };
+    var setDir=function(ev){
+      var de0=document.documentElement, d=null;
+      try{ d=sessionStorage.getItem('navdir'); sessionStorage.removeItem('navdir'); }catch(e){}
+      if(d){
+        de0.setAttribute('data-vt',d);
+        try{ var sx=sessionStorage.getItem('swx'); sessionStorage.removeItem('swx');
+          if(sx!==null){ var px=parseFloat(sx)||0, r=Math.max(0,Math.min(1,px/(window.innerWidth||390))); de0.style.setProperty('--sx',px+'px'); de0.style.setProperty('--sk',(1-r).toFixed(3)); }
+        }catch(e){}
+      } else if(!ev||ev.persisted||!de0.hasAttribute('data-vt')){ de0.setAttribute('data-vt',''); }
+    };
     setDir();
     window.addEventListener('pagereveal',setDir);
-    window.addEventListener('pageswap',function(e){  });
+    window.addEventListener('pageswap',function(e){ if(window.__nvFreeze){ var b=document.body; if(b){ b.style.transition='none'; b.style.transform=''; b.style.willChange=''; } if(window.__nvClean) window.__nvClean(); }  });
   }
   var de=document.documentElement, E='cubic-bezier(.32,.72,0,1)', SH='-14px 0 36px rgba(0,0,0,.30)';
   function clean(){
@@ -725,8 +734,10 @@ html[data-vt=fwd]::view-transition-old(root){animation-name:nvOutL}
 html[data-vt=fwd]::view-transition-new(root){animation-name:nvInR;box-shadow:-14px 0 36px rgba(0,0,0,.30)}
 html[data-vt=back]::view-transition-old(root){animation-name:nvOutR;z-index:2;box-shadow:-14px 0 36px rgba(0,0,0,.30)}
 html[data-vt=back]::view-transition-new(root){animation-name:nvInL}
-html[data-vt=swipe]::view-transition-old(root){animation:none;opacity:0}
-html[data-vt=swipe]::view-transition-new(root){animation-name:nvInL}
+html[data-vt=swipe]::view-transition-old(root){animation-name:nvOutS;z-index:2;box-shadow:-14px 0 36px rgba(0,0,0,.30)}
+html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
+@keyframes nvOutS{from{transform:translateX(var(--sx,0px))}to{transform:translateX(100%)}}
+@keyframes nvInS{from{transform:translateX(calc(-28% * var(--sk,1)));filter:brightness(calc(1 - .2 * var(--sk,1)))}}
 @keyframes nvOutL{to{transform:translateX(-28%);filter:brightness(.8)}}
 @keyframes nvInR{from{transform:translateX(100%)}}
 @keyframes nvOutR{to{transform:translateX(100%)}}
@@ -1318,16 +1329,25 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
       b.style.position='relative'; b.style.zIndex='1'; b.style.minHeight='100vh'; b.style.boxShadow='-14px 0 36px rgba(0,0,0,.30)'; b.style.willChange='transform';
     }
     function frame(){ raf=0; if(!dim) return; var r=Math.min(1,lx/W()); b.style.transform='translate3d('+lx+'px,0,0)'; dim.style.opacity=(.22*(1-r)).toFixed(3); }
+    function go(){
+      var via=false; try{ via=sessionStorage.getItem('fromHome')==='1'; }catch(e){}
+      if(via&&history.length>1) history.back(); else location.href=href;
+    }
     function settle(ok){
       busy=true; if(raf){ cancelAnimationFrame(raf); raf=0; }
+      if(ok&&window.__navVT){
+        // View Transitions: страница замирает под пальцем и дальше доезжает «родным» переходом, без пустого экрана
+        window.__nvFreeze=true; frame();
+        try{ sessionStorage.setItem('navdir','swipe'); sessionStorage.setItem('swx',String(Math.round(lx))); }catch(e){}
+        go(); return;
+      }
       var cur=lx, ms=ok?280:240;
       b.style.transition='transform '+ms+'ms '+E; dim.style.transition='opacity '+ms+'ms '+E;
       b.style.transform=ok?'translate3d(100%,0,0)':'translate3d(0,0,0)'; dim.style.opacity=ok?'0':'.22';
       setTimeout(function(){
         if(ok){
           try{ if(window.__navVT) sessionStorage.setItem('navdir','swipe'); else sessionStorage.setItem('navfade','home|'+Date.now()); }catch(e){}
-          var via=false; try{ via=sessionStorage.getItem('fromHome')==='1'; }catch(e){}
-          if(via&&history.length>1) history.back(); else location.href=href;
+          go();
         } else {
           busy=false; b.style.transition=''; b.style.transform=''; b.style.willChange=''; if(window.__nvClean) window.__nvClean(); dim=null;
         }
