@@ -744,7 +744,15 @@
   try{ var k='hip:nav:'+(location.pathname.split('/')[1]||''); var q=/[?&]nav=(push|fade|old)\b/.exec(location.search); if(q) localStorage.setItem(k,q[1]); mode=localStorage.getItem(k)||'push'; }catch(e){}
   if(mode!=='push'&&mode!=='fade'&&mode!=='old') mode='push';
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.__navMode=mode; window.__navVT=false;
+  var vt=false; try{ vt=(mode==='push')&&!rm&&('CSSViewTransitionRule' in window); }catch(e){}
+  window.__navMode=mode; window.__navVT=vt;
+  if(vt){
+    // настоящий «push» браузера (View Transitions): старый и новый экран рисуются как два слоя
+    var setDir=function(ev){ var d=null; try{ d=sessionStorage.getItem('navdir'); sessionStorage.removeItem('navdir'); }catch(e){} if(d) document.documentElement.setAttribute('data-vt',d); else if(!ev||ev.persisted||!document.documentElement.hasAttribute('data-vt')) document.documentElement.setAttribute('data-vt',''); };
+    setDir();
+    window.addEventListener('pagereveal',setDir);
+    window.addEventListener('pageswap',function(e){ if(window.__nvSkipVT&&e.viewTransition){ try{ e.viewTransition.skipTransition(); }catch(er){} } });
+  }
   var de=document.documentElement, E='cubic-bezier(.32,.72,0,1)', SH='-14px 0 36px rgba(0,0,0,.30)';
   function clean(){
     try{ document.querySelectorAll('.nv-fx').forEach(function(n){ if(n.parentNode) n.parentNode.removeChild(n); }); }catch(e){}
@@ -764,7 +772,7 @@
     de.classList.remove('nv-pre');
     setTimeout(clean,ms+60);
   };
-  if(mode==='push'&&!rm){
+  if(mode==='push'&&!rm&&!vt){
     try{
       var f=sessionStorage.getItem('navfade');
       if(f){
@@ -782,7 +790,20 @@
   }
 })();
 </script>
-<style id="nav-vt">html.nv-pre body{opacity:0}</style>
+<style id="nav-vt">html.nv-pre body{opacity:0}
+@view-transition{navigation:auto}
+html::view-transition{background:color-mix(in srgb,var(--bg,#EFE8DF) 80%,#000)}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:.42s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+html[data-vt=""]::view-transition-group(root),html[data-vt=""]::view-transition-old(root),html[data-vt=""]::view-transition-new(root){animation:none}
+html[data-vt=fwd]::view-transition-old(root){animation-name:nvOutL}
+html[data-vt=fwd]::view-transition-new(root){animation-name:nvInR;box-shadow:-14px 0 36px rgba(0,0,0,.30)}
+html[data-vt=back]::view-transition-old(root){animation-name:nvOutR;z-index:2;box-shadow:-14px 0 36px rgba(0,0,0,.30)}
+html[data-vt=back]::view-transition-new(root){animation-name:nvInL}
+@keyframes nvOutL{to{transform:translateX(-28%);filter:brightness(.8)}}
+@keyframes nvInR{from{transform:translateX(100%)}}
+@keyframes nvOutR{to{transform:translateX(100%)}}
+@keyframes nvInL{from{transform:translateX(-28%);filter:brightness(.8)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
 <style id="ui2">
 /* ui2: единый новый стиль (светлая/тёмная тема по системе). Переопределяет переменные страницы. */
 :root{
@@ -2028,7 +2049,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
       b.style.transform=ok?'translate3d(100%,0,0)':'translate3d(0,0,0)'; dim.style.opacity=ok?'0':'.22';
       setTimeout(function(){
         if(ok){
-          try{ sessionStorage.setItem('navfade','home|'+Date.now()); }catch(e){}
+          window.__nvSkipVT=true; try{ if(!window.__navVT) sessionStorage.setItem('navfade','home|'+Date.now()); }catch(e){}
           var via=false; try{ via=sessionStorage.getItem('fromHome')==='1'; }catch(e){}
           if(via&&history.length>1) history.back(); else location.href=href;
         } else {
