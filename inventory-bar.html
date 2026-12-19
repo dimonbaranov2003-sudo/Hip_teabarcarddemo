@@ -712,6 +712,22 @@
   .inv-send{height:48px !important; width:100%; max-width:520px; font-size:1rem !important; border-radius:10px !important;}
   main{padding-bottom:150px !important;}
 </style>
+<script id="nav-theme">
+(function(){
+  // Ручная тема (кнопка на главной). Карты «Барная» и «Чайная» остаются на теме системы / Telegram.
+  var card=/\/(bar|chai)\.html$/.test(location.pathname);
+  window.__applyTheme=function(t){
+    var de=document.documentElement;
+    if(t==='dark'||t==='light'){ de.setAttribute('data-theme',t); } else { de.removeAttribute('data-theme'); }
+    var ms=document.querySelectorAll('meta[name="theme-color"]');
+    if(ms.length){
+      if(t==='dark'||t==='light'){ ms[0].removeAttribute('media'); ms[0].setAttribute('content',t==='dark'?'#1F1C1A':'#EFE8DF'); for(var i=1;i<ms.length;i++) ms[i].parentNode.removeChild(ms[i]); }
+      else if(ms.length===1){ ms[0].setAttribute('media','(prefers-color-scheme: light)'); ms[0].setAttribute('content','#EFE8DF'); var m2=document.createElement('meta'); m2.name='theme-color'; m2.content='#1F1C1A'; m2.setAttribute('media','(prefers-color-scheme: dark)'); ms[0].parentNode.appendChild(m2); }
+    }
+  };
+  if(!card){ try{ var t=localStorage.getItem('hip:theme'); if(t==='dark'||t==='light') window.__applyTheme(t); }catch(e){} }
+})();
+</script>
 <script id="nav-early">
 (function(){
   // Переход как в Telegram: новая страница въезжает справа поверх, прежняя уходит влево и темнеет; назад — наоборот.
@@ -726,7 +742,7 @@
     var setDir=function(ev){ var d=null; try{ d=sessionStorage.getItem('navdir'); sessionStorage.removeItem('navdir'); }catch(e){} if(d) document.documentElement.setAttribute('data-vt',d); else if(!ev||ev.persisted||!document.documentElement.hasAttribute('data-vt')) document.documentElement.setAttribute('data-vt',''); };
     setDir();
     window.addEventListener('pagereveal',setDir);
-    window.addEventListener('pageswap',function(e){ if(window.__nvSkipVT&&e.viewTransition){ try{ e.viewTransition.skipTransition(); }catch(er){} } });
+    window.addEventListener('pageswap',function(e){  });
   }
   var de=document.documentElement, E='cubic-bezier(.32,.72,0,1)', SH='-14px 0 36px rgba(0,0,0,.30)';
   function clean(){
@@ -774,6 +790,8 @@ html[data-vt=fwd]::view-transition-old(root){animation-name:nvOutL}
 html[data-vt=fwd]::view-transition-new(root){animation-name:nvInR;box-shadow:-14px 0 36px rgba(0,0,0,.30)}
 html[data-vt=back]::view-transition-old(root){animation-name:nvOutR;z-index:2;box-shadow:-14px 0 36px rgba(0,0,0,.30)}
 html[data-vt=back]::view-transition-new(root){animation-name:nvInL}
+html[data-vt=swipe]::view-transition-old(root){animation:none;opacity:0}
+html[data-vt=swipe]::view-transition-new(root){animation-name:nvInL}
 @keyframes nvOutL{to{transform:translateX(-28%);filter:brightness(.8)}}
 @keyframes nvInR{from{transform:translateX(100%)}}
 @keyframes nvOutR{to{transform:translateX(100%)}}
@@ -788,12 +806,20 @@ html[data-vt=back]::view-transition-new(root){animation-name:nvInL}
   --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){
+html:not([data-theme=light]){
   --bg:#1F1C1A; --surface:#2A2623; --surface-2:#332E2A; --ink:#F1EAE0; --muted:#A89C90;
   --line:rgba(222,180,120,.22); --row-line:rgba(255,240,220,.10); --row:rgba(255,240,220,.04); --field:rgba(244,236,223,.07);
   --accent:#D6A56D; --accent-ink:#EDCFA3; --accent-line:rgba(214,165,109,.35);
   color-scheme:dark;
-}}
+}
+}
+html[data-theme=dark]{
+  --bg:#1F1C1A; --surface:#2A2623; --surface-2:#332E2A; --ink:#F1EAE0; --muted:#A89C90;
+  --line:rgba(222,180,120,.22); --row-line:rgba(255,240,220,.10); --row:rgba(255,240,220,.04); --field:rgba(244,236,223,.07);
+  --accent:#D6A56D; --accent-ink:#EDCFA3; --accent-line:rgba(214,165,109,.35);
+  color-scheme:dark;
+}
 html,body{background:var(--bg)!important;background-image:none!important;color:var(--ink)}
 html::before,body::before{background-image:none!important}
 h1.brand-title{font:800 20px/30px 'Manrope',var(--nf)!important;text-transform:uppercase;letter-spacing:.02em!important;color:var(--ink)!important;margin:0}
@@ -804,13 +830,21 @@ h1.brand-title{font:800 20px/30px 'Manrope',var(--nf)!important;text-transform:u
 .sp-dock{background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 45%)!important}
 /* цвета статусов: в светлой теме темнее, чтобы читались */
 @media (prefers-color-scheme:light){
-  .sh-d.we span,.sh-wd span.we,.sh-cell.we .sh-cd{color:#C0553A!important}
-  .sh-nh button.ask,.cl-tag,.cl-reset.ask,.kt-msg.err,.kt-pl.bad span,.kt-pl.bad b,.warn,.bq-btn.dng{color:#B3452F!important}
-  .kt-li .t em,.kt-pl span small,.kt-pl.warn b,.iv-df,.tk-pm.off{color:#8A6212!important}
+html:not([data-theme=dark]) .sh-d.we span,html:not([data-theme=dark]) .sh-wd span.we,html:not([data-theme=dark]) .sh-cell.we .sh-cd{color:#C0553A!important}
+html:not([data-theme=dark]) .sh-nh button.ask,html:not([data-theme=dark]) .cl-tag,html:not([data-theme=dark]) .cl-reset.ask,html:not([data-theme=dark]) .kt-msg.err,html:not([data-theme=dark]) .kt-pl.bad span,html:not([data-theme=dark]) .kt-pl.bad b,html:not([data-theme=dark]) .warn,html:not([data-theme=dark]) .bq-btn.dng{color:#B3452F!important}
+html:not([data-theme=dark]) .kt-li .t em,html:not([data-theme=dark]) .kt-pl span small,html:not([data-theme=dark]) .kt-pl.warn b,html:not([data-theme=dark]) .iv-df,html:not([data-theme=dark]) .tk-pm.off{color:#8A6212!important}
 }
+html[data-theme=light] .sh-d.we span,html[data-theme=light] .sh-wd span.we,html[data-theme=light] .sh-cell.we .sh-cd{color:#C0553A!important}
+html[data-theme=light] .sh-nh button.ask,html[data-theme=light] .cl-tag,html[data-theme=light] .cl-reset.ask,html[data-theme=light] .kt-msg.err,html[data-theme=light] .kt-pl.bad span,html[data-theme=light] .kt-pl.bad b,html[data-theme=light] .warn,html[data-theme=light] .bq-btn.dng{color:#B3452F!important}
+html[data-theme=light] .kt-li .t em,html[data-theme=light] .kt-pl span small,html[data-theme=light] .kt-pl.warn b,html[data-theme=light] .iv-df,html[data-theme=light] .tk-pm.off{color:#8A6212!important}
 
 .badge:not(.season){color:color-mix(in srgb, var(--ink) 88%, var(--dot, var(--ink)))!important}
-@media (prefers-color-scheme:light){.badge:not(.season){background:color-mix(in srgb, var(--dot, #999) 16%, transparent)!important}}
+@media (prefers-color-scheme:light){
+html:not([data-theme=dark]) .badge:not(.season){background:color-mix(in srgb, var(--dot, #999) 16%, transparent)!important}
+}
+html[data-theme=light] .badge:not(.season){background:color-mix(in srgb, var(--dot, #999) 16%, transparent)!important}
+
+:root{color-scheme:light dark}html[data-theme=dark]{color-scheme:dark}html[data-theme=light]{color-scheme:light}
 /* ---- depth: мягкие слои, как в iOS: тени, верхний блик, лёгкий градиент, нажатие ---- */
 :root{
   --sh-1:0 1px 2px rgba(70,45,20,.07),0 5px 16px rgba(70,45,20,.08);
@@ -821,14 +855,24 @@ h1.brand-title{font:800 20px/30px 'Manrope',var(--nf)!important;text-transform:u
   --grad-a:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff) 0%,var(--accent) 100%);
   --press:cubic-bezier(.2,.8,.2,1);
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){
+html:not([data-theme=light]){
   --sh-1:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.30);
   --sh-2:0 2px 6px rgba(0,0,0,.5),0 16px 36px rgba(0,0,0,.45);
   --hi:inset 0 1px 0 rgba(255,240,220,.07);
   --lo:inset 0 -1px 0 rgba(0,0,0,.25);
   --grad-s:linear-gradient(180deg,color-mix(in srgb,var(--surface) 90%,#fff) 0%,var(--surface) 60%);
   --grad-a:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff) 0%,color-mix(in srgb,var(--accent) 88%,#000) 100%);
-}}
+}
+}
+html[data-theme=dark]{
+  --sh-1:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.30);
+  --sh-2:0 2px 6px rgba(0,0,0,.5),0 16px 36px rgba(0,0,0,.45);
+  --hi:inset 0 1px 0 rgba(255,240,220,.07);
+  --lo:inset 0 -1px 0 rgba(0,0,0,.25);
+  --grad-s:linear-gradient(180deg,color-mix(in srgb,var(--surface) 90%,#fff) 0%,var(--surface) 60%);
+  --grad-a:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff) 0%,color-mix(in srgb,var(--accent) 88%,#000) 100%);
+}
 /* карточки и группы */
 .group,details.card,.item,.kt-card,.sl-card,.sl-box,.bq-form,.bq-ev,.calc-box,.sh-card{
   background-image:var(--grad-s)!important;
@@ -1753,7 +1797,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
     var href=back.getAttribute('href'), mode=0, sx=0, sy=0, t0=0, lx=0, dim=null, b=document.body, busy=false, raf=0, E='cubic-bezier(.32,.72,0,1)';
     document.addEventListener('touchstart',function(e){
       if(busy||e.touches.length!==1){ mode=0; return; }
-      var t=e.touches[0]; if(t.clientX>22){ mode=0; return; }
+      var t=e.touches[0]; if(t.clientX>32){ mode=0; return; }
       if(document.querySelector('.stop-ov,.sh-pop.on,.dlg-ov')){ mode=0; return; }
       sx=t.clientX; sy=t.clientY; t0=Date.now(); lx=0; mode=1;
     },{passive:true});
@@ -1779,7 +1823,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
       b.style.transform=ok?'translate3d(100%,0,0)':'translate3d(0,0,0)'; dim.style.opacity=ok?'0':'.22';
       setTimeout(function(){
         if(ok){
-          window.__nvSkipVT=true; try{ if(!window.__navVT) sessionStorage.setItem('navfade','home|'+Date.now()); }catch(e){}
+          try{ if(window.__navVT) sessionStorage.setItem('navdir','swipe'); else sessionStorage.setItem('navfade','home|'+Date.now()); }catch(e){}
           var via=false; try{ via=sessionStorage.getItem('fromHome')==='1'; }catch(e){}
           if(via&&history.length>1) history.back(); else location.href=href;
         } else {
@@ -1799,7 +1843,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
   if(prev&&next){
     var mx=0,my=0,mt=0,on=false;
     document.addEventListener('touchstart',function(e){
-      var t=e.touches[0]; on=e.touches.length===1&&t.clientX>26&&!(e.target.closest&&e.target.closest('input,textarea,select,.sh-pop,.sheet,[contenteditable],.stop-ov'));
+      var t=e.touches[0]; on=e.touches.length===1&&t.clientX>40&&!(e.target.closest&&e.target.closest('input,textarea,select,.sh-pop,.sheet,[contenteditable],.stop-ov'));
       mx=t.clientX; my=t.clientY; mt=Date.now();
     },{passive:true});
     document.addEventListener('touchend',function(e){
