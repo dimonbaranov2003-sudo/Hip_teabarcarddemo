@@ -826,6 +826,12 @@ h1.brand-title{font:800 20px/30px 'Manrope',var(--nf)!important;text-transform:u
 /* тёмные «зашитые» поверхности → переменные темы */
 .sh-pop,.sh-pop-n{background:var(--surface)!important}
 .sh-pop{box-shadow:0 14px 34px -10px rgba(40,25,10,.35)}
+.sp,.bq{background-image:none!important;background-color:var(--bg)!important}
+.sp{--row:rgba(60,45,30,.035)!important;--row-line:rgba(60,45,30,.10)!important;--field:rgba(60,45,30,.06)!important}
+@media (prefers-color-scheme:dark){
+html:not([data-theme=light]) .sp{--row:rgba(255,240,220,.04)!important;--row-line:rgba(255,240,220,.10)!important;--field:rgba(244,236,223,.07)!important}
+}
+html[data-theme=dark] .sp{--row:rgba(255,240,220,.04)!important;--row-line:rgba(255,240,220,.10)!important;--field:rgba(244,236,223,.07)!important}
 .sp-top{background:color-mix(in srgb, var(--bg) 92%, transparent)!important}
 .sp-dock{background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 45%)!important}
 /* цвета статусов: в светлой теме темнее, чтобы читались */
@@ -837,6 +843,9 @@ html:not([data-theme=dark]) .kt-li .t em,html:not([data-theme=dark]) .kt-pl span
 html[data-theme=light] .sh-d.we span,html[data-theme=light] .sh-wd span.we,html[data-theme=light] .sh-cell.we .sh-cd{color:#C0553A!important}
 html[data-theme=light] .sh-nh button.ask,html[data-theme=light] .cl-tag,html[data-theme=light] .cl-reset.ask,html[data-theme=light] .kt-msg.err,html[data-theme=light] .kt-pl.bad span,html[data-theme=light] .kt-pl.bad b,html[data-theme=light] .warn,html[data-theme=light] .bq-btn.dng{color:#B3452F!important}
 html[data-theme=light] .kt-li .t em,html[data-theme=light] .kt-pl span small,html[data-theme=light] .kt-pl.warn b,html[data-theme=light] .iv-df,html[data-theme=light] .tk-pm.off{color:#8A6212!important}
+
+/* сегодняшний день-выходной: цифра на акцентном кружке не красная, а цвета страницы (иначе в светлой теме не видна) */
+html body .sh-cell.today .sh-cd,html body .sh-cell.today.we .sh-cd{color:var(--bg)!important}
 
 .badge:not(.season){color:color-mix(in srgb, var(--ink) 88%, var(--dot, var(--ink)))!important}
 @media (prefers-color-scheme:light){
@@ -1892,6 +1901,35 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
   var emb=false; try{ emb=(window.top!==window)&&String(window.name).indexOf('hipview|')===0&&!!window.parent.HIPShell; }catch(e){}
   if(!emb) return;
   var P=window.parent.HIPShell, me=(location.pathname.split('/').pop()||'');
+  /* Слои внутри страницы («Поставка», «Продажи», банкеты, ТТК…): в истории браузера не пишем — иначе iOS рисует свой свайп,
+     страница ещё раз закрывает слой сама (двойное закрытие), а в истории остаются лишние записи и жест «назад» ломается.
+     pushState/back/go для слоёв ведём сами: слой закрывается одним действием и возвращает туда, откуда его открыли. */
+  var layers=0, hPush=history.pushState.bind(history), hBack=history.back.bind(history), hGo=history.go.bind(history), inst=false, myName=window.name;
+  function isLayer(s){ return !!s&&typeof s==='object'&&('sp' in s||'bq' in s||'tk' in s); }
+  function fire(instant){
+    inst=!!instant;
+    try{ window.dispatchEvent(new PopStateEvent('popstate',{state:null})); }catch(e){ try{ var ev=document.createEvent('Event'); ev.initEvent('popstate',false,false); window.dispatchEvent(ev); }catch(e2){} }
+    inst=false;
+  }
+  history.pushState=function(st,t,u){
+    if(isLayer(st)){ layers++; try{ P._layer(myName,1,false); }catch(e){} return; }
+    return hPush.apply(history,arguments);
+  };
+  history.back=function(){ return history.go(-1); };
+  history.go=function(n){
+    if(typeof n==='number'&&n<0&&layers>=-n){ layers+=n; try{ P._layer(myName,n,true); }catch(e){} setTimeout(function(){ fire(false); },0); return; }
+    return hGo.apply(history,arguments);
+  };
+  /* системный «назад» (родной жест, кнопка Android) пришёл в оболочку и адресован слою этой страницы */
+  window.__hipLayerPop=function(instant){ if(layers<=0) return false; layers--; try{ P._layer(myName,-1,false); }catch(e){} fire(instant); return true; };
+  window.__hipLayers=function(){ return layers; };
+  /* «мгновенно»: слой закрывается без своей анимации, когда её уже нарисовал родной жест iOS */
+  var mm0=window.matchMedia&&window.matchMedia.bind(window);
+  if(mm0) window.matchMedia=function(q){
+    var r=mm0(q);
+    if(inst&&/prefers-reduced-motion\s*:\s*reduce/.test(String(q))) return {matches:true,media:String(q),onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){ return false; }};
+    return r;
+  };
   function local(a){
     var raw=a.getAttribute('href'); if(!raw||raw.charAt(0)==='#') return null;
     var t=a.getAttribute('target'); if(t&&t!=='_self') return null;
@@ -1925,12 +1963,18 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
     if(t.clientX<=44){ try{ P.edge(); }catch(er){} }
     if(hist||e.touches.length!==1||t.clientX>24) return;
     if(document.querySelector('.sh-pop.on,.dlg-ov,.sheet.on,.stop-ov')) return;
-    try{ if(history.length>P.len0()) return; }catch(er){}   // внутри страницы открыт слой с записью в истории — жест «назад» тогда у системы
+    var inLayer=layers>0||location.hash==='#edit';   // открыт слой страницы (или режим правки): жест закрывает его, а не уходит на предыдущий экран
     off=(typeof t.screenX==='number'&&isFinite(t.screenX))?t.screenX-t.clientX:0;
-    gm=1; sx=lx=t.clientX; sy=t.clientY; lt=Date.now(); vel=0;
+    gm=inLayer?3:1; sx=lx=t.clientX; sy=t.clientY; lt=Date.now(); vel=0;
   },{passive:true,capture:true});
   document.addEventListener('touchmove',function(e){
     if(!gm) return; var t=e.touches[0], x=ax(t), dx=x-sx, dy=t.clientY-sy;
+    if(gm===3){
+      var cx=t.clientX-sx, cy=t.clientY-sy, nw=Date.now();
+      if(Math.abs(cy)>12&&Math.abs(cy)>Math.abs(cx)){ gm=0; return; }
+      if(cx>8&&e.cancelable) e.preventDefault();
+      vel=(t.clientX-lx)/Math.max(1,nw-lt); lx=t.clientX; lt=nw; return;
+    }
     if(gm===1){
       if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){ gm=0; return; }
       if(dx>8&&dx>Math.abs(dy)*1.2){ var ok=false; try{ ok=P.gs(); }catch(er){} if(!ok){ gm=0; return; } gm=2; sx+=8; } else return;
@@ -1939,7 +1983,13 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
     var now=Date.now(); vel=(x-lx)/Math.max(1,now-lt); lx=x; lt=now;
     try{ P.gm(Math.max(0,x-sx)); }catch(er){}
   },{passive:false,capture:true});
-  function fin(c){ if(gm===2){ gm=0; if(Date.now()-lt>90) vel=0; try{ P.ge(Math.max(0,lx-sx),vel,c); }catch(er){} } else gm=0; }
+  function layerBack(){
+    if(layers>0){ history.back(); return; }
+    var b=document.getElementById('backBtn'); if(b) b.click();     // режим правки остатков: родной обработчик ‹ выходит из правки
+  }
+  function fin(c){
+    if(gm===3){ gm=0; if(c) return; if(Date.now()-lt>90) vel=0; if(lx-sx>56||(vel>.45&&lx-sx>24)) layerBack(); return; }
+    if(gm===2){ gm=0; if(Date.now()-lt>90) vel=0; try{ P.ge(Math.max(0,lx-sx),vel,c); }catch(er){} } else gm=0; }
   document.addEventListener('touchend',function(){ fin(false); },{passive:true,capture:true});
   document.addEventListener('touchcancel',function(){ fin(true); },{passive:true,capture:true});
   function ready(){

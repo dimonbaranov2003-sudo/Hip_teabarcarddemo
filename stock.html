@@ -1633,6 +1633,7 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
   }
   function ivUniq(a){ var s2={}, o=[]; a.forEach(function(x){ if(x&&!s2[x.key]){ s2[x.key]=1; o.push(x); } }); return o; }
   function ivStart(parsed){
+    ivLayerPush();
     ivBuildOpts(); ivBuildNM();
     var dupe=((st&&st.supplies)||[]).some(function(x){ return x.doc===parsed.id; })||draft.some(function(x){ return x.doc===parsed.id; });
     var sameNum=!dupe&&(((st&&st.supplies)||[]).some(function(x){ return x.doc&&String(x.doc).split('#')[0]===parsed.num; }));
@@ -1647,7 +1648,14 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
     if(parsed.dx){ IV.fromList=true; IV.rows=IV.rows.map(function(r,i){ return {r:r,i:i}; }).sort(function(a,b){ return (a.r.auto?1:0)-(b.r.auto?1:0)||a.i-b.i; }).map(function(x){ return x.r; }); }
     $('sp').classList.add('iv-on'); ivRender(); SPSC.scrollTop=0;
   }
-  function ivClose(){ IV=null; ivBox.hidden=true; ivBox.innerHTML=''; $('sp').classList.remove('iv-on'); }
+  // Экран накладной / список DocsInBox — слои внутри «Поставки»: каждый записан в истории, «назад» (свайп, ‹) возвращает на шаг, а не закрывает всю «Поставку»
+  var ivL=0, spIgnore=0;
+  function ivLayerPush(){ try{ history.pushState({sp:3},''); spPushed++; ivL++; }catch(e){} }
+  function ivHide(){ IV=null; ivBox.hidden=true; ivBox.innerHTML=''; $('sp').classList.remove('iv-on'); }
+  function ivRelease(){ var n=ivL; ivL=0; if(n>0){ spPushed=Math.max(0,spPushed-n); spIgnore++; try{ history.go(-n); }catch(e){ spIgnore=0; } } }
+  function ivClose(){ ivHide(); ivRelease(); }
+  function ivBack(){ ivL=Math.max(0,ivL-1); var fl=IV&&IV.fromList; ivHide(); if(fl) dxOpen(true); }
+  function ivUiBack(){ if(spPushed>0&&ivL>0){ spPushed--; spSelfPop=true; try{ history.back(); return; }catch(e){ spSelfPop=false; spPushed++; } } ivBack(); }
   function ivQty(r){ var f=P(r.fact), o=ivMap[r.key]; if(!o||f===null||f<0) return null; if(r.kv>0&&o.u==='шт'&&/^дал/i.test(ivBase(r.unit))) return {q:r3(f*10/r.kv),f:f,m:null};   // «6 дал» по 30 л = 2 кеги
     if(ivConv(r,o)){ var m=ivM(r.mult); if(!(m>0)) return null; return {q:r3(f*m),f:f,m:m}; } return {q:r3(f),f:f,m:null}; }
   function ivRender(){
@@ -1663,7 +1671,7 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
     ivMsg=el('p','sp-msg err'); ivMsg.hidden=true; ivBox.appendChild(ivMsg);
     IV.rows.forEach(function(r){ r.el=ivCard(r); ivBox.appendChild(r.el); });
     var ft=el('div','iv-foot'); ivAdd=el('button','main'); ivAdd.type='button'; var cn=el('button','','Отмена'); cn.type='button';
-    ivAdd.addEventListener('click',ivCommit); cn.addEventListener('click',function(){ ivQ=[]; var fl=IV&&IV.fromList; ivClose(); if(fl) dxOpen(); }); ft.appendChild(ivAdd); ft.appendChild(cn); ivBox.appendChild(ft); ivFoot();
+    ivAdd.addEventListener('click',ivCommit); cn.addEventListener('click',function(){ ivQ=[]; if(IV&&IV.fromList) ivUiBack(); else ivClose(); }); ft.appendChild(ivAdd); ft.appendChild(cn); ivBox.appendChild(ft); ivFoot();
   }
   var ivMsg=null, ivAdd=null;
   function ivFoot(){ if(!ivAdd||!IV) return; var n=IV.rows.filter(function(r){ return !r.skip&&r.key; }).length; ivAdd.textContent='Добавить в поставку · '+n+' поз.'; }
@@ -1733,7 +1741,7 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
     });
     if(bad.length){ ivShowMsg('Не всё готово — '+bad.slice(0,3).join('; ')+(bad.length>3?' и ещё '+(bad.length-3):'')+'. Выбери позицию или нажми «Не вносить».'); return; }
     if(!add.length){ ivShowMsg('Нечего вносить: по всем позициям количество 0 или они отмечены «Не вносить».'); return; }
-    function go(){ add.forEach(function(x){ draft.push(x); }); var n=add.length; ivClose(); renderDraft(); var nextDoc=ivQ.shift(); spShowMsg('Из накладной добавлено позиций: '+n+(zero?' (не пришло: '+zero+')':'')+'. Проверь список и нажми «Сохранить поставку».'); SPSC.scrollTop=0; if(nextDoc){ ivStart(nextDoc); ivShowMsg('Следующая накладная со скринов: № '+nextDoc.num+'. Из предыдущей добавлено позиций: '+n+'.'); } }
+    function go(){ add.forEach(function(x){ draft.push(x); }); var n=add.length; var nextDoc=ivQ.shift(); if(nextDoc) ivHide(); else ivClose(); renderDraft(); spShowMsg('Из накладной добавлено позиций: '+n+(zero?' (не пришло: '+zero+')':'')+'. Проверь список и нажми «Сохранить поставку».'); SPSC.scrollTop=0; if(nextDoc){ ivStart(nextDoc); ivShowMsg('Следующая накладная со скринов: № '+nextDoc.num+'. Из предыдущей добавлено позиций: '+n+'.'); } }
     if(IV.dupe){
       var d=HIP.dialog('<h3>Накладная уже внесена</h3><p></p><button class="main" id="d-ok">Добавить всё равно</button><button id="d-x">Не надо</button>'); rootEl.appendChild(d.el.parentNode);
       d.el.querySelector('p').textContent='Остатки по ней уже увеличены. Если добавить снова, они задвоятся.'; d.el.querySelector('#d-x').onclick=d.close; d.el.querySelector('#d-ok').onclick=function(){ d.close(); go(); };
@@ -1761,13 +1769,14 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
     if(dxData) return Promise.resolve(dxData);
     return HIP.read('data/deliveries.json').then(function(d){ if(!Array.isArray(d)) return []; return (dxData=d); });
   }
-  function dxOpen(){
+  function dxOpen(back){
     if(!st||!st.baseline){ spShowMsg('Данных по остаткам пока нет: сначала отправь инвенту.',true); return; }
+    if(back!==true&&ivL===0) ivLayerPush();
     ivBox.hidden=false; ivBox.innerHTML=''; $('sp').classList.add('iv-on'); IV=null; SPSC.scrollTop=0;
     ivBox.appendChild(el('p','sp-hint','Загружаю накладные…'));
     dxLoad().then(dxRender).catch(function(){ ivBox.innerHTML=''; ivBox.appendChild(el('p','sp-msg err','Не получилось загрузить накладные. Проверь интернет.')); dxBackBtn(); });
   }
-  function dxBackBtn(){ var ft=el('div','iv-foot'), b=el('button','','Назад'); b.type='button'; b.addEventListener('click',function(){ dxData=null; ivClose(); }); ft.appendChild(b); ivBox.appendChild(ft); }
+  function dxBackBtn(){ var ft=el('div','iv-foot'), b=el('button','','Назад'); b.type='button'; b.addEventListener('click',ivUiBack); ft.appendChild(b); ivBox.appendChild(ft); }
   function dxRender(list){
     ivBox.innerHTML=''; ivBuildOpts(); ivBuildNM();
     var ok=[], wait=0, supplies=(st&&st.supplies)||[];
@@ -1800,8 +1809,8 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
     if(wait) ivBox.appendChild(el('p','sp-hint','Ещё '+wait+' шт. ждут приёмки в DocsInBox: здесь появятся, когда их примут.'));
     dxBackBtn();
   }
-  $('dxOpen').addEventListener('click',dxOpen);
-  $('dxOpen').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); dxOpen(); } });
+  $('dxOpen').addEventListener('click',function(){ dxOpen(false); });
+  $('dxOpen').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); dxOpen(false); } });
   ivFile.addEventListener('change',async function(){
     var f=ivFile.files&&ivFile.files[0]; if(!f) return;
     spShowMsg('Читаю накладную…');
@@ -1953,8 +1962,8 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
   }
   function spLock(){ rootEl.classList.toggle('sp-lock',spLayer>0); }
   function spUiBack(){ if(spPushed>0){ spPushed--; spSelfPop=true; try{ history.back(); return; }catch(e){ spSelfPop=false; } } spPop(); }
-  function spPop(){ if(spLayer===2){ spLayer=1; if(typeof slEditHide==='function') slEditHide(); } else if(spLayer===1){ spLayer=0; spSlideOut(spLock); } }
-  window.addEventListener('popstate',function(){ if(!spSelfPop&&spPushed>0) spPushed--; spSelfPop=false; spPop(); });
+  function spPop(){ if(spLayer===1&&spCur===SP&&!ivBox.hidden){ ivBack(); return; } if(spLayer===2){ spLayer=1; if(typeof slEditHide==='function') slEditHide(); } else if(spLayer===1){ spLayer=0; spSlideOut(spLock); } }
+  window.addEventListener('popstate',function(){ if(spIgnore>0){ spIgnore--; return; } if(!spSelfPop&&spPushed>0) spPushed--; spSelfPop=false; spPop(); });
   $('spClose').addEventListener('click',spUiBack);
   function spOpen(){
     if(spLayer) return;
@@ -2597,6 +2606,35 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
   var emb=false; try{ emb=(window.top!==window)&&String(window.name).indexOf('hipview|')===0&&!!window.parent.HIPShell; }catch(e){}
   if(!emb) return;
   var P=window.parent.HIPShell, me=(location.pathname.split('/').pop()||'');
+  /* Слои внутри страницы («Поставка», «Продажи», банкеты, ТТК…): в истории браузера не пишем — иначе iOS рисует свой свайп,
+     страница ещё раз закрывает слой сама (двойное закрытие), а в истории остаются лишние записи и жест «назад» ломается.
+     pushState/back/go для слоёв ведём сами: слой закрывается одним действием и возвращает туда, откуда его открыли. */
+  var layers=0, hPush=history.pushState.bind(history), hBack=history.back.bind(history), hGo=history.go.bind(history), inst=false, myName=window.name;
+  function isLayer(s){ return !!s&&typeof s==='object'&&('sp' in s||'bq' in s||'tk' in s); }
+  function fire(instant){
+    inst=!!instant;
+    try{ window.dispatchEvent(new PopStateEvent('popstate',{state:null})); }catch(e){ try{ var ev=document.createEvent('Event'); ev.initEvent('popstate',false,false); window.dispatchEvent(ev); }catch(e2){} }
+    inst=false;
+  }
+  history.pushState=function(st,t,u){
+    if(isLayer(st)){ layers++; try{ P._layer(myName,1,false); }catch(e){} return; }
+    return hPush.apply(history,arguments);
+  };
+  history.back=function(){ return history.go(-1); };
+  history.go=function(n){
+    if(typeof n==='number'&&n<0&&layers>=-n){ layers+=n; try{ P._layer(myName,n,true); }catch(e){} setTimeout(function(){ fire(false); },0); return; }
+    return hGo.apply(history,arguments);
+  };
+  /* системный «назад» (родной жест, кнопка Android) пришёл в оболочку и адресован слою этой страницы */
+  window.__hipLayerPop=function(instant){ if(layers<=0) return false; layers--; try{ P._layer(myName,-1,false); }catch(e){} fire(instant); return true; };
+  window.__hipLayers=function(){ return layers; };
+  /* «мгновенно»: слой закрывается без своей анимации, когда её уже нарисовал родной жест iOS */
+  var mm0=window.matchMedia&&window.matchMedia.bind(window);
+  if(mm0) window.matchMedia=function(q){
+    var r=mm0(q);
+    if(inst&&/prefers-reduced-motion\s*:\s*reduce/.test(String(q))) return {matches:true,media:String(q),onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){ return false; }};
+    return r;
+  };
   function local(a){
     var raw=a.getAttribute('href'); if(!raw||raw.charAt(0)==='#') return null;
     var t=a.getAttribute('target'); if(t&&t!=='_self') return null;
@@ -2630,12 +2668,18 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
     if(t.clientX<=44){ try{ P.edge(); }catch(er){} }
     if(hist||e.touches.length!==1||t.clientX>24) return;
     if(document.querySelector('.sh-pop.on,.dlg-ov,.sheet.on,.stop-ov')) return;
-    try{ if(history.length>P.len0()) return; }catch(er){}   // внутри страницы открыт слой с записью в истории — жест «назад» тогда у системы
+    var inLayer=layers>0||location.hash==='#edit';   // открыт слой страницы (или режим правки): жест закрывает его, а не уходит на предыдущий экран
     off=(typeof t.screenX==='number'&&isFinite(t.screenX))?t.screenX-t.clientX:0;
-    gm=1; sx=lx=t.clientX; sy=t.clientY; lt=Date.now(); vel=0;
+    gm=inLayer?3:1; sx=lx=t.clientX; sy=t.clientY; lt=Date.now(); vel=0;
   },{passive:true,capture:true});
   document.addEventListener('touchmove',function(e){
     if(!gm) return; var t=e.touches[0], x=ax(t), dx=x-sx, dy=t.clientY-sy;
+    if(gm===3){
+      var cx=t.clientX-sx, cy=t.clientY-sy, nw=Date.now();
+      if(Math.abs(cy)>12&&Math.abs(cy)>Math.abs(cx)){ gm=0; return; }
+      if(cx>8&&e.cancelable) e.preventDefault();
+      vel=(t.clientX-lx)/Math.max(1,nw-lt); lx=t.clientX; lt=nw; return;
+    }
     if(gm===1){
       if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){ gm=0; return; }
       if(dx>8&&dx>Math.abs(dy)*1.2){ var ok=false; try{ ok=P.gs(); }catch(er){} if(!ok){ gm=0; return; } gm=2; sx+=8; } else return;
@@ -2644,7 +2688,13 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
     var now=Date.now(); vel=(x-lx)/Math.max(1,now-lt); lx=x; lt=now;
     try{ P.gm(Math.max(0,x-sx)); }catch(er){}
   },{passive:false,capture:true});
-  function fin(c){ if(gm===2){ gm=0; if(Date.now()-lt>90) vel=0; try{ P.ge(Math.max(0,lx-sx),vel,c); }catch(er){} } else gm=0; }
+  function layerBack(){
+    if(layers>0){ history.back(); return; }
+    var b=document.getElementById('backBtn'); if(b) b.click();     // режим правки остатков: родной обработчик ‹ выходит из правки
+  }
+  function fin(c){
+    if(gm===3){ gm=0; if(c) return; if(Date.now()-lt>90) vel=0; if(lx-sx>56||(vel>.45&&lx-sx>24)) layerBack(); return; }
+    if(gm===2){ gm=0; if(Date.now()-lt>90) vel=0; try{ P.ge(Math.max(0,lx-sx),vel,c); }catch(er){} } else gm=0; }
   document.addEventListener('touchend',function(){ fin(false); },{passive:true,capture:true});
   document.addEventListener('touchcancel',function(){ fin(true); },{passive:true,capture:true});
   function ready(){

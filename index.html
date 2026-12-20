@@ -701,7 +701,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
   var Z=1000, PUSH_MS=420, POP_MS=380, EASE='cubic-bezier(.32,.72,0,1)', DIMA=.2, PAR=.28, SH='-10px 0 30px rgba(0,0,0,.28)';
   var rm=false; try{ rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
   var LEN0=history.length;
-  var views=[], pre={}, uid=0, busy=false, ownPop=false, popSeen=0, edgeAt=0, cur=null, G=null;
+  var views=[], pre={}, uid=0, busy=false, ownPop=false, popSeen=0, edgeAt=0, cur=null, G=null, layerOwn=0;
   var HIST=(typeof window.__hipForceHist==='boolean')?window.__hipForceHist:((history.length>1)||/Android/i.test(navigator.userAgent||''));
 
   var css=document.createElement('style'); css.id='shell-css';
@@ -873,7 +873,14 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
     if(st&&st.hip&&Array.isArray(st.stack)) tgt=st.stack.filter(okHref); else { var h=hashHref(); tgt=h?[h]:[]; }
     var own=ownPop; ownPop=false;
     if(busy) settleNow();
-    var c=hrefs(); if(same(c,tgt)) return;
+    var c=hrefs();
+    if(same(c,tgt)){
+      // запись истории, которую оболочка завела для слоя страницы (или её закрытие)
+      if(layerOwn>0){ layerOwn--; return; }
+      var tv=views[views.length-1];
+      if(tv&&tv.layers>0&&!own){ try{ tv.el.contentWindow.__hipLayerPop(Date.now()-edgeAt<1800); }catch(e){} }
+      return;
+    }
     var isPop=(tgt.length===c.length-1)&&same(tgt,c.slice(0,-1));
     // родной жест iOS (свайп от края) сам нарисовал переход — тогда без своей анимации, чтобы не было двойного движения
     var native=!own&&(Date.now()-edgeAt<1800);
@@ -936,6 +943,12 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
 
   window.HIPShell={
     push:push, pop:pop, gs:gs, gm:gm, ge:ge, tx:function(){ return G?G.x:0; }, len0:function(){ return LEN0; }, hist:function(){ return HIST; }, depth:function(){ return views.length; }, edge:function(){ edgeAt=Date.now(); },
+    _layer:function(n,d,own){
+      var v=byName(n); if(!v) return; v.layers=Math.max(0,(v.layers||0)+d);
+      if(!HIST) return;
+      if(d>0){ try{ history.pushState(mk(hrefs()),'',location.href); }catch(e){} }
+      else if(own){ layerOwn++; try{ history.go(d); }catch(e){ layerOwn=Math.max(0,layerOwn-1); } }
+    },
     _ready:function(n){ var v=byName(n); if(v){ v.ready=true; if(fb&&views[views.length-1]===v) hideFb(); if(v.fire) v.fire(); } },
     _views:function(){ return hrefs(); }, _busy:function(){ return busy; }
   };
