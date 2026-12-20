@@ -1,0 +1,116 @@
+/* ХиП Бар: общий дизайн. Править здесь — менять страницы не нужно. Файл собирается из ui2.css + extra_all.css + depth.css. */
+/* ui2: единый новый стиль (светлая/тёмная тема по системе). Переопределяет переменные страницы. */
+:root{
+  --bg:#EFE8DF; --surface:#FBF8F3; --surface-2:#F3ECE2; --ink:#2B2622; --muted:#7A6D61;
+  --line:rgba(60,45,30,.16); --row-line:rgba(60,45,30,.10); --row:rgba(60,45,30,.035); --field:rgba(60,45,30,.06);
+  --accent:#A6652B; --accent-ink:#7A4A1E; --accent-line:rgba(166,101,43,.35);
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+html:not([data-theme=light]){
+  --bg:#1F1C1A; --surface:#2A2623; --surface-2:#332E2A; --ink:#F1EAE0; --muted:#A89C90;
+  --line:rgba(222,180,120,.22); --row-line:rgba(255,240,220,.10); --row:rgba(255,240,220,.04); --field:rgba(244,236,223,.07);
+  --accent:#D6A56D; --accent-ink:#EDCFA3; --accent-line:rgba(214,165,109,.35);
+  color-scheme:dark;
+}
+}
+html[data-theme=dark]{
+  --bg:#1F1C1A; --surface:#2A2623; --surface-2:#332E2A; --ink:#F1EAE0; --muted:#A89C90;
+  --line:rgba(222,180,120,.22); --row-line:rgba(255,240,220,.10); --row:rgba(255,240,220,.04); --field:rgba(244,236,223,.07);
+  --accent:#D6A56D; --accent-ink:#EDCFA3; --accent-line:rgba(214,165,109,.35);
+  color-scheme:dark;
+}
+html,body{background:var(--bg)!important;background-image:none!important;color:var(--ink)}
+html::before,body::before{background-image:none!important}
+h1.brand-title{font:800 20px/30px 'Manrope',var(--nf)!important;text-transform:uppercase;letter-spacing:.02em!important;color:var(--ink)!important;margin:0}
+/* тёмные «зашитые» поверхности → переменные темы */
+.sh-pop,.sh-pop-n{background:var(--surface)!important}
+.sh-pop{box-shadow:0 14px 34px -10px rgba(40,25,10,.35)}
+.sp,.bq{background-image:none!important;background-color:var(--bg)!important}
+.sp{--row:rgba(60,45,30,.035)!important;--row-line:rgba(60,45,30,.10)!important;--field:rgba(60,45,30,.06)!important}
+@media (prefers-color-scheme:dark){
+html:not([data-theme=light]) .sp{--row:rgba(255,240,220,.04)!important;--row-line:rgba(255,240,220,.10)!important;--field:rgba(244,236,223,.07)!important}
+}
+html[data-theme=dark] .sp{--row:rgba(255,240,220,.04)!important;--row-line:rgba(255,240,220,.10)!important;--field:rgba(244,236,223,.07)!important}
+.sp-top{background:color-mix(in srgb, var(--bg) 92%, transparent)!important}
+.sp-dock{background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 45%)!important}
+/* цвета статусов: в светлой теме темнее, чтобы читались */
+@media (prefers-color-scheme:light){
+html:not([data-theme=dark]) .sh-d.we span,html:not([data-theme=dark]) .sh-wd span.we,html:not([data-theme=dark]) .sh-cell.we .sh-cd{color:#C0553A!important}
+html:not([data-theme=dark]) .sh-nh button.ask,html:not([data-theme=dark]) .cl-tag,html:not([data-theme=dark]) .cl-reset.ask,html:not([data-theme=dark]) .kt-msg.err,html:not([data-theme=dark]) .kt-pl.bad span,html:not([data-theme=dark]) .kt-pl.bad b,html:not([data-theme=dark]) .warn,html:not([data-theme=dark]) .bq-btn.dng{color:#B3452F!important}
+html:not([data-theme=dark]) .kt-li .t em,html:not([data-theme=dark]) .kt-pl span small,html:not([data-theme=dark]) .kt-pl.warn b,html:not([data-theme=dark]) .iv-df,html:not([data-theme=dark]) .tk-pm.off{color:#8A6212!important}
+}
+html[data-theme=light] .sh-d.we span,html[data-theme=light] .sh-wd span.we,html[data-theme=light] .sh-cell.we .sh-cd{color:#C0553A!important}
+html[data-theme=light] .sh-nh button.ask,html[data-theme=light] .cl-tag,html[data-theme=light] .cl-reset.ask,html[data-theme=light] .kt-msg.err,html[data-theme=light] .kt-pl.bad span,html[data-theme=light] .kt-pl.bad b,html[data-theme=light] .warn,html[data-theme=light] .bq-btn.dng{color:#B3452F!important}
+html[data-theme=light] .kt-li .t em,html[data-theme=light] .kt-pl span small,html[data-theme=light] .kt-pl.warn b,html[data-theme=light] .iv-df,html[data-theme=light] .tk-pm.off{color:#8A6212!important}
+
+/* сегодняшний день-выходной: цифра на акцентном кружке не красная, а цвета страницы (иначе в светлой теме не видна) */
+html body .sh-cell.today .sh-cd,html body .sh-cell.today.we .sh-cd{color:var(--bg)!important}
+
+.badge:not(.season){color:color-mix(in srgb, var(--ink) 88%, var(--dot, var(--ink)))!important}
+@media (prefers-color-scheme:light){
+html:not([data-theme=dark]) .badge:not(.season){background:color-mix(in srgb, var(--dot, #999) 16%, transparent)!important}
+}
+html[data-theme=light] .badge:not(.season){background:color-mix(in srgb, var(--dot, #999) 16%, transparent)!important}
+
+:root{color-scheme:light dark}html[data-theme=dark]{color-scheme:dark}html[data-theme=light]{color-scheme:light}
+/* ---- depth: мягкие слои, как в iOS: тени, верхний блик, лёгкий градиент, нажатие ---- */
+:root{
+  --sh-1:0 1px 2px rgba(70,45,20,.07),0 5px 16px rgba(70,45,20,.08);
+  --sh-2:0 2px 4px rgba(70,45,20,.08),0 12px 30px rgba(70,45,20,.14);
+  --hi:inset 0 1px 0 rgba(255,255,255,.75);
+  --lo:inset 0 -1px 0 rgba(70,45,20,.05);
+  --grad-s:linear-gradient(180deg,color-mix(in srgb,var(--surface) 72%,#fff) 0%,var(--surface) 55%);
+  --grad-a:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff) 0%,var(--accent) 100%);
+  --press:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme:dark){
+html:not([data-theme=light]){
+  --sh-1:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.30);
+  --sh-2:0 2px 6px rgba(0,0,0,.5),0 16px 36px rgba(0,0,0,.45);
+  --hi:inset 0 1px 0 rgba(255,240,220,.07);
+  --lo:inset 0 -1px 0 rgba(0,0,0,.25);
+  --grad-s:linear-gradient(180deg,color-mix(in srgb,var(--surface) 90%,#fff) 0%,var(--surface) 60%);
+  --grad-a:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff) 0%,color-mix(in srgb,var(--accent) 88%,#000) 100%);
+}
+}
+html[data-theme=dark]{
+  --sh-1:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.30);
+  --sh-2:0 2px 6px rgba(0,0,0,.5),0 16px 36px rgba(0,0,0,.45);
+  --hi:inset 0 1px 0 rgba(255,240,220,.07);
+  --lo:inset 0 -1px 0 rgba(0,0,0,.25);
+  --grad-s:linear-gradient(180deg,color-mix(in srgb,var(--surface) 90%,#fff) 0%,var(--surface) 60%);
+  --grad-a:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff) 0%,color-mix(in srgb,var(--accent) 88%,#000) 100%);
+}
+/* карточки и группы */
+.group,details.card,.item,.kt-card,.sl-card,.sl-box,.bq-form,.bq-ev,.calc-box,.sh-card{
+  background-image:var(--grad-s)!important;
+  box-shadow:0 0 0 1px var(--line),var(--sh-1),var(--hi)!important;
+}
+.group,.kt-card,.sl-card,.sl-box,.bq-form,.calc-box{border-color:transparent!important}
+details.card[open]{box-shadow:0 0 0 1px var(--line),var(--sh-2),var(--hi)!important}
+/* шторки и попапы: выше над страницей */
+.sh-pop,.sh-pop-n,.inv-sheet,.stop-sh,.sheet,.ix-results{box-shadow:0 0 0 1px var(--line),var(--sh-2),var(--hi)!important;background-image:var(--grad-s)}
+/* сегменты: «утопленная» дорожка + приподнятый выбранный */
+.seg,.kt-seg,.sl-seg{box-shadow:inset 0 1px 2px rgba(70,45,20,.14),inset 0 0 0 1px var(--row-line)}
+.sl-seg button.on,.kt-seg button.on,.seg button.on,.seg .on{box-shadow:0 1px 2px rgba(70,45,20,.18),0 3px 8px rgba(70,45,20,.12),var(--hi)}
+/* главные кнопки: градиент акцента, блик и объём */
+.inv-send,.kt-go,.sl-btn.main,.sl-go,.go,.bq-save,.btn-primary{
+  background-image:var(--grad-a)!important;
+  box-shadow:0 1px 2px rgba(60,30,5,.28),0 6px 16px color-mix(in srgb,var(--accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+.sl-go{background-image:linear-gradient(180deg,#D4503F,#B8372A)!important;box-shadow:0 1px 2px rgba(80,10,5,.35),0 6px 16px rgba(194,59,43,.34),inset 0 1px 0 rgba(255,255,255,.25)!important}
+/* вторичные кнопки и чипсы: лёгкая приподнятость */
+.sl-btn,.stop-btn,.pill,.chip,.sl-back{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(70,45,20,.08)}
+.pill.on{box-shadow:0 1px 2px rgba(60,30,5,.25),0 4px 12px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
+/* поля ввода: утопленные */
+.kt-in,.sl-in,.bq-in,#search,#ingSearch,.search input,.inv-meta input{box-shadow:inset 0 1px 2px rgba(70,45,20,.12),inset 0 0 0 1px var(--row-line)!important}
+.kt-in:focus,.sl-in:focus,.bq-in:focus,#search:focus,#ingSearch:focus,.search input:focus{box-shadow:inset 0 1px 2px rgba(70,45,20,.1),0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)!important}
+/* шапка: чуть матового стекла (без «liquid glass») */
+.topbar{background:color-mix(in srgb,var(--bg) 82%,transparent)!important;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--row-line),0 8px 18px -12px rgba(70,45,20,.22)}
+/* нажатие: пружинистое «вдавливание» */
+a.row,button,.pill,.chip,summary,.hit,.bigc,.item{transition:transform .22s var(--press),background-color .2s,box-shadow .2s}
+button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:scale(.97)}
+.group .row:active,details.card>summary:active{transform:none}
+@media (prefers-reduced-motion:reduce){button:active,.pill:active,.chip:active,.bigc:active{transform:none}}
