@@ -775,10 +775,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
     var v=pre[href]; if(v){ clearTimeout(v.t); delete pre[href]; return v; }
     return make(href);
   }
-  function prewarm(href){
-    if(pre[href]||busy) return; var top=views[views.length-1]; if(top&&top.href===href) return;
-    var v=make(href); v.t=setTimeout(function(){ if(pre[href]===v){ delete pre[href]; rmEl(v.el); } },6000); pre[href]=v;
-  }
   function byName(n){ var i,k; for(i=0;i<views.length;i++){ if(views[i].name===n) return views[i]; } for(k in pre){ if(pre[k].name===n) return pre[k]; } return null; }
   function whenReady(v,cb,cap){
     var done=false,t;
@@ -931,14 +927,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.
     var h=a&&localHref(a); if(!h||h.file===''||h.file==='index.html'||!okHref(h.full)) return;
     e.preventDefault(); e.stopImmediatePropagation(); push(h.full);
   },true);
-  var pwAt=0;
-  document.addEventListener('pointerdown',function(e){
-    if(e.pointerType==='mouse'&&e.button>0) return;
-    var a=e.target&&e.target.closest&&e.target.closest('a[href]'), h=a&&localHref(a);
-    if(!h||!okHref(h.full)) return; pwAt=Date.now(); prewarm(h.full);
-  },{passive:true,capture:true});
-  // пальцем начали прокрутку, а не тап — прогретую страницу выбрасываем
-  document.addEventListener('pointercancel',function(){ if(Date.now()-pwAt<1500){ Object.keys(pre).forEach(function(k){ var v=pre[k]; clearTimeout(v.t); delete pre[k]; rmEl(v.el); }); } },{passive:true,capture:true});
+  /* Важно: до самого клика DOM не трогаем. Если во время касания на iOS что-то меняется на странице, Safari принимает тап за «наведение» и клик не отправляет — страница открывалась только со второго тапа. */
   document.addEventListener('touchstart',function(e){ var t=e.touches&&e.touches[0]; if(t&&t.clientX<=44) edgeAt=Date.now(); },{passive:true,capture:true});
   window.addEventListener('resize',function(){
     var ins=insets(), ks=['sat','sar','sab','sal'];
