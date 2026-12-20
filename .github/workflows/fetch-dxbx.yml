@@ -8,33 +8,39 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: fetch-dxbx
+  cancel-in-progress: false
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          
-      - name: Install dependencies
+
+      - name: Install Playwright
         run: |
           npm init -y
           npm install playwright
-          npx playwright install chromium
-          
+          npx playwright install --with-deps chromium
+
       - name: Fetch data from DocsInBox
         env:
           DXBX_LOGIN: ${{ secrets.DXBX_LOGIN }}
           DXBX_PASSWORD: ${{ secrets.DXBX_PASSWORD }}
         run: node fetch-dxbx.js
-        
+
       - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/deliveries.json debug/
-          git commit -m "debug: диагностика DocsInBox" || echo "No changes"
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "auto: поставки из DocsInBox"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
           git push
