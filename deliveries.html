@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поставки</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;padding:20px}
+.container{max-width:1100px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+.header{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:30px;text-align:center}
+.header h1{font-size:1.8em;margin-bottom:8px}
+.header p{opacity:.9;font-size:.9em}
+.content{padding:25px}
+.msg{text-align:center;padding:40px;color:#666}
+.err{background:#fee;border:2px solid #fcc;color:#c33;padding:20px;border-radius:10px;text-align:center}
+.warn{background:#fff3cd;border:2px solid #ffe58f;color:#856404;padding:15px;border-radius:10px;margin-bottom:20px;font-size:.9em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin-bottom:25px}
+.stat-card{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:18px;border-radius:15px;text-align:center}
+.stat-card .number{font-size:2.2em;font-weight:bold}
+.stat-card .label{font-size:.85em;opacity:.9}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+thead{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #eee;font-size:.9em}
+th{text-transform:uppercase;font-size:.8em;letter-spacing:.5px}
+tbody tr:hover{background:#f9f9f9}
+.status{display:inline-block;padding:4px 10px;border-radius:20px;font-size:.8em;font-weight:500}
+.s-ok{background:#d4edda;color:#155724}
+.s-wait{background:#fff3cd;color:#856404}
+.s-err{background:#f8d7da;color:#721c24}
+.btn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;padding:10px 24px;border-radius:25px;cursor:pointer;margin-bottom:15px}
+.upd{text-align:center;color:#999;font-size:.85em;margin-top:15px}
+@media(max-width:600px){th,td{padding:8px;font-size:.8em}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>📦 Поставки</h1><p>DocsInBox → GitHub Pages</p></div>
+  <div class="content">
+    <button class="btn" onclick="load()">🔄 Обновить</button>
+    <div id="warn"></div>
+    <div id="stats" class="stats"></div>
+    <div id="content"><div class="msg">Загрузка данных...</div></div>
+    <div id="upd" class="upd"></div>
+  </div>
+</div>
+<script>
+async function load(){
+  const c=document.getElementById('content'), s=document.getElementById('stats'),
+        w=document.getElementById('warn'), u=document.getElementById('upd');
+  c.innerHTML='<div class="msg">Загрузка...</div>'; s.innerHTML=''; w.innerHTML='';
+  try{
+    const r=await fetch('data/deliveries.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    if(!Array.isArray(d)||d.length===0){
+      c.innerHTML='<div class="msg">📭 Файл пуст. Запусти workflow в Actions.</div>'; return;
+    }
+    const bad=d.filter(x=>x.date==='Не указано'||!x.date).length;
+    if(bad===d.length){
+      w.innerHTML='<div class="warn">⚠️ Колонки сдвинуты — пришли данные, но не по полям. Скинь мне debug/sample-rows.json</div>';
+    }
+    const sup=new Set(d.map(x=>x.supplier).filter(Boolean)).size;
+    s.innerHTML=`<div class="stat-card"><div class="number">${d.length}</div><div class="label">Поставок</div></div>
+      <div class="stat-card"><div class="number">${sup}</div><div class="label">Поставщиков</div></div>`;
+    let t='<table><thead><tr><th>Дата</th><th>Поставщик</th><th>№ накладной</th><th>Статус</th></tr></thead><tbody>';
+    d.forEach(x=>{
+      const cls=/принят|полност/i.test(x.status)?'s-ok':/ожидает|обработ/i.test(x.status)?'s-wait':'s-err';
+      t+=`<tr><td>${x.date||'—'}</td><td>${x.supplier||'—'}</td><td>${x.number||'—'}</td><td><span class="status ${cls}">${x.status||'—'}</span></td></tr>`;
+    });
+    t+='</tbody></table>'; c.innerHTML=t;
+    u.textContent='Обновлено: '+new Date().toLocaleString('ru-RU');
+  }catch(e){
+    c.innerHTML=`<div class="err">❌ ${e.message}<br><small>Проверь, что файл не обрезан и есть data/deliveries.json</small></div>`;
+  }
+}
+load();
+</script>
+</body>
+</html>
