@@ -28,7 +28,8 @@ function extractInPage() {
     ['code', /^(код|артикул|код товара|арт)/i],
     ['name', /(номенклатур|наименован|товар|продукц)/i],
     ['unit', /^(ед|единиц)/i],
-    ['qtyExpected', /(кол.*(заказ|по док|отгруз|ожид)|по документ)/i],
+    ['qtyDoc', /(кол.*пост|по документ|отгруз)/i],
+    ['qtyPre', /(до\s*прием|заказ|ожид)/i],
     ['qtyActual', /(факт|принят|кол-?во|количеств)/i],
     ['price', /(цена)/i],
     ['total', /(сумма|стоимост)/i]
@@ -59,9 +60,10 @@ function extractInPage() {
     if (!best || rows.length > best.rows.length) best = { heads, map, rows };
   }
   const body = (document.querySelector('#main-content, .main-content, .page-content') || document.body).innerText || '';
-  const num = (body.match(/(?:накладная|документ)[^\n№]{0,30}№\s*([^\s,;]+)/i) || [])[1] || '';
+  const number = (body.match(/(?:накладная|документ)[^\n№]{0,30}№\s*([^\s,;]+)/i) || [])[1] || '';
   const inputs = Array.from(document.querySelectorAll('input[type=text],input:not([type])')).map(i => (i.name || i.id || '') + '=' + i.value).filter(s => /=\S/.test(s)).slice(0, 40);
-  return { best, number: num, text: body.slice(0, 700), inputs, tables: tables.length };
+  const ver = (body.match(/\(\s*вер\.?\s*(\d+)\s*\)/i) || [])[1] || '';
+  return { best, number, ver, text: body.slice(0, 700), inputs, tables: tables.length };
 }
 
 (async () => {
@@ -114,7 +116,7 @@ function extractInPage() {
     for (let i = 0; i < todo.length; i++) {
       const inv = todo[i], old = prevById.get(inv.id);
       // принятую накладную с уже найденными позициями второй раз не открываем
-      if (old && old.items && old.items.length && /принято/i.test(inv.status) && old.status === inv.status) { result.push({ ...old, date: inv.date, supplier: inv.supplier }); continue; }
+      if (old && old.items && old.items.length && old.v === 3 && /принято/i.test(inv.status) && old.status === inv.status) { result.push({ ...old, date: inv.date, supplier: inv.supplier }); continue; }
       console.log(`🔍 ${i + 1}/${todo.length}: ${inv.id} ${inv.date} ${inv.supplier}`);
       xhr = [];
       let ex = null;
@@ -126,11 +128,11 @@ function extractInPage() {
       } catch (e) { console.log('  ❌', e.message); }
       const items = ((ex && ex.best && ex.best.rows) || []).map(r => ({
         code: r.code || '', name: r.name, unit: r.unit || '',
-        qtyExpected: r.qtyExpected || '', qtyActual: r.qtyActual || '', price: r.price || '', total: r.total || '',
-        qty: num(r.qtyActual != null && r.qtyActual !== '' ? r.qtyActual : r.qtyExpected), sum: num(r.total)
+        qtyDoc: r.qtyDoc || '', qtyActual: r.qtyActual || '', price: r.price || '', total: r.total || '',
+        qty: num(r.qtyActual != null && r.qtyActual !== '' ? r.qtyActual : r.qtyDoc), qtyDocNum: num(r.qtyDoc), sum: num(r.total)
       }));
       console.log('  позиций:', items.length, ex && ex.best ? '· колонки: ' + JSON.stringify(ex.best.heads) : '· таблица не найдена (таблиц на странице: ' + (ex && ex.tables) + ')');
-      result.push({ id: inv.id, date: inv.date, supplier: inv.supplier, status: inv.status, invoiceNumber: (ex && ex.number) || '', items,
+      result.push({ id: inv.id, date: inv.date, supplier: inv.supplier, status: inv.status, invoiceNumber: (ex && ex.number) || '', ver: (ex && ex.ver) || '', v: 3, items,
         ...(items.length ? {} : { diag: ex ? ex.text : 'страница не открылась' }) });
       if (diag < DIAG_FIRST || !items.length && diag < DIAG_FIRST + 3) {
         diag++;

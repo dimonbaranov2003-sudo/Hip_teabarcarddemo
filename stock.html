@@ -821,6 +821,8 @@
   .iv-df{margin-top:6px; font-size:.84rem; color:#E0A458;}
   .iv-cm{margin-top:8px;}
   .iv-cm .sp-in{height:40px; font-size:.95rem; font-weight:500;}
+  .dx-bar{display:flex; gap:6px; margin:0 0 10px;}
+  .iv-card.dx{cursor:pointer; -webkit-tap-highlight-color:transparent;}
   .iv-foot{margin-top:16px; display:grid; gap:8px;}
   .iv-foot button{display:block; width:100%; height:40px; border-radius:6px; border:1px solid var(--row-line); background:var(--field); color:var(--ink); font:500 .92rem var(--nf);}
   .iv-foot button.main{background:var(--accent); border-color:transparent; color:var(--bg); font-weight:600;}
@@ -988,6 +990,12 @@ h1.brand-title{font:800 20px/30px 'Manrope',var(--nf)!important;text-transform:u
 /* тёмные «зашитые» поверхности → переменные темы */
 .sh-pop,.sh-pop-n{background:var(--surface)!important}
 .sh-pop{box-shadow:0 14px 34px -10px rgba(40,25,10,.35)}
+.sp,.bq{background-image:none!important;background-color:var(--bg)!important}
+.sp{--row:rgba(60,45,30,.035)!important;--row-line:rgba(60,45,30,.10)!important;--field:rgba(60,45,30,.06)!important}
+@media (prefers-color-scheme:dark){
+html:not([data-theme=light]) .sp{--row:rgba(255,240,220,.04)!important;--row-line:rgba(255,240,220,.10)!important;--field:rgba(244,236,223,.07)!important}
+}
+html[data-theme=dark] .sp{--row:rgba(255,240,220,.04)!important;--row-line:rgba(255,240,220,.10)!important;--field:rgba(244,236,223,.07)!important}
 .sp-top{background:color-mix(in srgb, var(--bg) 92%, transparent)!important}
 .sp-dock{background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 45%)!important}
 /* цвета статусов: в светлой теме темнее, чтобы читались */
@@ -999,6 +1007,9 @@ html:not([data-theme=dark]) .kt-li .t em,html:not([data-theme=dark]) .kt-pl span
 html[data-theme=light] .sh-d.we span,html[data-theme=light] .sh-wd span.we,html[data-theme=light] .sh-cell.we .sh-cd{color:#C0553A!important}
 html[data-theme=light] .sh-nh button.ask,html[data-theme=light] .cl-tag,html[data-theme=light] .cl-reset.ask,html[data-theme=light] .kt-msg.err,html[data-theme=light] .kt-pl.bad span,html[data-theme=light] .kt-pl.bad b,html[data-theme=light] .warn,html[data-theme=light] .bq-btn.dng{color:#B3452F!important}
 html[data-theme=light] .kt-li .t em,html[data-theme=light] .kt-pl span small,html[data-theme=light] .kt-pl.warn b,html[data-theme=light] .iv-df,html[data-theme=light] .tk-pm.off{color:#8A6212!important}
+
+/* сегодняшний день-выходной: цифра на акцентном кружке не красная, а цвета страницы (иначе в светлой теме не видна) */
+html body .sh-cell.today .sh-cd,html body .sh-cell.today.we .sh-cd{color:var(--bg)!important}
 
 .badge:not(.season){color:color-mix(in srgb, var(--ink) 88%, var(--dot, var(--ink)))!important}
 @media (prefers-color-scheme:light){
@@ -1130,7 +1141,7 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
 <div class="sp" id="sp" hidden role="dialog" aria-label="Поставка"><div class="sp-sc" id="spSc">
   <div class="sp-top"><button class="sp-x" id="spClose" type="button" aria-label="Назад"><svg viewBox="0 0 11 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9.5l7.5 8"/></svg></button><h2>Поставка</h2><span class="sp-pad"></span></div>
   <div class="sp-body">
-    <div id="ivPick"><label class="sl-file" for="ivFile">Из накладной Докс (PDF)</label><input type="file" id="ivFile" accept="application/pdf,.pdf" hidden/><label class="sl-file iv-shot" for="ivShot">Из скринов накладной</label><input type="file" id="ivShot" accept="image/*" multiple hidden/></div>
+    <div id="ivPick"><label class="sl-file" for="ivFile">Из накладной Докс (PDF)</label><input type="file" id="ivFile" accept="application/pdf,.pdf" hidden/><label class="sl-file iv-shot" for="ivShot">Из скринов накладной</label><label class="sl-file iv-shot" id="dxOpen" role="button" tabindex="0">Из DocsInBox</label><input type="file" id="ivShot" accept="image/*" multiple hidden/></div>
     <div id="iv" hidden></div>
     <div class="search"><input id="spQ" type="search" placeholder="Найти позицию" autocomplete="off" enterkeyhint="search"/></div>
     <div id="spRes"></div>
@@ -1630,8 +1641,10 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
       var saved=supm()[r.ut];
       if(saved&&ivMap[saved.k]){ ivSetKey(row,saved.k); if(saved.s) row.byName=true; }
       else { var nm=ivByName(r.name); if(nm){ row.nsv={k:nm.k,m:nm.m,u:nm.u}; row.byName=true; ivSetKey(row,nm.k); } else row.sug=ivUniq(ivNameSug(r.name).concat(ivSuggest(r.name))).slice(0,4); }
+      if(parsed.dx&&!row.key&&!row.sug.length){ row.skip=true; row.auto=true; }
       return row;
     })};
+    if(parsed.dx){ IV.fromList=true; IV.rows=IV.rows.map(function(r,i){ return {r:r,i:i}; }).sort(function(a,b){ return (a.r.auto?1:0)-(b.r.auto?1:0)||a.i-b.i; }).map(function(x){ return x.r; }); }
     $('sp').classList.add('iv-on'); ivRender(); SPSC.scrollTop=0;
   }
   function ivClose(){ IV=null; ivBox.hidden=true; ivBox.innerHTML=''; $('sp').classList.remove('iv-on'); }
@@ -1644,12 +1657,13 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
     ivBox.appendChild(info);
     if(IV.dupe) ivBox.appendChild(el('p','sl-warn','Эта накладная уже внесена в остатки. Если добавить ещё раз, остаток задвоится.'));
     else if(IV.sameNum) ivBox.appendChild(el('p','sl-warn','Накладная с этим номером уже вносилась, но в другой версии. Проверь, что не задваиваешь.'));
+    if(m.dx){ var na=IV.rows.filter(function(r){ return r.auto; }).length; ivBox.appendChild(el('p','sp-hint','Из DocsInBox: количества — «принято» из приёмки, цены не используются.'+(na?' Позиции без совпадения в остатках ('+na+') пропущены, их можно вернуть кнопкой «Вернуть».':''))); }
     if(m.shot) ivBox.appendChild(el('p','sp-hint','Прочитано со скрина: проверь названия и количества, распознавание бывает неточным. Цены не нужны, их не читаю.'));
     if(m.pending) ivBox.appendChild(el('p','sp-hint','В Докс она ещё не принята: «принято» заполнено так же, как по документу. Поправь там, где пришло иначе.'));
     ivMsg=el('p','sp-msg err'); ivMsg.hidden=true; ivBox.appendChild(ivMsg);
     IV.rows.forEach(function(r){ r.el=ivCard(r); ivBox.appendChild(r.el); });
     var ft=el('div','iv-foot'); ivAdd=el('button','main'); ivAdd.type='button'; var cn=el('button','','Отмена'); cn.type='button';
-    ivAdd.addEventListener('click',ivCommit); cn.addEventListener('click',function(){ ivQ=[]; ivClose(); }); ft.appendChild(ivAdd); ft.appendChild(cn); ivBox.appendChild(ft); ivFoot();
+    ivAdd.addEventListener('click',ivCommit); cn.addEventListener('click',function(){ ivQ=[]; var fl=IV&&IV.fromList; ivClose(); if(fl) dxOpen(); }); ft.appendChild(ivAdd); ft.appendChild(cn); ivBox.appendChild(ft); ivFoot();
   }
   var ivMsg=null, ivAdd=null;
   function ivFoot(){ if(!ivAdd||!IV) return; var n=IV.rows.filter(function(r){ return !r.skip&&r.key; }).length; ivAdd.textContent='Добавить в поставку · '+n+' поз.'; }
@@ -1725,6 +1739,69 @@ button:active:not(:disabled),.pill:active,.chip:active,.bigc:active{transform:sc
       d.el.querySelector('p').textContent='Остатки по ней уже увеличены. Если добавить снова, они задвоятся.'; d.el.querySelector('#d-x').onclick=d.close; d.el.querySelector('#d-ok').onclick=function(){ d.close(); go(); };
     } else go();
   }
+  // ---------- накладные из DocsInBox (data/deliveries.json, его обновляет GitHub Actions) ----------
+  var dxData=null, dxAll=(lsg('hip:dxAll')==='1');
+  function dxNum(v){ if(typeof v==='number') return isFinite(v)?v:null; var x=String(v==null?'':v).replace(/[\s\u00a0]/g,'').replace(',','.'); return /^-?\d+(\.\d+)?$/.test(x)?parseFloat(x):null; }
+  function dxSup(s){ return String(s||'').replace(/\s*\([^()]*\d[^()]*\)\s*$/,'').replace(/\s*\*+\s*/g,' ').replace(/\s+/g,' ').trim(); }
+  function dxRow(it){
+    var nm=String(it.name||'').replace(/\s+/g,' ').trim().replace(/^i\s+/,''), ut='', m=/\(([^()]*)\)\s*$/.exec(nm);
+    if(m&&/\d/.test(m[1])&&m[1].length<40&&!/\s{2,}/.test(m[1])){ ut=m[1].replace(/[\s]/g,'').replace('–','-'); nm=nm.slice(0,m.index).trim(); }
+    var un=String(it.unit||'').trim(); if(un&&nm.toLowerCase().slice(-(un.length+1))===(','+un).toLowerCase()) nm=nm.slice(0,-(un.length+1)).trim();   // ДоксИнБокс дописывает «,<ед.>»
+    var fact=dxNum(it.qty!=null?it.qty:it.qtyActual), doc=dxNum(it.qtyDoc);
+    if(fact===null) fact=0; if(doc===null) doc=fact;
+    return {name:nm,ut:ut||('n:'+nm.toLowerCase()),unit:un,doc:doc,fact:fact,price:dxNum(it.price)||0,sum:dxNum(it.sum!=null?it.sum:it.total)||0};
+  }
+  function dxInv(inv){
+    var ver=String(inv.ver||'').replace(/\D/g,''), num=String(inv.invoiceNumber||inv.id||'');
+    return {num:num,ver:ver,date:String(inv.date||'').slice(0,10),id:num+'#'+ver,supplier:dxSup(inv.supplier),status:inv.status||'',pending:false,dx:true,
+      rows:(inv.items||[]).map(dxRow).filter(function(r){ return r.name; })};
+  }
+  function dxClass(r){ var sv=supm()[r.ut]; if(sv&&ivMap[sv.k]) return 2; if(ivByName(r.name)) return 2; return ivUniq(ivNameSug(r.name).concat(ivSuggest(r.name))).length?1:0; }
+  function dxLoad(){
+    if(dxData) return Promise.resolve(dxData);
+    return HIP.read('data/deliveries.json').then(function(d){ if(!Array.isArray(d)) return []; return (dxData=d); });
+  }
+  function dxOpen(){
+    if(!st||!st.baseline){ spShowMsg('Данных по остаткам пока нет: сначала отправь инвенту.',true); return; }
+    ivBox.hidden=false; ivBox.innerHTML=''; $('sp').classList.add('iv-on'); IV=null; SPSC.scrollTop=0;
+    ivBox.appendChild(el('p','sp-hint','Загружаю накладные…'));
+    dxLoad().then(dxRender).catch(function(){ ivBox.innerHTML=''; ivBox.appendChild(el('p','sp-msg err','Не получилось загрузить накладные. Проверь интернет.')); dxBackBtn(); });
+  }
+  function dxBackBtn(){ var ft=el('div','iv-foot'), b=el('button','','Назад'); b.type='button'; b.addEventListener('click',function(){ dxData=null; ivClose(); }); ft.appendChild(b); ivBox.appendChild(ft); }
+  function dxRender(list){
+    ivBox.innerHTML=''; ivBuildOpts(); ivBuildNM();
+    var ok=[], wait=0, supplies=(st&&st.supplies)||[];
+    list.forEach(function(inv){
+      if(!inv||!inv.items||!inv.items.length) return;
+      if(!/принято/i.test(inv.status||'')){ if(/ожида/i.test(inv.status||'')) wait++; return; }
+      var p=dxInv(inv); if(!p.rows.length) return;
+      var sure=0, maybe=0; p.rows.forEach(function(r){ var c=dxClass(r); if(c===2) sure++; else if(c===1) maybe++; });
+      var dupe=supplies.some(function(x){ return x.doc===p.id; })||draft.some(function(x){ return x.doc===p.id; });
+      var same=!dupe&&supplies.some(function(x){ return x.doc&&String(x.doc).split('#')[0]===p.num; });
+      ok.push({p:p,sure:sure,maybe:maybe,dupe:dupe,same:same,ours:sure+maybe});
+    });
+    ivBox.appendChild(el('p','sp-h','Накладные из DocsInBox'));
+    var bar=el('div','dx-bar'), b1=el('button','sp-chip'+(dxAll?'':' on'),'Только наши'), b2=el('button','sp-chip'+(dxAll?' on':''),'Все'); b1.type=b2.type='button';
+    b1.addEventListener('click',function(){ dxAll=false; lss('hip:dxAll','0'); dxRender(list); }); b2.addEventListener('click',function(){ dxAll=true; lss('hip:dxAll','1'); dxRender(list); });
+    bar.appendChild(b1); bar.appendChild(b2); ivBox.appendChild(bar);
+    var shown=ok.filter(function(x){ return dxAll||x.ours>0; });
+    if(!shown.length) ivBox.appendChild(el('p','sp-hint',ok.length?'Среди принятых накладных нет ни одной с нашими позициями. Нажми «Все», чтобы увидеть остальные.':'Принятых накладных пока нет. Данные подтягиваются из DocsInBox по расписанию.'));
+    shown.forEach(function(x){
+      var c=el('div','iv-card dx '+(x.dupe?'s-skip':(x.ours?'s-ok':'s-none')));
+      c.setAttribute('role','button'); c.tabIndex=0;
+      c.appendChild(el('div','iv-t',x.p.supplier||'Поставщик не указан'));
+      c.appendChild(el('div','iv-s','№ '+x.p.num+' · '+x.p.date+' · позиций '+x.p.rows.length+' · наших '+x.ours+(x.p.status&&/расхожд/i.test(x.p.status)?' · с расхождением':'')));
+      if(x.dupe) c.appendChild(el('div','iv-s iv-nm',supplies.some(function(y){ return y.doc===x.p.id; })?'Уже внесена в остатки':'Уже в черновике поставки'));
+      else if(x.same) c.appendChild(el('div','iv-s iv-nm','Накладная с таким номером уже вносилась — проверь, что не задваиваешь'));
+      function go(){ ivStart(x.p); }
+      c.addEventListener('click',go); c.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+      ivBox.appendChild(c);
+    });
+    if(wait) ivBox.appendChild(el('p','sp-hint','Ещё '+wait+' шт. ждут приёмки в DocsInBox: здесь появятся, когда их примут.'));
+    dxBackBtn();
+  }
+  $('dxOpen').addEventListener('click',dxOpen);
+  $('dxOpen').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); dxOpen(); } });
   ivFile.addEventListener('change',async function(){
     var f=ivFile.files&&ivFile.files[0]; if(!f) return;
     spShowMsg('Читаю накладную…');
