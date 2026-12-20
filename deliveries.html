@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поставки</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;padding:20px}
+.container{max-width:1100px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+.header{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:30px;text-align:center}
+.header h1{font-size:1.8em;margin-bottom:8px}
+.header p{opacity:.9;font-size:.9em}
+.content{padding:25px}
+.msg{text-align:center;padding:40px;color:#666}
+.err{background:#fee;border:2px solid #fcc;color:#c33;padding:20px;border-radius:10px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:15px;margin-bottom:25px}
+.stat-card{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:18px;border-radius:15px;text-align:center}
+.stat-card .number{font-size:2.2em;font-weight:bold}
+.stat-card .label{font-size:.85em;opacity:.9}
+.invoice{border:1px solid #eee;border-radius:15px;margin-bottom:15px;overflow:hidden}
+.inv-header{background:#f8f9fa;padding:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.inv-header:hover{background:#e9ecef}
+.inv-title{font-weight:600;font-size:.95em}
+.inv-num{color:#888;font-size:.8em;margin-top:3px}
+.inv-date{color:#666;font-size:.85em;white-space:nowrap}
+.inv-status{display:inline-block;padding:4px 10px;border-radius:20px;font-size:.75em;font-weight:500;margin-left:8px}
+.s-ok{background:#d4edda;color:#155724}
+.s-wait{background:#fff3cd;color:#856404}
+.inv-items{padding:15px;display:none;border-top:1px solid #eee}
+.inv-items.show{display:block}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #eee;font-size:.85em}
+th{background:#f8f9fa;font-weight:600;font-size:.75em;text-transform:uppercase}
+td.num{text-align:right;white-space:nowrap}
+.btn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;padding:10px 24px;border-radius:25px;cursor:pointer;margin-bottom:15px}
+.upd{text-align:center;color:#999;font-size:.85em;margin-top:15px}
+@media(max-width:600px){th,td{padding:8px;font-size:.75em}.inv-header{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>📦 Поставки</h1><p>DocsInBox → GitHub Pages</p></div>
+  <div class="content">
+    <button class="btn" onclick="load()">🔄 Обновить</button>
+    <div id="stats" class="stats"></div>
+    <div id="content"><div class="msg">Загрузка...</div></div>
+    <div id="upd" class="upd"></div>
+  </div>
+</div>
+<script>
+async function load(){
+  const c=document.getElementById('content'),s=document.getElementById('stats'),u=document.getElementById('upd');
+  c.innerHTML='<div class="msg">Загрузка...</div>';s.innerHTML='';
+  try{
+    const r=await fetch('data/deliveries.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    if(!Array.isArray(d)||d.length===0){c.innerHTML='<div class="msg">📭 Нет данных. Дождись завершения workflow.</div>';return;}
+    const sup=new Set(d.map(x=>x.supplier).filter(Boolean)).size;
+    const totalItems=d.reduce((a,inv)=>a+(inv.items?inv.items.length:0),0);
+    const totalSum=d.reduce((a,inv)=>a+(inv.items||[]).reduce((b,it)=>b+(parseFloat(it.total)||0),0),0);
+    s.innerHTML=`<div class="stat-card"><div class="number">${d.length}</div><div class="label">Накладных</div></div>
+      <div class="stat-card"><div class="number">${sup}</div><div class="label">Поставщиков</div></div>
+      <div class="stat-card"><div class="number">${totalItems}</div><div class="label">Позиций</div></div>
+      <div class="stat-card"><div class="number">${totalSum.toFixed(0)}</div><div class="label">Сумма, ₽</div></div>`;
+    let html='';
+    d.forEach((inv,idx)=>{
+      const cls=/принят/i.test(inv.status)?'s-ok':'s-wait';
+      const items=inv.items||[];
+      html+=`<div class="invoice"><div class="inv-header" onclick="toggle(${idx})">
+        <div><span class="inv-title">${inv.supplier}</span><span class="inv-status ${cls}">${inv.status}</span>
+        <div class="inv-num">№ ${inv.invoiceNumber||'—'} · позиций: ${items.length}</div></div>
+        <span class="inv-date">${inv.date}</span></div>
+        <div class="inv-items" id="items-${idx}">`;
+      if(items.length){
+        html+='<table><thead><tr><th>Товар</th><th>Ед.</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead><tbody>';
+        items.forEach(it=>{
+          html+=`<tr><td>${it.name}</td><td>${it.unit||'—'}</td><td class="num">${it.qtyActual||it.qtyExpected||'—'}</td><td class="num">${it.price||'—'}</td><td class="num">${it.total||'—'}</td></tr>`;
+        });
+        html+='</tbody></table>';
+      }else html+='<div class="msg">Нет позиций</div>';
+      html+='</div></div>';
+    });
+    c.innerHTML=html;
+    u.textContent='Обновлено: '+new Date().toLocaleString('ru-RU');
+  }catch(e){c.innerHTML=`<div class="err">❌ ${e.message}</div>`;}
+}
+function toggle(i){document.getElementById('items-'+i).classList.toggle('show');}
+load();
+</script>
+</body>
+</html>
