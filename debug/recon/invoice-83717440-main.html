@@ -1,79 +1,3244 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"/><link href="/fe/static/favicon.png" rel="icon"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Вход в личный кабинет DocsInBox — сервис автоматизации электронного документооборота в ресторане. ЕГАИС, «Меркурий» и первичная документация в одном окне." name="description"/><base href="/fe/"><script>// During a release the old and the new pod serve side by side for a moment, so this page may come from one build
-      // and its CSS/JS from the other, where the file is missing. Reload once to get a single build.
-      // Same guard as reloadOnStaleChunk in src/helpers/withSuspenseLazy.tsx, which handles the chunks webpack loads itself.
-      // If the reload did not help, the user gets a message with a button instead of a blank page.
-      (function () {
-        var isReloading = false;
 
-        window.addEventListener(
-          'error',
-          function (event) {
-            var element = event.target;
-            var url = element && (element.href || element.src);
 
-            // Tags created by webpack have their own onerror and go to reloadOnStaleChunk.
-            if (isReloading || !url || element.onerror || !/\.[0-9a-f]{16,}\.(js|css)$/.test(url)) return;
+<div class="page-header">
+    <h1>Накладная № ЛД-262635 от 18.12.2026 (вер.01) (поставщик: АО &quot;ЛАДОГА Дистрибьюшен&quot; (7810558903 / 783450001))</h1>
+</div>
 
-            try {
-              if (Date.now() - Number(sessionStorage.getItem('stale-chunk-reload')) >= 60000) {
-                sessionStorage.setItem('stale-chunk-reload', JSON.stringify(Date.now()));
-                isReloading = true;
-                window.location.reload();
-                return;
-              }
-            } catch (error) {
-              // Without the saved mark the reloaded page could reload again, and so on.
+
+
+
+<div class="row">
+    <div class="col-xs-12">
+        
+            <div id="tabs" class="sidebar h-sidebar" style='margin-bottom: 20px'>
+                <ul class="nav nav-list entity-tabs">
+                
+                    
+                        <li class="
+    hover 
+" id="accept" style="cursor: pointer" onclick="tabs.onclick('accept')">
+                            <a>
+                                
+    
+        <i class="ace-icon fa fa-table"></i>
+    
+
+                                <span class="menu-text">Приемка</span>
+                            </a>
+                        </li>
+                    
+                
+                    
+                        <li class="
+    hover 
+" id="marking" style="cursor: pointer" onclick="tabs.onclick('marking')">
+                            <a>
+                                
+    
+        <i class="ace-icon fa fa-barcode"></i>
+    
+
+                                <span class="menu-text">Маркировка</span>
+                            </a>
+                        </li>
+                    
+                
+                    
+                        <li class="
+    hover 
+" id="addition" style="cursor: pointer" onclick="tabs.onclick('addition')">
+                            <a>
+                                
+    
+        <i class="ace-icon fa fa-pencil-square-o"></i>
+    
+
+                                <span class="menu-text">Реквизиты</span>
+                            </a>
+                        </li>
+                    
+                
+                    
+                        <li class="
+    hover 
+" id="history" style="cursor: pointer" onclick="tabs.onclick('history')">
+                            <a>
+                                
+    
+        <i class="ace-icon fa fa-history"></i>
+    
+
+                                <span class="menu-text">История</span>
+                            </a>
+                        </li>
+                    
+                
+                    
+                        <li class="
+    hover 
+" id="egais-check" style="cursor: pointer" onclick="tabs.onclick('egais-check')">
+                            <a>
+                                
+    
+        <i class="ace-icon fa fa-question-circle"></i>
+    
+
+                                <span class="menu-text">Как проверить ЕГАИС</span>
+                            </a>
+                        </li>
+                    
+                
+                    
+                        <li class="
+    hover 
+" id="duplicates" style="cursor: pointer" onclick="tabs.onclick('duplicates')">
+                            <a>
+                                
+    
+        <i class="ace-icon fa fa-files-o"></i>
+    
+
+                                <span class="menu-text">Дубликаты</span>
+                            </a>
+                        </li>
+                    
+                
+                    
+                        <li class="
+    hover 
+" id="orders" style="cursor: pointer" onclick="tabs.onclick('orders')">
+                            <a>
+                                
+    
+        <i class="ace-icon fa fa-retweet"></i>
+    
+
+                                <span class="menu-text">Заказ</span>
+                            </a>
+                        </li>
+                    
+                
+                    
+                        <li class="
+    hover 
+" id="vegais" style="cursor: pointer" onclick="tabs.onclick('vegais')">
+                            <a>
+                                
+    
+        <i class="ace-icon fa fa-files-o"></i>
+    
+
+                                <span class="menu-text">Список ВСД</span>
+                            </a>
+                        </li>
+                    
+                
+                    
+                        <li class="
+    hover 
+" id="system" style="cursor: pointer" onclick="tabs.onclick('system')">
+                            <a>
+                                
+    
+        <i class="ace-icon fa fa-cogs"></i>
+    
+
+                                <span class="menu-text">Системное</span>
+                            </a>
+                        </li>
+                    
+                
+                </ul>
+            </div>
+            <form id="entityForm" style="padding: 0px" class="form-horizontal dxbx-form" enctype="multipart/form-data" >
+                <input type="hidden" name="id" value="83717440">
+                <input type="hidden" name="publicId" value="4266d0f9-a91e-42af-a645-fa02f39e66f0">
+                 
+                     
+
+
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_invoiceAcceptItems"  subgroup="accept" group="accept"
+	  
+	  >
+	
+
+<label for="id_invoiceAcceptItems" class="col-sm-3 control-label no-padding-right">
+  
+      
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-12">
+
+	
+	  
+
+
+
+
+
+
+<script>
+  
+</script>
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" type="text/css" href="/assets/css/invoice.css" />
+<link rel="stylesheet" type="text/css" href="/assets/css/marking.css" />
+
+
+  
+  
+
+    <div class="top-additional-buttons-container">
+        
+    </div>
+
+    
+        <div class="top-additional-buttons-container">
+            <div class="top-additional-buttons-block">
+                <span class="linkedUpdMessage">
+                  Связанный УПД:
+                </span>
+                
+                    <a id="linkedUsdoDocumentLink_items" href="/fe/document-register/c72f97bf-6d8b-40ee-9ad0-741cb7a23764" target="_blank" rel="noopener noreferrer">Поступление № ЛД-262635 от 18.12.2026 на сумму 16624.14</a>
+                
+            </div>
+        </div>
+    
+
+    
+    
+
+  <div class='accept-tab invoice_items datatable isActive_acceept'>
+    <div class="ui-jqgrid-view col-sm-12 invoice_items_wrapper" id="gview_grid-table">
+      <div class='widget-body d-block'>
+        <div class='widget-main no-padding'>
+          <table class="table table-bordered table-striped ui-jqgrid-btable">
+            <thead class="thin-border-bottom">
+              <tr>
+                <th>Номер</th>
+                <th>Номенклатура</th>
+                <th class="measure">Ед. изм.</th>
+                <th title="Количество до приемки" class="beforeReceivedCount">Кол. до приемки</th>
+
+                <th title="Количество поставщика" class="supplierCount">Кол. факт</th>
+
+                <th title="Количество факт приемки" class="receivedCount">Кол. факт</th>
+                <th>Цена</th>
+                <th>Сумма</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+                <tr class='nomenclature-row box'>
+                    <td class='number' id="number">1</td>
+                    <td class="col-xs-7 col-sm-7 col-md-7 col-lg-7">
+                        <div class="nomenclature-block">
+                        
+                        </div>
+                        Вино ординарное сортовое &quot;Мукузани&quot; красное сухое, креп. 12%  0,75л,бут (УТ000004624)
+                    </td>
+                    <td>бут</td>
+                    <td class="number beforeReceivedCount ">
+                    6
+                    </td>
+
+
+                    <td class='supplierCount number grey'>6</td>
+
+                    <td class='receivedCount number'>
+                        <input name='invoiceItems[0].receivedCount'
+                        type="tel"
+                        value='6'
+                        
+                        class='form-control number buyerCount-input receivedCount afterAccept'
+                        />
+                    </td>
+
+                    <td class="price number">
+                        580.00
+                    <div class="priceControl-block accept" invoiceitemid="617202517">
+                        <i class="fa open fa-minus arrow-minus" aria-hidden="true"></i>
+                        <div class="priceControl-info" data-ajax-content="true"></div>
+                    </div>
+                    </td>
+
+                    <td class="sum number">
+                    3480.00
+                    </td>
+                    
+                    
+                    <input type='hidden' name='invoiceItems[0].beforeReceiveCount' value='6.000'/>
+
+                </tr>
+                
+                <input type='hidden' name='invoiceItems[0].id' value='617202517'/>
+                <input type='hidden' name='invoiceItems[0].line' value='1'/>
+              
+                <tr class='nomenclature-row box'>
+                    <td class='number' id="number">2</td>
+                    <td class="col-xs-7 col-sm-7 col-md-7 col-lg-7">
+                        <div class="nomenclature-block">
+                        
+                        </div>
+                        Ликер крепкий «ФРУКО ШУЛЬЦ ТРИПЛ СЕК» 0,7л 40%,бут (УТ000030451)
+                    </td>
+                    <td>бут</td>
+                    <td class="number beforeReceivedCount ">
+                    6
+                    </td>
+
+
+                    <td class='supplierCount number grey'>6</td>
+
+                    <td class='receivedCount number'>
+                        <input name='invoiceItems[1].receivedCount'
+                        type="tel"
+                        value='6'
+                        
+                        class='form-control number buyerCount-input receivedCount afterAccept'
+                        />
+                    </td>
+
+                    <td class="price number">
+                        981.24
+                    <div class="priceControl-block accept" invoiceitemid="617202518">
+                        <i class="fa open fa-minus arrow-minus" aria-hidden="true"></i>
+                        <div class="priceControl-info" data-ajax-content="true"></div>
+                    </div>
+                    </td>
+
+                    <td class="sum number">
+                    5887.44
+                    </td>
+                    
+                    
+                    <input type='hidden' name='invoiceItems[1].beforeReceiveCount' value='6.000'/>
+
+                </tr>
+                
+                <input type='hidden' name='invoiceItems[1].id' value='617202518'/>
+                <input type='hidden' name='invoiceItems[1].line' value='2'/>
+              
+                <tr class='nomenclature-row box'>
+                    <td class='number' id="number">3</td>
+                    <td class="col-xs-7 col-sm-7 col-md-7 col-lg-7">
+                        <div class="nomenclature-block">
+                        
+                        </div>
+                        Настойка сладкая &quot;ЦАРСКАЯ СЕВЕРНАЯ ЯГОДА&quot; 0,5л 19% об.,бут (ЛД-00000825)
+                    </td>
+                    <td>бут</td>
+                    <td class="number beforeReceivedCount ">
+                    6
+                    </td>
+
+
+                    <td class='supplierCount number grey'>6</td>
+
+                    <td class='receivedCount number'>
+                        <input name='invoiceItems[2].receivedCount'
+                        type="tel"
+                        value='6'
+                        
+                        class='form-control number buyerCount-input receivedCount afterAccept'
+                        />
+                    </td>
+
+                    <td class="price number">
+                        403.15
+                    <div class="priceControl-block accept" invoiceitemid="617202519">
+                        <i class="fa open fa-minus arrow-minus" aria-hidden="true"></i>
+                        <div class="priceControl-info" data-ajax-content="true"></div>
+                    </div>
+                    </td>
+
+                    <td class="sum number">
+                    2418.90
+                    </td>
+                    
+                    
+                    <input type='hidden' name='invoiceItems[2].beforeReceiveCount' value='6.000'/>
+
+                </tr>
+                
+                <input type='hidden' name='invoiceItems[2].id' value='617202519'/>
+                <input type='hidden' name='invoiceItems[2].line' value='3'/>
+              
+                <tr class='nomenclature-row box'>
+                    <td class='number' id="number">4</td>
+                    <td class="col-xs-7 col-sm-7 col-md-7 col-lg-7">
+                        <div class="nomenclature-block">
+                        
+                        </div>
+                        Настойка сладкая &quot;ЦАРСКАЯ КЛУБНИКА БАЗИЛИК&quot; 0,5л 20% об.,бут (ЛД-00001163)
+                    </td>
+                    <td>бут</td>
+                    <td class="number beforeReceivedCount ">
+                    6
+                    </td>
+
+
+                    <td class='supplierCount number grey'>6</td>
+
+                    <td class='receivedCount number'>
+                        <input name='invoiceItems[3].receivedCount'
+                        type="tel"
+                        value='6'
+                        
+                        class='form-control number buyerCount-input receivedCount afterAccept'
+                        />
+                    </td>
+
+                    <td class="price number">
+                        403.15
+                    <div class="priceControl-block accept" invoiceitemid="617202520">
+                        <i class="fa open fa-minus arrow-minus" aria-hidden="true"></i>
+                        <div class="priceControl-info" data-ajax-content="true"></div>
+                    </div>
+                    </td>
+
+                    <td class="sum number">
+                    2418.90
+                    </td>
+                    
+                    
+                    <input type='hidden' name='invoiceItems[3].beforeReceiveCount' value='6.000'/>
+
+                </tr>
+                
+                <input type='hidden' name='invoiceItems[3].id' value='617202520'/>
+                <input type='hidden' name='invoiceItems[3].line' value='4'/>
+              
+                <tr class='nomenclature-row box'>
+                    <td class='number' id="number">5</td>
+                    <td class="col-xs-7 col-sm-7 col-md-7 col-lg-7">
+                        <div class="nomenclature-block">
+                        
+                        </div>
+                        Настойка сладкая &quot;ЦАРСКАЯ ПРЯНАЯ ВИШНЯ&quot; 0,5л 20% об.,бут (ЛД-00001166)
+                    </td>
+                    <td>бут</td>
+                    <td class="number beforeReceivedCount ">
+                    6
+                    </td>
+
+
+                    <td class='supplierCount number grey'>6</td>
+
+                    <td class='receivedCount number'>
+                        <input name='invoiceItems[4].receivedCount'
+                        type="tel"
+                        value='6'
+                        
+                        class='form-control number buyerCount-input receivedCount afterAccept'
+                        />
+                    </td>
+
+                    <td class="price number">
+                        403.15
+                    <div class="priceControl-block accept" invoiceitemid="617202521">
+                        <i class="fa open fa-minus arrow-minus" aria-hidden="true"></i>
+                        <div class="priceControl-info" data-ajax-content="true"></div>
+                    </div>
+                    </td>
+
+                    <td class="sum number">
+                    2418.90
+                    </td>
+                    
+                    
+                    <input type='hidden' name='invoiceItems[4].beforeReceiveCount' value='6.000'/>
+
+                </tr>
+                
+                <input type='hidden' name='invoiceItems[4].id' value='617202521'/>
+                <input type='hidden' name='invoiceItems[4].line' value='5'/>
+              
+              <tr class="total">
+                  <td class="totalSum">Итого:</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td id="acceptTotalSum" class='number'></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input type="hidden" value="false" class="hidden-isMarked">
+  <input type="hidden" value="false" class="hidden-hasUnmarked">
+
+
+<script>
+  
+
+  window.invoicesumArray = [];
+  
+    window.invoicesumArray.push(3480);
+  
+    window.invoicesumArray.push(5887.44);
+  
+    window.invoicesumArray.push(2418.9);
+  
+    window.invoicesumArray.push(2418.9);
+  
+    window.invoicesumArray.push(2418.9);
+  
+
+  //	режимы работы страницы. смотрите описание переменных
+  
+    $('tr .receivedCount').hide();
+    $('#acceptFullButton, #acceptPartialButton, #acceptRejectButton').remove();
+  
+
+  
+    $('#fgr_syncGisMtStatus').remove();
+  
+
+  
+    $('#resendActButton').remove();
+  
+
+  
+    $('#createReturnButton, #createWriteOffActButton').remove();
+  
+
+  
+    $('#repealInEgaisButton').remove();
+  
+
+  
+
+  document.invoiceId = 83717440;
+  document.updId = "";
+  document.updNumber = "";
+  document.legalPersonId = 6371;
+
+  $(".page-content-area").ace_ajax('loadScripts', [
+    "/assets/js/docsinbox/onboarding.js",
+    "/assets/js/invoice/accept.tab.js",
+    "/assets/js/invoice/vegais.tab.js",
+    "/assets/js/docsinbox/dialog-utils.js",
+    "/assets/js/invoice/upd-accept.js"
+    ],
+    function () {
+      $(document).ready(function () {
+        var locale = "ru";
+
+        $.when(loadMessages(locale, "invoice.edit.accept")).done(function (acceptTabLocalization) {
+          //вторая вкладка
+          window.invoice.functions.initAcceptTab(2, true, "", acceptTabLocalization, 'https://wiki.dxbx.ru/x/dk3lAw', 'https://docsinbox.ru/markirovka30', false, false, false);
+          var invoiceId = '4266d0f9-a91e-42af-a645-fa02f39e66f0';
+          init();
+          
+           $('#id_writeOffAllMark').prop('disabled', true);
+          
+          
+
+          
+
+          
+
+          
+            var linkedUsdoDocumentId = "c72f97bf-6d8b-40ee-9ad0-741cb7a23764";
+            var linkedUsdoDocumentUrl = window.location.origin + "/fe/document-register/" + linkedUsdoDocumentId;
+            var $linkedUsdoDocumentLink = $('#linkedUsdoDocumentLink_items');
+
+            if (!$linkedUsdoDocumentLink.text().trim()) {
+              $.ajax({
+                url: "/api/front/usdo-documents/v2/documents/" + linkedUsdoDocumentId,
+                method: "GET",
+                success: function (response) {
+                  if (response && response.title) {
+                    $linkedUsdoDocumentLink
+                      .attr('href', linkedUsdoDocumentUrl)
+                      .text(response.title);
+                  }
+                }
+              });
             }
+          
+        });
+      });
+    })
+</script>
 
-            showLoadError();
-          },
-          true,
-        );
 
-        // Inline styles and hardcoded text: the app's styles and translations may be the files that failed to load.
-        function showLoadError() {
-          if (!document.body) {
-            document.addEventListener('DOMContentLoaded', showLoadError);
-            return;
-          }
-          if (document.getElementById('load-error')) return;
 
-          var message = document.createElement('div');
-          message.id = 'load-error';
-          message.style.cssText =
-            'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;display:flex;flex-direction:column;' +
-            'align-items:center;justify-content:center;gap:16px;background:#fff;color:#000;font:16px/1.5 sans-serif';
-          message.textContent = 'Не удалось загрузить приложение.';
+	
+	  
+	</div>
+	<span id="err_invoiceAcceptItems" class="help-block error-text"></span>
+  </div>
 
-          var button = document.createElement('button');
-          button.type = 'button';
-          button.textContent = 'Обновить страницу';
-          button.style.cssText = 'padding:8px 16px;font:inherit;cursor:pointer';
-          button.addEventListener('click', function () {
-            window.location.reload();
-          });
 
-          message.appendChild(button);
-          document.body.appendChild(message);
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_statusView"  subgroup="accept" group="accept"
+	  
+	  >
+	
+
+<label for="id_statusView" class="col-sm-3 control-label no-padding-right">
+  
+      Статус документа
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+		
+			
+
+
+
+
+	
+		
+	
+		
+	
+		
+	
+		
+	
+		
+			
+  <input type="hidden" name="statusView" readonly="readonly" class="form-control" id="id_statusView" value="BUYER_ACCEPT">
+  <span class="label label-white label-custom">Принята покупателем</span>
+
+		
+	
+		
+	
+
+
+		
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_statusView" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_acceptStatusView"  subgroup="accept" group="accept"
+	  
+	  >
+	
+
+<label for="id_acceptStatusView" class="col-sm-3 control-label no-padding-right">
+  
+      Статус приемки
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+		
+			
+
+
+
+
+	
+		
+	
+		
+			
+  <input type="hidden" name="acceptStatusView" readonly="readonly" class="form-control" id="id_acceptStatusView" value="ACCEPT_COMPLETE">
+  <span class="label label-white label-custom">Принято полностью</span>
+
+		
+	
+		
+	
+		
+	
+		
+	
+		
+	
+
+
+		
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_acceptStatusView" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_acceptor"  subgroup="accept" group="accept"
+	  
+	  >
+	
+
+<label for="id_acceptor" class="col-sm-3 control-label no-padding-right">
+  
+      Принял
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+
+
+	  <input type="hidden" name="acceptor.id" readonly="readonly" class="form-control" id="id_acceptor" value="67929">
+	  <span class="label label-white label-custom"> <a href="#" title="Открыть в новой вкладке" style="display: none;"><i class="fa fa-search-plus grey bigger-120" aria-hidden="true"></i></a> Бармен Баранов Дмитрий</span>
+
+	
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_acceptor" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_acceptDate"  subgroup="accept" group="accept"
+	  
+	  >
+	
+
+<label for="id_acceptDate" class="col-sm-3 control-label no-padding-right">
+  
+	Дата приемки
+	<a href="#" title="Согласно правилам ЕГАИС, накладная должна быть принята в день фактической приемки алкоголя" class="my-tooltip-link tooltip-info"><span class="badge badge-info">?</span></a>
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    
+        <input type="hidden" name="acceptDate" readonly="readonly" class="form-control" id="id_acceptDate" value="19.12.2026 15:52" data-format="dd.MM.yyyy HH:mm">
+        <span class="label label-white label-custom" data-format="dd.MM.yyyy HH:mm">19.12.2026 15:52</span>
+    
+
+
+	
+	  
+	</div>
+	<span id="err_acceptDate" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_signStatus"  subgroup="accept" group="accept"
+	  
+	  >
+	
+
+<label for="id_signStatus" class="col-sm-3 control-label no-padding-right">
+  
+      Статус подписания
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+		
+			
+
+
+
+
+	
+		
+			
+  <input type="hidden" name="signStatus" readonly="readonly" class="form-control" id="id_signStatus" value="CONFIRMED">
+  <span class="label label-white label-custom">Подписан</span>
+
+		
+	
+		
+	
+		
+	
+		
+	
+
+
+		
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_signStatus" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_upd"  subgroup="accept" group="accept"
+	  showby=usdo=true
+	  hideby=usdo=false>
+	
+
+<label for="id_upd" class="col-sm-3 control-label no-padding-right">
+  
+      Номер УПД
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+
+
+    <span class="label label-white label-custom">Поступление № ЛД-262635 от 18.12.2026 на сумму 16624.14
+        
+            <a href="/fe/document-register/c72f97bf-6d8b-40ee-9ad0-741cb7a23764" title="Реестр документов" class="search-open-link" style="right: 23px">
+                <i class="fa fa-search-plus" aria-hidden="true"></i>
+            </a>
+        
+    </span>
+
+
+	
+	  
+	</div>
+	<span id="err_upd" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_updConsignDate"  subgroup="accept" group="accept"
+	  showby=usdo=true
+	  hideby=usdo=false>
+	
+
+<label for="id_updConsignDate" class="col-sm-3 control-label no-padding-right">
+  
+      Дата подписания
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		<span class="label label-white label-custom"></span>
+<input type="hidden" name="updConsignDate" id="id_updConsignDate" value="">
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_updConsignDate" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_invoiceFeedback"  subgroup="accept" group="accept"
+	  
+	  >
+	
+
+<label for="id_invoiceFeedback" class="col-sm-3 control-label no-padding-right">
+  
+      Сообщение поставщику
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+
+
+
+
+
+
+    
+      
+  <textarea class="autosize-transition form-control" id="id_invoiceFeedback" name="invoiceFeedback" rows="4"></textarea>
+
+    
+  
+
+
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_invoiceFeedback" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_discrepancyFile"  subgroup="accept" group="accept"
+	  
+	  >
+	
+
+<label for="id_discrepancyFile" class="col-sm-3 control-label no-padding-right">
+  
+      Файл с расхождениями
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+    <script>
+        $('#fgr_discrepancyFile').remove();
+    </script>
+
+
+	
+	  
+	</div>
+	<span id="err_discrepancyFile" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_writeOffAllMark"  subgroup="accept" group="accept"
+	  
+	  >
+	
+
+<label for="id_writeOffAllMark" class="col-sm-3 control-label no-padding-right">
+  
+	Списать маркированную продукцию
+	<a href="#" title="При включении тумблера маркированные товары будут выведены из оборота после приемки накладной" class="my-tooltip-link tooltip-info"><span class="badge badge-info">?</span></a>
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+<label class='boolean-widget'>
+    <input name="writeOffAllMark"
+           id="id_writeOffAllMark"
+           class="ace ace-switch ace-switch-4 btn-flat"
+           type="checkbox"
+           >
+    <span class="lbl"></span>
+</label>
+
+	  
+
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_writeOffAllMark" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+
+
+
+                 
+                     
+
+
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_invoiceMarking"  subgroup="marking" group="marking"
+	  
+	  >
+	
+
+<label for="id_invoiceMarking" class="col-sm-3 control-label no-padding-right">
+  
+      
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-12">
+
+	
+	  
+
+
+
+
+
+  <script>
+    $('#fgr_invoiceMarking').attr('group','hide').hide();
+    $('#marking').hide();
+  </script>
+
+
+	
+	  
+	</div>
+	<span id="err_invoiceMarking" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+
+
+
+                 
+                     
+
+
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_invoiceRequisites"  subgroup="addition" group="addition"
+	  
+	  >
+	
+
+<label for="id_invoiceRequisites" class="col-sm-3 control-label no-padding-right">
+  
+      
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-12">
+
+	
+	  
+
+
+
+
+
+
+  <script>
+    $('#fgr_invoiceRequisites').attr('group','hide').hide();
+  </script>
+
+
+	
+	  
+	</div>
+	<span id="err_invoiceRequisites" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_invoiceBillNumber"  subgroup="addition" group="addition"
+	  
+	  >
+	
+
+<label for="id_invoiceBillNumber" class="col-sm-3 control-label no-padding-right">
+  
+      Номер счет-фактуры
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+
+
+
+
+	
+	  
+  <input type="hidden" name="invoiceBillNumber" readonly="readonly" class="form-control" id="id_invoiceBillNumber" value="ЛД-262635">
+  <span class="label label-white label-custom">ЛД-262635</span>
+
+	
+
+  
+
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_invoiceBillNumber" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_number"  subgroup="addition" group="addition"
+	  
+	  >
+	
+
+<label for="id_number" class="col-sm-3 control-label no-padding-right">
+  
+      Номер накладной поставщика
+  
+  
+	<span class="mandatory">*</span>
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+	
+	  
+  <input type="hidden" name="number" readonly="readonly" class="form-control" id="id_number" value="ЛД-262635">
+  <span class="label label-white label-custom">ЛД-262635</span>
+
+	
+
+  
+
+
+
+
+	
+	  
+	</div>
+	<span id="err_number" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_wayBillNumber"  subgroup="addition" group="addition"
+	  
+	  >
+	
+
+<label for="id_wayBillNumber" class="col-sm-3 control-label no-padding-right">
+  
+      Номер ТТН
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+
+
+
+
+	
+	  
+  <input type="hidden" name="wayBillNumber" readonly="readonly" class="form-control" id="id_wayBillNumber" value="">
+  <span class="label label-white label-custom"></span>
+
+	
+
+  
+
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_wayBillNumber" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_date"  subgroup="addition" group="addition"
+	  
+	  >
+	
+
+<label for="id_date" class="col-sm-3 control-label no-padding-right">
+  
+      Дата
+  
+  
+	<span class="mandatory">*</span>
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		<span class="label label-white label-custom">18.12.2026 00:00</span>
+<input type="hidden" name="date" id="id_date" value="18.12.2026 00:00">
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_date" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_supplier"  subgroup="addition" group="addition"
+	  
+	  >
+	
+
+<label for="id_supplier" class="col-sm-3 control-label no-padding-right">
+  
+      Поставщик
+  
+  
+	<span class="mandatory">*</span>
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+
+
+	  <input type="hidden" name="supplier.id" readonly="readonly" class="form-control" id="id_supplier" value="118708">
+	  <span class="label label-white label-custom"> <a href="#" title="Открыть в новой вкладке" style="display: none;"><i class="fa fa-search-plus grey bigger-120" aria-hidden="true"></i></a> АО &quot;ЛАДОГА Дистрибьюшен&quot; (7810558903 / 783450001)</span>
+
+	
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_supplier" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_buyerLegalPerson"  subgroup="addition" group="addition"
+	  
+	  >
+	
+
+<label for="id_buyerLegalPerson" class="col-sm-3 control-label no-padding-right">
+  
+      Покупатель
+  
+  
+	<span class="mandatory">*</span>
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+
+
+	  <input type="hidden" name="buyerLegalPerson.id" readonly="readonly" class="form-control" id="id_buyerLegalPerson" value="6371">
+	  <span class="label label-white label-custom"> <a href="#" title="Открыть в новой вкладке" style="display: none;"><i class="fa fa-search-plus grey bigger-120" aria-hidden="true"></i></a> ООО &quot;ХиП Лиговка&quot; (7814715811 / 784201001 / Лиговский)</span>
+
+	
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_buyerLegalPerson" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_sumVat"  subgroup="addition" group="addition"
+	  
+	  >
+	
+
+<label for="id_sumVat" class="col-sm-3 control-label no-padding-right">
+  
+      Сумма НДС
+  
+  
+	<span class="mandatory">*</span>
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		        
+
+<input type="hidden" name="sumVat" readonly="readonly" class="form-control" id="id_sumVat" value="2997.81000">
+    <span class="label label-white label-custom">2997.81000</span>
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_sumVat" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_sum"  subgroup="addition" group="addition"
+	  
+	  >
+	
+
+<label for="id_sum" class="col-sm-3 control-label no-padding-right">
+  
+      Сумма
+  
+  
+	<span class="mandatory">*</span>
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+
+  <input type="hidden" name="sum" readonly="readonly" class="form-control" id="id_sum" value="16624.14">
+  <span class="label label-white label-custom">16624.14</span>
+
+
+
+	
+	  
+	</div>
+	<span id="err_sum" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+
+
+
+                 
+                     
+
+
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_invoiceHistoryIframe"  subgroup="history" group="history"
+	  
+	  >
+	
+
+<label for="id_invoiceHistoryIframe" class="col-sm-3 control-label no-padding-right">
+  
+      
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-12">
+
+	
+	  
+
+
+
+
+
+
+  <script>
+    $('#fgr_invoiceHistoryIframe').attr('group','hide').hide();
+  </script>
+
+
+	
+	  
+	</div>
+	<span id="err_invoiceHistoryIframe" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_invoiceHistory"  subgroup="history" group="history"
+	  
+	  >
+	
+
+<label for="id_invoiceHistory" class="col-sm-3 control-label no-padding-right">
+  
+      История
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-8">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+
+
+
+      
+
+
+    
+
+
+<div class="space-2"></div>
+<table class="table table-striped table-bordered table-hover cursor-as-hand">
+  <thead>
+    <tr>
+      <th></th>
+      
+        <th>Время</th>
+      
+        <th>Пользователь</th>
+      
+        <th>Статус документа</th>
+      
+        <th>Статус ЕГАИС</th>
+      
+    </tr>
+  </thead>
+  <tbody>
+  
+    <tr class='clickable-row' data-href="#app/edit/invoicestatushistory/269937256?ref=invoice/83717440" onclick="clickRowGrid($(this), event)">
+      <td><i class="ace-icon fa fa-info"></i></td>
+      
+        <td>
+        
+                19.12.2026 15:52
+            
+        </td>
+      
+        <td>
+        
+                
+                    Бармен Баранов Дмитрий
+                
+            
+        </td>
+      
+        <td>
+        
+                
+                    
+                        Принята покупателем
+                    
+                
+            
+        </td>
+      
+        <td>
+        
+                
+                    
+                
+            
+        </td>
+      
+    </tr>
+  
+    <tr class='clickable-row' data-href="#app/edit/invoicestatushistory/269875979?ref=invoice/83717440" onclick="clickRowGrid($(this), event)">
+      <td><i class="ace-icon fa fa-info"></i></td>
+      
+        <td>
+        
+                18.12.2026 23:00
+            
+        </td>
+      
+        <td>
+        
+                
+                     DocsInbox
+                
+            
+        </td>
+      
+        <td>
+        
+                
+                    
+                        Получена от поставщика
+                    
+                
+            
+        </td>
+      
+        <td>
+        
+                
+                    
+                
+            
+        </td>
+      
+    </tr>
+  
+  </tbody>
+</table>
+
+
+    
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_invoiceHistory" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+
+
+
+                 
+                     
+
+
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_egaisCheck"  subgroup="egais-check" group="egais-check"
+	  
+	  >
+	
+
+<label for="id_egaisCheck" class="col-sm-3 control-label no-padding-right">
+  
+      
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-12">
+
+	
+	  
+
+
+
+  
+  
+
+
+
+  <script>
+	$('#egais-check').hide()
+  </script>
+
+
+
+	
+	  
+	</div>
+	<span id="err_egaisCheck" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+
+
+
+                 
+                     
+
+
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_duplicates"  subgroup="duplicates" group="duplicates"
+	  
+	  >
+	
+
+<label for="id_duplicates" class="col-sm-3 control-label no-padding-right">
+  
+      Дубликаты накладных
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+
+
+
+        <textarea class="autosize-transition form-control label label-white label-custom" rows="0">
+        </textarea>
+
+    
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_duplicates" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+
+
+
+                 
+                     
+
+
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_order"  subgroup="orders" group="orders"
+	  
+	  >
+	
+
+<label for="id_order" class="col-sm-3 control-label no-padding-right">
+  
+      Связанный заказ
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-12">
+
+	
+	  
+
+
+
+
+
+
+
+  
+      
+      <div class="col-sm-1"></div>
+      <div class="order-bind-container col-sm-10">
+          <input type="hidden" name="order.id" id="idOrder" value="">
+          <div class="table-header order-table-header table-hover">Выберите заказ для связывания:</div>
+          <table id="order-bind-table" class="table table-striped table-bordered">
+              <thead>
+                  <tr>
+                  <th>Заказ</th>
+                  <th>Соответствие заказу</th>
+                  <th>Кол-во позиций</th>
+                  <th>Подробно</th>
+                  <th>Связать</th>
+                  </tr>
+              </thead>
+              <tbody class="order-body">
+              </tbody>
+          </table>
+      </div>
+      
+  
+
+  <script type="text/javascript">
+          $(".page-content-area" ).ace_ajax('loadScripts', ["/assets/js/invoice/order-bind.js"],
+              function() {
+                  var orderBind = new OrderBind();
+                  orderBind.init(false);
+          })
+  </script>
+
+
+	
+	  
+	</div>
+	<span id="err_order" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+
+
+
+                 
+                     
+
+
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_vegaisList"  subgroup="vegais" group="vegais"
+	  
+	  >
+	
+
+<label for="id_vegaisList" class="col-sm-3 control-label no-padding-right">
+  
+      
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-12">
+
+	
+	  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <h3>Нет ВСД, сопоставленных с данной накладной</h3>
+    <h4><a class="cursor-as-hand" onclick="redirectToVetDocs()" target="_blank">Открыть список ВСД данного поставщика</a></h4>
+
+    <script>
+    var redirectToVetDocs = function () {
+      var owner = $('[name="buyerLegalPerson.id"]').val();
+      var supplier = $('[name="supplier.id"]').val();
+
+      if (!owner || !supplier || owner.length < 1 || supplier.length < 1)
+        errorBanner("Не задан поставщик и/или покупатель");
+      else
+        forceOpenHash('#app/list/vetdocument/byinvoice?owner=' + owner + '&supplier=' + supplier);
+    }
+  </script>
+
+
+
+<script>
+    $(".page-content-area" ).ace_ajax('loadScripts', ["/assets/js/invoice/vetdoc.tab.js"]);
+</script>
+	
+	  
+	</div>
+	<span id="err_vegaisList" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+
+
+
+                 
+                     
+
+
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_invoiceSystem"  subgroup="system" group="system"
+	  
+	  >
+	
+
+<label for="id_invoiceSystem" class="col-sm-3 control-label no-padding-right">
+  
+      
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-12">
+
+	
+	  
+
+
+
+
+
+
+  <script>
+    $('#fgr_invoiceSystem').attr('group','hide').hide();
+  </script>
+
+
+	
+	  
+	</div>
+	<span id="err_invoiceSystem" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_documentVersion"  subgroup="system" group="system"
+	  
+	  >
+	
+
+<label for="id_documentVersion" class="col-sm-3 control-label no-padding-right">
+  
+      Версия документа
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+		
+			
+
+
+
+
+	
+  <input type="hidden" name="documentVersion" readonly="readonly" class="form-control" id="id_documentVersion" value="">
+  <span class="label label-white label-custom"></span>
+
+
+
+		
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_documentVersion" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_usdo"  subgroup="system" group="system"
+	  
+	  >
+	
+
+<label for="id_usdo" class="col-sm-3 control-label no-padding-right">
+  
+      ЮЗДО-накладная
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+    
+
+    
+        <i class="fa fa-check bigger-150 fa-boolean blue" aria-hidden="true" style="padding-top: 7px;"></i>
+    
+    <input type="hidden" id="id_hidden_usdo" name="hidden_usdo" value=true>
+
+	  
+
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_usdo" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_invoiceVersion"  subgroup="system" group="system"
+	  
+	  >
+	
+
+<label for="id_invoiceVersion" class="col-sm-3 control-label no-padding-right">
+  
+      Версия накладной
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+
+
+
+
+	
+	  
+  <input type="hidden" name="invoiceVersion" readonly="readonly" class="form-control" id="id_invoiceVersion" value="01">
+  <span class="label label-white label-custom">01</span>
+
+	
+
+  
+
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_invoiceVersion" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_invoiceTransportInfo"  subgroup="system" group="system"
+	  
+	  >
+	
+
+<label for="id_invoiceTransportInfo" class="col-sm-3 control-label no-padding-right">
+  
+      Сведения о транспорте
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+
+
+
+	  <input type="hidden" name="invoiceTransportInfo.id" readonly="readonly" class="form-control" id="id_invoiceTransportInfo" value="">
+	  <span class="label label-white label-custom"></span>
+
+	
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_invoiceTransportInfo" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_egaisChangeOwnershipStatus"  subgroup="system" group="system"
+	  
+	  >
+	
+
+<label for="id_egaisChangeOwnershipStatus" class="col-sm-3 control-label no-padding-right">
+  
+      Признак замены прав собственности
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+		
+			
+
+
+
+
+	
+  <input type="hidden" name="egaisChangeOwnershipStatus" readonly="readonly" class="form-control" id="id_egaisChangeOwnershipStatus" value="">
+  <span class="label label-white label-custom"></span>
+
+
+
+		
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_egaisChangeOwnershipStatus" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_hasMarkedItems"  subgroup="system" group="system"
+	  
+	  >
+	
+
+<label for="id_hasMarkedItems" class="col-sm-3 control-label no-padding-right">
+  
+      Имеется маркированная продукция
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		
+    
+
+    
+        <i class="fa fa-times bigger-150 fa-boolean blue" aria-hidden="true" style="padding-top: 7px;"></i>
+    
+    <input type="hidden" id="id_hidden_hasMarkedItems" name="hidden_hasMarkedItems" value=false>
+
+	  
+
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_hasMarkedItems" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+
+    
+        
+
+
+
+
+
+
+  <div class="form-group" id="fgr_createDate"  subgroup="system" group="system"
+	  
+	  >
+	
+
+<label for="id_createDate" class="col-sm-3 control-label no-padding-right">
+  
+      Дата создания
+  
+  
+</label>
+
+
+	
+	
+	<div class="col-sm-6">
+
+	
+	  
+
+
+
+
+  
+	  
+		<span class="label label-white label-custom">18.12.2026 23:00</span>
+<input type="hidden" name="createDate" id="id_createDate" value="18.12.2026 23:00">
+
+	  
+	
+
+
+
+	
+	
+
+
+	
+	  
+	</div>
+	<span id="err_createDate" class="help-block error-text"></span>
+  </div>
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+    
+        
+
+
+
+
+
+
+
+    
+
+
+
+
+                 
+            </form>
+        
+        <div class="alert alert-success" role="alert" id="savedMsg" style="display : none ;">Сохранено</div>
+    </div>
+
+</div>
+
+<div>
+    
+    
+
+
+
+
+<div class="clearfix  center-block additional-buttons-block">
+
+	<div class="col-xs-offset-0 col-xs-12 col-sm-offset-0 col-sm-12 col-md-offset-1  col-md-11 col-lg-offset-1 col-lg-10 formButtonsPlaceholder">
+	  
+	  	
+
+		  
+			<button class="btn btn-primary additional-button nextline-button" group="accept"  id = "acceptFullButton" 
+			onclick="acceptFull()" ><i class="ace-icon fa fa-check bigger-110"></i> Принять полностью</button>
+		  
+		  
+		
+
+		  
+			<button class="btn btn-primary additional-button nextline-button" group="accept"  id = "acceptPartialButton" 
+			onclick="acceptPartial()" ><i class="ace-icon fa fa-pencil bigger-110"></i> Принять с расхождением</button>
+		  
+		  
+		
+
+		  
+			<button class="btn btn-primary additional-button nextline-button" group="accept"  id = "acceptRejectButton" 
+			onclick="acceptReject()" ><i class="ace-icon fa fa-close bigger-110"></i> Отказать в приемке</button>
+		  
+		  
+		
+
+		  
+			<button class="btn btn-primary additional-button nextline-button" group="accept"  id = "resendActButton" 
+			onclick="resendAct()" ><i class="ace-icon fa fa-share bigger-110"></i> Переотправить акт приемки</button>
+		  
+		  
+				
+	  
+
+	  
+		
+	  
+
+	</div>
+</div>
+  
+
+
+<div class="clearfix form-actions center-block default-buttons-block buttons-block">
+
+
+  <div class="col-xs-offset-0 col-xs-12 col-sm-offset-0 col-sm-12 col-md-offset-1  col-md-11 col-lg-offset-1 col-lg-10">
+  <button id="backBtn" class="btn btn-primary" type="button" onclick="simpleBack()">
+	<i class="ace-icon fa fa-arrow-left bigger-110"></i>
+	  Назад
+  </button>
+
+  
+	<button id="saveEditBtn" class="btn btn-primary" type="button"
+	onclick="saveEntity($('#entityForm'), '') ;">
+	  <i class="ace-icon fa fa-check bigger-110"></i>
+		Сохранить
+	</button>
+
+	<button id="saveBtn"  class="btn btn-success" type="button"
+	onclick="saveEntity($('#entityForm'), '', true) ;">
+		<i class="ace-icon fa fa-check bigger-110"></i>
+		Сохранить и закрыть
+	</button>
+
+  
+
+  
+	
+
+  </div>
+
+
+</div>
+
+<script type="text/javascript">
+	//Hide delete if isNewEntity
+		$(document).ready(function() {
+			var id = $('#entityForm').find('[name=id]').val();
+			if (!id > 0) $('#deleteBtn').hide();
+		})
+</script>
+
+</div>
+
+<div id="dialogDeleteEntity" class="hide">
+    <p class="bigger-110 grey">
+        Вы уверены, что хотите удалить объект?
+    </p>
+</div>
+<div id="dialog-error-message" class="hide" ></div>
+
+<script>
+        document.title = 'DocsInBox Накладная № ЛД-262635 от 18.12.2026 (вер.01) (поставщик: АО &quot;ЛАДОГА Дистрибьюшен&quot; (7810558903 / 783450001))';
+        window.tabs.init();
+        var savedModel = localStorage.getItem('tabs_model');
+        var savedTab = document.getElementById(localStorage.getItem('tabs_active_tab'));
+        if(savedModel == 'invoice' && $(savedTab).is('#tabs li:visible')) {
+            window.tabs.onclick(savedTab.id);
         }
-      })();</script><link href="/fe/static/logo192.png" rel="apple-touch-icon"/><title>DocsInBox</title><link href="/fe/styles.a72ba7828cd989875a3b.css" rel="stylesheet"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div><script>var _tmr = window._tmr || (window._tmr = []);
-      _tmr.push({id: "3660613", type: "pageView", start: (new Date()).getTime()});
-      (function (d, w, id) {
-        if (d.getElementById(id)) return;
-        var ts = d.createElement("script"); ts.type = "text/javascript"; ts.async = true; ts.id = id;
-        ts.src = "https://top-fwz1.mail.ru/js/code.js";
-        var f = function () {var s = d.getElementsByTagName("script")[0]; s.parentNode.insertBefore(ts, s);};
-        if (w.opera == "[object Opera]") { d.addEventListener("DOMContentLoaded", f, false); } else { f(); }
-      })(document, window, "tmr-code");</script><noscript><div><img src="https://top-fwz1.mail.ru/counter?id=3660613;js=na" style="position:absolute;left:-9999px;" alt="Top.Mail.Ru"/></div></noscript><script>!function(){var t=document.createElement("script");
-      t.type="text/javascript",t.async=!0,t.src='https://vk.com/js/api/openapi.js?173',
-              t.onload=function(){VK.Retargeting.Init("VK-RTRG-1956259-9o6ud"),
-                      VK.Retargeting.Hit()},document.head.appendChild(t)}();</script><noscript><img src="https://vk.com/rtrg?p=VK-RTRG-1956259-9o6ud" style="position:fixed; left:-999px;" alt=""/></noscript><script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-      (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
 
-      window.ym(50562718, "init", {
-        clickmap:true,
-        trackLinks:true,
-        accurateTrackBounce:true,
-        webvisor:true
-      });</script><noscript><div><img alt="" src="https://mc.yandex.ru/watch/50562718" style="position:absolute; left:-9999px;"/></div></noscript><script defer="defer" src="/fe/vendor.2ed47a86962b6b3ca75d.js"></script><script defer="defer" src="/fe/main.b4aa10e83cffce6ba63e.js"></script></body></html>
+        $(".page-content-area" ).ace_ajax('loadScripts',
+                ["/assets/lib/open-core/js/opencore/entity.js",
+                    "/assets/js/docsinbox/export.import.iiko.js"], function () {
+                    initButtonsIiko();
+                    init();
+                });
+
+</script>
+
