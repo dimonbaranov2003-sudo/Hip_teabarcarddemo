@@ -821,7 +821,14 @@
   .iv-df{margin-top:6px; font-size:.84rem; color:#E0A458;}
   .iv-cm{margin-top:8px;}
   .iv-cm .sp-in{height:40px; font-size:.95rem; font-weight:500;}
-  .dx-bar{display:flex; gap:6px; margin:0 0 10px;}
+  .dx-bar{display:flex; gap:6px; margin:0 0 10px; flex-wrap:wrap;}
+  .dx-bar .dx-ref{margin-left:auto;}
+  .dx-st{font:500 .8rem var(--nf); color:var(--muted); margin:0 0 10px; min-height:1.1em;}
+  .an-bar{display:none; margin:0 0 10px; padding:10px 12px; border:1px solid var(--row-line); border-radius:6px; background:var(--field);}
+  body.edit .an-bar{display:block;}
+  .an-bar p{margin:0 0 8px; font:500 .84rem/1.35 var(--nf); color:var(--muted);}
+  .an-bar .an-b{display:flex; gap:8px;} .an-bar button{flex:1 1 0; height:36px; border:1px solid var(--row-line); border-radius:6px; background:transparent; color:var(--ink); font:500 .86rem var(--nf);}
+  .an-bar button:active{background:color-mix(in srgb, var(--accent) 16%, transparent);}
   .iv-card.dx{cursor:pointer; -webkit-tap-highlight-color:transparent;}
   .iv-foot{margin-top:16px; display:grid; gap:8px;}
   .iv-foot button{display:block; width:100%; height:40px; border-radius:6px; border:1px solid var(--row-line); background:var(--field); color:var(--ink); font:500 .92rem var(--nf);}
@@ -1010,6 +1017,7 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
 </header>
 <main id="app">
 <p class="cat-note" id="meta">Загружаю…</p>
+<div class="an-bar" id="anBar"><p id="anTxt"></p><div class="an-b"><button type="button" id="anRun">Пересчитать нормы</button><button type="button" id="anSet">Настроить</button></div></div>
 <div id="list"></div>
 <p class="empty" id="empty" hidden>Ничего не найдено</p>
 </main>
@@ -1124,7 +1132,80 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
     head.addEventListener('click',function(){ if(mode==='edit') editDialog(e.key,e.n,e.u,tot,true); });
     r.el=row2; r.key=e.key; r.cur=tot; r.stat={s:worst}; return r;
   }
-  function normNote(n){ if(!n) return ''; var a=[]; if(n.min!=null) a.push('норма '+fmt(n.min)); if(n.crit!=null) a.push('крит. '+fmt(n.crit)); return a.join(' · '); }
+  function normNote(n){ if(!n) return ''; var a=[]; if(n.min!=null) a.push('норма '+fmt(n.min)); if(n.crit!=null) a.push('крит. '+fmt(n.crit)); if(a.length&&n.auto) a.push('авто'); return a.join(' · '); }
+
+  // ---------- авто-нормы по продажам ----------
+  // норма = средний расход в день за последние N дней продаж × запас на M дней, округлённая вверх до бутылки.
+  // Нормы, поставленные руками, никогда не трогаются; авто-нормы помечены auto:1.
+  var AN_DEF={on:1,win:5,cover:5};
+  function anCfg(s){ var o=Object.assign({},AN_DEF,(s&&s.autoNorm)||{}); o.win=Math.max(1,Math.min(30,Math.round(o.win)||5)); o.cover=Math.max(1,Math.min(30,Math.round(o.cover)||5)); return o; }
+  function anUnits(s){
+    var m={}, it=(s.baseline&&s.baseline.items)||{};
+    Object.keys(it).forEach(function(c){ var x=it[c]; if(x.sub&&x.sub.length) x.sub.forEach(function(b){ m[c+'::'+b.n]=x.u; }); else m[c]=x.u; });
+    return m;
+  }
+  function anStep(s,k,u){
+    if(u==='л'){ var v=0; (s.supplies||[]).forEach(function(x){ if(x.k===k&&x.v>0&&x.v<=3) v=x.v; }); return v||0.5; }
+    if(u==='кг') return 0.1;
+    return 1;
+  }
+  function anCalc(s){
+    var c=anCfg(s), dates=[];
+    (s.sales||[]).forEach(function(x){ if(x.date&&dates.indexOf(x.date)<0) dates.push(x.date); });
+    dates.sort(); dates=dates.slice(-c.win);
+    var res={dates:dates,norms:{}}; if(!dates.length) return res;
+    var U=anUnits(s), sum={};
+    (s.deductions||[]).forEach(function(d){ if(d.d&&dates.indexOf(d.d)>-1) sum[d.k]=(sum[d.k]||0)+d.q; });
+    Object.keys(sum).forEach(function(k){
+      var u=U[k]; if(!u||(s.hidden&&s.hidden[k])) return;
+      var step=anStep(s,k,u), need=sum[k]/dates.length*c.cover;
+      var min=Math.max(1,Math.ceil(need/step-1e-9))*step, crit=Math.floor(min*0.4/step+1e-9)*step;
+      if(crit>=min) crit=Math.max(0,min-step);
+      res.norms[k]={min:Math.round(min*1000)/1000,crit:Math.round(crit*1000)/1000,auto:1};
+    });
+    return res;
+  }
+  // меняет s (внутри HIP.update), возвращает {n:выставлено, kept:ручных не тронуто, off:убрано}
+  function anApply(s){
+    var c=anCfg(s), out={n:0,kept:0,off:0,days:0}; if(!c.on) return out;
+    var r=anCalc(s); out.days=r.dates.length; if(!r.dates.length) return out;
+    s.norms=s.norms||{};
+    Object.keys(r.norms).forEach(function(k){
+      var o=s.norms[k]; if(o&&!o.auto){ out.kept++; return; }
+      s.norms[k]=r.norms[k]; out.n++;
+    });
+    Object.keys(s.norms).forEach(function(k){ if(s.norms[k]&&s.norms[k].auto&&!r.norms[k]){ delete s.norms[k]; out.off++; } });
+    return out;
+  }
+  function anInfo(){
+    var c=anCfg(st), r=st?anCalc(st):{dates:[]}, auto=0, man=0;
+    Object.keys((st&&st.norms)||{}).forEach(function(k){ var n=st.norms[k]; if(n&&n.auto) auto++; else if(n&&(n.min!=null||n.crit!=null)) man++; });
+    if(!c.on) return 'Авто-нормы выключены. Нормы задаются только вручную (поставлено: '+man+').';
+    if(!r.dates.length) return 'Авто-нормы включены: считаются по продажам за последние '+c.win+' дн. с запасом на '+c.cover+' дн. Пока нет загруженных продаж, поэтому нечего считать.';
+    return 'Авто-нормы по продажам за '+r.dates.length+' дн. (до '+r.dates[r.dates.length-1].split('-').reverse().join('.')+'), запас на '+c.cover+' дн. Авто: '+auto+', вручную: '+man+'. Ручные нормы не трогаются.'+(r.dates.length<c.win?' Продаж пока меньше, чем '+c.win+' дн., норма станет точнее с новыми загрузками.':'');
+  }
+  function anShow(){ var t=$('anTxt'); if(t&&st&&st.baseline) t.textContent=anInfo(); }
+  function anRun(btn){
+    var o0=btn.textContent; btn.disabled=true; btn.textContent='Считаю…'; var out;
+    HIP.update(function(s){ out=anApply(s); return s; }).then(function(res){ st=res; render(); anShow(); btn.disabled=false; btn.textContent=out.days?('Готово: '+out.n+' норм'):'Нет продаж'; setTimeout(function(){ btn.textContent=o0; },2500); })
+      .catch(function(e){ btn.disabled=false; btn.textContent=o0; HIP.dialog('<h3>Не получилось</h3><p>'+((e&&e.message)||'Ошибка сохранения.')+'</p>'); });
+  }
+  function anDialog(){
+    var c=anCfg(st), d=HIP.dialog('<h3>Авто-нормы</h3><p>Норма считается сама: средний расход в день за последние дни продаж × запас в днях, округлённо до целой бутылки. Нормы, которые ты поставил руками, не меняются.</p><label>Считать по продажам за, дней</label><input id="an-w" type="text" inputmode="numeric" autocomplete="off"/><label>Запас, на сколько дней хватает</label><input id="an-c" type="text" inputmode="numeric" autocomplete="off"/><p class="err" id="an-e"></p><button class="main" id="an-s">Сохранить и пересчитать</button><button id="an-o"></button><button id="an-x">Отмена</button>');
+    var E=d.el; E.querySelector('#an-w').value=c.win; E.querySelector('#an-c').value=c.cover; E.querySelector('#an-o').textContent=c.on?'Выключить авто-нормы':'Включить авто-нормы'; E.querySelector('#an-x').onclick=d.close;
+    function go(on){
+      var w=parseInt(E.querySelector('#an-w').value,10), cv=parseInt(E.querySelector('#an-c').value,10), er=E.querySelector('#an-e');
+      if(!(w>=1&&w<=30)||!(cv>=1&&cv<=30)){ er.textContent='Укажи дни числом от 1 до 30.'; return; }
+      er.className='cur'; er.textContent='Сохраняю…'; var out;
+      HIP.update(function(s){
+        s.autoNorm={on:on?1:0,win:w,cover:cv};
+        if(on) out=anApply(s); else Object.keys(s.norms||{}).forEach(function(k){ if(s.norms[k]&&s.norms[k].auto) delete s.norms[k]; });
+        return s;
+      }).then(function(res){ st=res; render(); anShow(); d.close(); }).catch(function(e){ er.className='err'; er.textContent=(e&&e.message)||'Не получилось сохранить.'; });
+    }
+    E.querySelector('#an-s').onclick=function(){ go(true); };
+    E.querySelector('#an-o').onclick=function(){ go(!c.on); };
+  }
   function lowOf(r){ return r.stat&&(r.stat.s==='low'||r.stat.s==='crit'); }
   function apply(){
     var t=norm($('q').value).split(/\s+/).filter(Boolean), any=false, edit=(mode==='edit');
@@ -1153,6 +1234,7 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
   function meta(){
     var b=st.baseline, d=b.date?b.date.split('-').reverse().join('.'):'—', up=st.updated?new Date(st.updated):null;
     var upT=up?(('0'+up.getDate()).slice(-2)+'.'+('0'+(up.getMonth()+1)).slice(-2)+' '+('0'+up.getHours()).slice(-2)+':'+('0'+up.getMinutes()).slice(-2)):'';
+    anShow();
     $('meta').textContent=(mode==='edit'?'Правка: нажми на позицию, чтобы поправить остаток, задать норму или скрыть. ':'')+'Остатки считаются от инвенты '+d+(upT?' · обновлено '+upT:'')+(st.__cached?' · офлайн-копия':'');
   }
   function orderLines(){
@@ -1187,12 +1269,16 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
     if(!isGroup) html+='<label>Остаток сейчас, '+u+'</label><input id="e-q" type="text" inputmode="text" autocomplete="off"/><label>Норма: до скольки довозить, '+u+'</label><input id="e-min" type="text" inputmode="text" autocomplete="off" placeholder="не задана"/><label>Критический остаток, '+u+'</label><input id="e-crit" type="text" inputmode="text" autocomplete="off" placeholder="не задан"/>';
     html+='<p class="err" id="e-err"></p>'+(isGroup?'':'<button class="main" id="e-save">Сохранить</button>')+'<button id="e-hide"></button><button id="e-x">Отмена</button>';
     var d=HIP.dialog(html), E=d.el, err=E.querySelector('#e-err');
-    E.querySelector('h3').textContent=name; E.querySelector('.cur').textContent=isGroup?'Скрыть или показать всю группу.':'Сейчас по расчёту: '+fmt(c)+' '+u;
+    E.querySelector('h3').textContent=name; E.querySelector('.cur').textContent=isGroup?'Скрыть или показать всю группу.':'Сейчас по расчёту: '+fmt(c)+' '+u+(n.auto?'. Норма поставлена автоматически по продажам: если поправишь, она станет ручной.':'');
     E.querySelector('#e-hide').textContent=isH?'Показать позицию':'Скрыть позицию'; E.querySelector('#e-x').onclick=d.close;
     if(!isGroup){ E.querySelector('#e-q').value=fmt(c); if(n.min!=null) E.querySelector('#e-min').value=fmt(n.min); if(n.crit!=null) E.querySelector('#e-crit').value=fmt(n.crit); }
     function run(mutate){
       err.className='cur'; err.textContent='Сохраняю…';
       HIP.update(mutate).then(function(res){ st=res; render(); d.close(); }).catch(function(ex){ err.className='err'; err.textContent=ex.message||'Не получилось сохранить.'; });
+    }
+    if(!isGroup&&anCfg(st).on&&!n.auto){
+      var ab=document.createElement('button'); ab.type='button'; ab.textContent='Вернуть авто-норму'; E.querySelector('#e-hide').parentNode.insertBefore(ab,E.querySelector('#e-hide'));
+      ab.onclick=function(){ run(function(s){ if(s.norms) delete s.norms[key]; anApply(s); return s; }); };
     }
     E.querySelector('#e-hide').onclick=function(){ run(function(s){ s.hidden=s.hidden||{}; if(isH) delete s.hidden[key]; else s.hidden[key]=1; return s; }); };
     var sv=E.querySelector('#e-save');
@@ -1203,7 +1289,10 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
       if(mv!=null&&cv!=null&&cv>mv){ err.className='err'; err.textContent='Критический остаток не может быть больше нормы.'; return; }
       run(function(s){
         if(qv!==null&&Math.abs(qv-c)>0.0005){ s.corrections=s.corrections||[]; s.corrections.push({t:new Date().toISOString(),k:key,d:Math.round((qv-c)*1000)/1000}); }
-        s.norms=s.norms||{}; if(mv==null&&cv==null) delete s.norms[key]; else s.norms[key]={min:mv,crit:cv};
+        s.norms=s.norms||{}; var o=s.norms[key];
+        if(o&&o.auto&&mv===o.min&&cv===o.crit) return s;   // авто-норму не трогали — остаётся авто
+        if(mv==null&&cv==null){ if(anCfg(s).on) s.norms[key]={min:null,crit:null,man:1}; else delete s.norms[key]; }   // пусто = «без нормы», авто не вернёт
+        else s.norms[key]={min:mv,crit:cv};
         return s;
       });
     };
@@ -1222,6 +1311,7 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
   window.addEventListener('hashchange',setMode); HIP.onChange=setMode;
   // «назад» в режиме правки возвращает к остаткам, а не уводит с страницы
   var bb=$('backBtn'); if(bb) bb.addEventListener('click',function(e){ if(mode==='edit'){ e.preventDefault(); e.stopImmediatePropagation(); location.hash=''; } },true);
+  $('anRun').addEventListener('click',function(){ anRun(this); }); $('anSet').addEventListener('click',anDialog);
   $('send').addEventListener('click',function(){ if(mode==='edit') location.hash=''; else if(st&&st.baseline) orderDialog(); });
   $('q').addEventListener('input',function(){ if(this.value.trim()!==''&&cat!=='all') setCat('all'); apply(); });
   $('q').addEventListener('focus',function(){ if(this.value){ this.value=''; apply(); } });
@@ -1656,11 +1746,52 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
   function dxOpen(back){
     if(!st||!st.baseline){ spShowMsg('Данных по остаткам пока нет: сначала отправь инвенту.',true); return; }
     if(back!==true&&ivL===0) ivLayerPush();
-    ivBox.hidden=false; ivBox.innerHTML=''; $('sp').classList.add('iv-on'); IV=null; SPSC.scrollTop=0;
+    ivBox.hidden=false; ivBox.innerHTML=''; $('sp').classList.add('iv-on'); IV=null; SPSC.scrollTop=0; if(back!==true&&!dxBusy) dxStTxt='';
     ivBox.appendChild(el('p','sp-hint','Загружаю накладные…'));
     dxLoad().then(dxRender).catch(function(){ ivBox.innerHTML=''; ivBox.appendChild(el('p','sp-msg err','Не получилось загрузить накладные. Проверь интернет.')); dxBackBtn(); });
   }
   function dxBackBtn(){ var ft=el('div','iv-foot'), b=el('button','','Назад'); b.type='button'; b.addEventListener('click',ivUiBack); ft.appendChild(b); ivBox.appendChild(ft); }
+  // ---- «Обновить»: запускает чтение DocsInBox (GitHub Actions) и ждёт свежие данные; без права Actions просто перечитывает файл ----
+  var dxBusy=false, dxStTxt='';
+  function dxSig(d){ if(!Array.isArray(d)) return ''; var a=d.length, b=0; d.forEach(function(x){ b+=(x&&x.items?x.items.length:0)+(x&&/принято/i.test(x.status||'')?1000:0); }); return a+':'+b; }
+  function dxSetSt(t){ dxStTxt=t||''; var e=document.getElementById('dxSt'); if(e) e.textContent=dxStTxt; }
+  function dxGh(method,url,body){
+    var tk=''; try{ tk=localStorage.getItem('hip:token:'+HIP.cfg.repo)||''; }catch(e){}
+    return fetch('https://api.github.com/repos/'+HIP.cfg.owner+'/'+HIP.cfg.repo+url,{method:method,headers:{'Authorization':'Bearer '+tk,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  }
+  function dxWait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  function dxAlive(){ return !ivBox.hidden&&!IV; }
+  function dxReload(){ dxData=null; return dxLoad(); }
+  async function dxRefresh(){
+    if(dxBusy) return; dxBusy=true;
+    var sig0=dxSig(dxData), ran=false, denied=false, t0=Date.now()-15000;
+    try{
+      dxSetSt('Запускаю чтение DocsInBox…');
+      var r=null; try{ r=await dxGh('POST','/actions/workflows/fetch-dxbx.yml/dispatches',{ref:'main'}); }catch(e){}
+      if(r&&r.status===204){
+        ran=true; dxSetSt('Читаю DocsInBox, обычно 2–4 минуты. Можно подождать здесь.');
+        var done=false, tries=0;
+        while(!done&&tries<48&&dxAlive()){
+          await dxWait(10000); tries++;
+          try{
+            var q=await dxGh('GET','/actions/workflows/fetch-dxbx.yml/runs?event=workflow_dispatch&per_page=3');
+            if(q.ok){ var j=await q.json(), run=(j.workflow_runs||[]).filter(function(x){ return new Date(x.created_at).getTime()>=t0; })[0];
+              if(run){ if(run.status==='completed'){ done=true; if(run.conclusion!=='success'){ dxSetSt('DocsInBox не прочитался (запуск закончился ошибкой). Показываю то, что уже есть.'); break; } } else dxSetSt('Читаю DocsInBox… '+Math.round((Date.now()-t0-15000)/1000)+' с'); }
+            } else { done=true; }   // нет права читать запуски: просто ждём ниже
+          }catch(e){}
+        }
+      } else if(r&&(r.status===403||r.status===404||r.status===401)){
+        denied=true; dxSetSt('Перечитываю список…');
+      } else dxSetSt('Перечитываю список…');
+      // GitHub Pages обновляется с задержкой после коммита: ждём, пока данные изменятся (до ~2 минут)
+      var d=await dxReload(), n=0;
+      while(ran&&dxSig(d)===sig0&&n<8&&dxAlive()){ dxSetSt('Жду, пока обновится сайт…'); await dxWait(15000); d=await dxReload(); n++; }
+      if(!dxAlive()){ dxBusy=false; return; }
+      var changed=dxSig(d)!==sig0;
+      dxBusy=false; dxRender(d);
+      dxSetSt(changed?'Список обновлён: появились новые данные.':(ran?'Прочитано: новых принятых накладных нет.':(denied?'Список перечитан. Чтобы кнопка ещё и запускала чтение DocsInBox, добавь ключу право Actions: Read and write.':'Список перечитан.')));
+    }catch(e){ dxBusy=false; if(dxAlive()) dxSetSt('Не получилось обновить. Проверь интернет.'); }
+  }
   function dxRender(list){
     ivBox.innerHTML=''; ivBuildOpts(); ivBuildNM();
     var ok=[], wait=0, supplies=(st&&st.supplies)||[];
@@ -1676,7 +1807,8 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
     ivBox.appendChild(el('p','sp-h','Накладные из DocsInBox'));
     var bar=el('div','dx-bar'), b1=el('button','sp-chip'+(dxAll?'':' on'),'Только наши'), b2=el('button','sp-chip'+(dxAll?' on':''),'Все'); b1.type=b2.type='button';
     b1.addEventListener('click',function(){ dxAll=false; lss('hip:dxAll','0'); dxRender(list); }); b2.addEventListener('click',function(){ dxAll=true; lss('hip:dxAll','1'); dxRender(list); });
-    bar.appendChild(b1); bar.appendChild(b2); ivBox.appendChild(bar);
+    var b3=el('button','sp-chip dx-ref','Обновить'); b3.type='button'; b3.addEventListener('click',dxRefresh); bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(b3); ivBox.appendChild(bar);
+    ivBox.appendChild(el('p','dx-st',dxStTxt)).id='dxSt';
     var shown=ok.filter(function(x){ return dxAll||x.ours>0; });
     if(!shown.length) ivBox.appendChild(el('p','sp-hint',ok.length?'Среди принятых накладных нет ни одной с нашими позициями. Нажми «Все», чтобы увидеть остальные.':'Принятых накладных пока нет. Данные подтягиваются из DocsInBox по расписанию.'));
     shown.forEach(function(x){
@@ -2213,15 +2345,15 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
   function doApply(){
     var agg={}, newMap={}, dishes=0, portions=0;
     rep.rows.forEach(function(r){ var e=r.eff; if(e.s==='ign'){ newMap[r.key]={ign:1}; return; } if(e.s==='none') return; newMap[r.key]={c:e.m.c.map(function(c){ return {k:c.k,q:c.q}; })}; dishes++; portions+=r.c; e.m.c.forEach(function(c){ agg[c.k]=(agg[c.k]||0)+c.q*r.c; }); });
-    var id='i'+Date.now().toString(36), now=new Date().toISOString(), date=rep.date, skipped=rep.cnt.none;
+    var anOut=null, id='i'+Date.now().toString(36), now=new Date().toISOString(), date=rep.date, skipped=rep.cnt.none;
     var deds=Object.keys(agg).map(function(k,i){ return {id:id+'-'+i,imp:id,t:now,k:k,q:Math.round(agg[k]*10000)/10000,d:date}; });
     slBusy=true; slApply.disabled=true; slApply.textContent='Списываю…'; slShow('');
     HIP.update(function(s){
       if((s.sales||[]).some(function(x){ return x.date===date; })) throw new Error('Отчёт за '+dateRu(date)+' уже загружен.');
       s.deductions=(s.deductions||[]).concat(deds); s.salesMap=Object.assign({},s.salesMap||{},newMap);
-      s.sales=(s.sales||[]).concat([{id:id,date:date,t:now,dishes:dishes,portions:portions,skipped:skipped}]); return s;
+      s.sales=(s.sales||[]).concat([{id:id,date:date,t:now,dishes:dishes,portions:portions,skipped:skipped}]); anOut=anApply(s); return s;
     }).then(function(res){
-      st=res; slBusy=false; rep=null; mapDraft={}; render(); renderRep(); renderSlLog(); slShow('Продажи за '+dateRu(date)+' списаны: блюд '+dishes+', порций '+fmt(portions)+(skipped?'. Не настроено и не списано: '+skipped+'.':'.')); SLSC.scrollTop=0;
+      st=res; slBusy=false; rep=null; mapDraft={}; render(); renderRep(); renderSlLog(); slShow('Продажи за '+dateRu(date)+' списаны: блюд '+dishes+', порций '+fmt(portions)+(skipped?'. Не настроено и не списано: '+skipped+'.':'.')+(anOut&&anOut.n?' Нормы пересчитаны по продажам за '+anOut.days+' дн.: '+anOut.n+'.':'')); SLSC.scrollTop=0;
     }).catch(function(e){ slBusy=false; renderRep(); slShow((e&&e.message)||'Не получилось сохранить.','err'); });
   }
   slApply.addEventListener('click',function(){
@@ -2245,7 +2377,7 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
     d.el.querySelector('p').textContent='Продажи за '+dateRu(x.date)+' вернутся в остатки.'; d.el.querySelector('#u-x').onclick=d.close;
     d.el.querySelector('#u-ok').onclick=function(){
       d.el.querySelector('p').textContent='Отменяю…';
-      HIP.update(function(s){ s.deductions=(s.deductions||[]).filter(function(y){ return y.imp!==x.id; }); s.sales=(s.sales||[]).filter(function(y){ return y.id!==x.id; }); return s; })
+      HIP.update(function(s){ s.deductions=(s.deductions||[]).filter(function(y){ return y.imp!==x.id; }); s.sales=(s.sales||[]).filter(function(y){ return y.id!==x.id; }); anApply(s); return s; })
         .then(function(res){ st=res; render(); renderSlLog(); if(rep) { /* пересчитать блок */ } d.close(); slShow('Загрузка отменена.'); })
         .catch(function(e){ d.el.querySelector('p').textContent=(e&&e.message)||'Не получилось.'; });
     };
