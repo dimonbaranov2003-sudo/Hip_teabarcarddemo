@@ -1,0 +1,218 @@
+[
+ {
+  "cls": "",
+  "t": "",
+  "href": "",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "",
+  "href": "/",
+  "onclick": ""
+ },
+ {
+  "cls": "ace-icon fa fa-exclamation-circle",
+  "t": "Сертификаты ЕГАИС",
+  "href": "",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Объемное списание",
+  "href": "",
+  "onclick": ""
+ },
+ {
+  "cls": "ace-icon fa fa-cog",
+  "t": "Проверить",
+  "href": "",
+  "onclick": "location.href = 'fe/egais/dashboard'"
+ },
+ {
+  "cls": "",
+  "t": "Требования",
+  "href": "",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Маркировка — Умный склад",
+  "href": "",
+  "onclick": ""
+ },
+ {
+  "cls": "fa fa-users",
+  "t": "Поддержка",
+  "href": "",
+  "onclick": ""
+ },
+ {
+  "cls": "fa fa-commenting-o",
+  "t": "Написать в поддержку",
+  "href": "",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Справка",
+  "href": "https://wiki.dxbx.ru/display/WIKI/Wiki",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "+7 (800) 100-87-30",
+  "href": "tel:+7 (800) 100-87-30",
+  "onclick": ""
+ },
+ {
+  "cls": "ace-icon fa fa-tasks icon-animated-vertical",
+  "t": "0",
+  "href": "#",
+  "onclick": ""
+ },
+ {
+  "cls": "ace-icon fa fa-arrow-right",
+  "t": "Ок, очистить список.",
+  "href": "#",
+  "onclick": ""
+ },
+ {
+  "cls": "ace-icon fa fa-user",
+  "t": "Профиль",
+  "href": "index#app/edit/user/67929?redirect=index#app/list/invoice",
+  "onclick": ""
+ },
+ {
+  "cls": "ace-icon fa fa-power-off",
+  "t": "Выход",
+  "href": "logout",
+  "onclick": "clearStorage()"
+ },
+ {
+  "cls": "menu-icon fa fa-flask",
+  "t": "ИИ-лаборатория",
+  "href": "fe/ai/lab",
+  "onclick": ""
+ },
+ {
+  "cls": "menu-icon fa fa-cloud",
+  "t": "Данные",
+  "href": "index#data",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Статус-центр (Beta)",
+  "href": "fe/status-center",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Накладные",
+  "href": "#app/list/invoice",
+  "onclick": "forceOpen('#app/list/invoice',event)"
+ },
+ {
+  "cls": "",
+  "t": "Накладные ЮЗЭДО",
+  "href": "#app/list/invoice/usdo",
+  "onclick": "forceOpen('#app/list/invoice/usdo',event)"
+ },
+ {
+  "cls": "",
+  "t": "Поставки (Beta)",
+  "href": "fe/supplies",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Маркировка в Честном Знаке",
+  "href": "fe/marking/warehouse?",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "pages.data.markingGisMt.warehouse",
+  "href": "fe/marking/warehouse",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Пивные кеги",
+  "href": "fe/marking/kegs",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Реализация через кассу",
+  "href": "fe/marking/sale",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "pages.data.markingGisMt.receipt",
+  "href": "fe/marking/receipt",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Настройки",
+  "href": "fe/marking/settings",
+  "onclick": ""
+ },
+ {
+  "cls": "menu-icon fa fa-sitemap",
+  "t": "Внедрение",
+  "href": "index#productintegration",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Поставщики",
+  "href": "fe/products/integration/suppliers",
+  "onclick": ""
+ },
+ {
+  "cls": "menu-icon fa fa-question-circle",
+  "t": "Помощь",
+  "href": "index#help",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Что такое DocsInBox?",
+  "href": "http://docsinbox.ru",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Как работает DocsInBox?",
+  "href": "https://wiki.dxbx.ru/spaces/WIKI/pages/4456669/Wiki",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Наши приложения",
+  "href": "https://wiki.dxbx.ru/pages/viewpage.action?pageId=18942811",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "DocsInBox в Телеграм",
+  "href": "https://t.me/docsinbox",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "Обмен данными с DocsInBox",
+  "href": "http://wiki.dxbx.ru/pages/viewpage.action?pageId=4456694",
+  "onclick": ""
+ },
+ {
+  "cls": "",
+  "t": "История обновлений",
+  "href": "http://wiki.dxbx.ru/pages/viewpage.action?pageId=4456678",
+  "onclick": ""
+ }
+]

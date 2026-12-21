@@ -1,0 +1,79 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"/><link href="/fe/static/favicon.png" rel="icon"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#000000" name="theme-color"/><meta content="Вход в личный кабинет DocsInBox — сервис автоматизации электронного документооборота в ресторане. ЕГАИС, «Меркурий» и первичная документация в одном окне." name="description"/><base href="/fe/"><script>// During a release the old and the new pod serve side by side for a moment, so this page may come from one build
+      // and its CSS/JS from the other, where the file is missing. Reload once to get a single build.
+      // Same guard as reloadOnStaleChunk in src/helpers/withSuspenseLazy.tsx, which handles the chunks webpack loads itself.
+      // If the reload did not help, the user gets a message with a button instead of a blank page.
+      (function () {
+        var isReloading = false;
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            var element = event.target;
+            var url = element && (element.href || element.src);
+
+            // Tags created by webpack have their own onerror and go to reloadOnStaleChunk.
+            if (isReloading || !url || element.onerror || !/\.[0-9a-f]{16,}\.(js|css)$/.test(url)) return;
+
+            try {
+              if (Date.now() - Number(sessionStorage.getItem('stale-chunk-reload')) >= 60000) {
+                sessionStorage.setItem('stale-chunk-reload', JSON.stringify(Date.now()));
+                isReloading = true;
+                window.location.reload();
+                return;
+              }
+            } catch (error) {
+              // Without the saved mark the reloaded page could reload again, and so on.
+            }
+
+            showLoadError();
+          },
+          true,
+        );
+
+        // Inline styles and hardcoded text: the app's styles and translations may be the files that failed to load.
+        function showLoadError() {
+          if (!document.body) {
+            document.addEventListener('DOMContentLoaded', showLoadError);
+            return;
+          }
+          if (document.getElementById('load-error')) return;
+
+          var message = document.createElement('div');
+          message.id = 'load-error';
+          message.style.cssText =
+            'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;display:flex;flex-direction:column;' +
+            'align-items:center;justify-content:center;gap:16px;background:#fff;color:#000;font:16px/1.5 sans-serif';
+          message.textContent = 'Не удалось загрузить приложение.';
+
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = 'Обновить страницу';
+          button.style.cssText = 'padding:8px 16px;font:inherit;cursor:pointer';
+          button.addEventListener('click', function () {
+            window.location.reload();
+          });
+
+          message.appendChild(button);
+          document.body.appendChild(message);
+        }
+      })();</script><link href="/fe/static/logo192.png" rel="apple-touch-icon"/><title>DocsInBox</title><link href="/fe/styles.a72ba7828cd989875a3b.css" rel="stylesheet"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div><script>var _tmr = window._tmr || (window._tmr = []);
+      _tmr.push({id: "3660613", type: "pageView", start: (new Date()).getTime()});
+      (function (d, w, id) {
+        if (d.getElementById(id)) return;
+        var ts = d.createElement("script"); ts.type = "text/javascript"; ts.async = true; ts.id = id;
+        ts.src = "https://top-fwz1.mail.ru/js/code.js";
+        var f = function () {var s = d.getElementsByTagName("script")[0]; s.parentNode.insertBefore(ts, s);};
+        if (w.opera == "[object Opera]") { d.addEventListener("DOMContentLoaded", f, false); } else { f(); }
+      })(document, window, "tmr-code");</script><noscript><div><img src="https://top-fwz1.mail.ru/counter?id=3660613;js=na" style="position:absolute;left:-9999px;" alt="Top.Mail.Ru"/></div></noscript><script>!function(){var t=document.createElement("script");
+      t.type="text/javascript",t.async=!0,t.src='https://vk.com/js/api/openapi.js?173',
+              t.onload=function(){VK.Retargeting.Init("VK-RTRG-1956259-9o6ud"),
+                      VK.Retargeting.Hit()},document.head.appendChild(t)}();</script><noscript><img src="https://vk.com/rtrg?p=VK-RTRG-1956259-9o6ud" style="position:fixed; left:-999px;" alt=""/></noscript><script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+      (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+      window.ym(50562718, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true,
+        webvisor:true
+      });</script><noscript><div><img alt="" src="https://mc.yandex.ru/watch/50562718" style="position:absolute; left:-9999px;"/></div></noscript><script defer="defer" src="/fe/vendor.2ed47a86962b6b3ca75d.js"></script><script defer="defer" src="/fe/main.b4aa10e83cffce6ba63e.js"></script></body></html>

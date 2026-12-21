@@ -1,0 +1,184 @@
+{
+ "url": "https://dxbx.ru/index#app/edit/invoice/83717440",
+ "text": "",
+ "links": [
+  {
+   "t": "по ссылке",
+   "href": "http://wiki.dxbx.ru/pages/viewpage.action?pageId=56462501"
+  },
+  {
+   "t": "",
+   "href": "/"
+  },
+  {
+   "t": "Проверить",
+   "href": "location.href = 'fe/egais/dashboard'"
+  },
+  {
+   "t": "Справка",
+   "href": "https://wiki.dxbx.ru/display/WIKI/Wiki"
+  },
+  {
+   "t": "+7 (800) 100-87-30",
+   "href": "tel:+7 (800) 100-87-30"
+  },
+  {
+   "t": "Профиль",
+   "href": "index#app/edit/user/67929?redirect=index#app/list/invoice"
+  },
+  {
+   "t": "Выход",
+   "href": "logout"
+  },
+  {
+   "t": "ИИ-лаборатория",
+   "href": "fe/ai/lab"
+  },
+  {
+   "t": "Данные",
+   "href": "index#data"
+  },
+  {
+   "t": "Статус-центр (Beta)",
+   "href": "fe/status-center"
+  },
+  {
+   "t": "Накладные",
+   "href": "#app/list/invoice"
+  },
+  {
+   "t": "Накладные ЮЗЭДО",
+   "href": "#app/list/invoice/usdo"
+  },
+  {
+   "t": "Поставки (Beta)",
+   "href": "fe/supplies"
+  },
+  {
+   "t": "Маркировка в Честном Знаке",
+   "href": "fe/marking/warehouse?"
+  },
+  {
+   "t": "pages.data.markingGisMt.warehouse",
+   "href": "fe/marking/warehouse"
+  },
+  {
+   "t": "Пивные кеги",
+   "href": "fe/marking/kegs"
+  },
+  {
+   "t": "Реализация через кассу",
+   "href": "fe/marking/sale"
+  },
+  {
+   "t": "pages.data.markingGisMt.receipt",
+   "href": "fe/marking/receipt"
+  },
+  {
+   "t": "Настройки",
+   "href": "fe/marking/settings"
+  },
+  {
+   "t": "Внедрение",
+   "href": "index#productintegration"
+  },
+  {
+   "t": "Поставщики",
+   "href": "fe/products/integration/suppliers"
+  },
+  {
+   "t": "Помощь",
+   "href": "index#help"
+  },
+  {
+   "t": "Что такое DocsInBox?",
+   "href": "http://docsinbox.ru"
+  },
+  {
+   "t": "Как работает DocsInBox?",
+   "href": "https://wiki.dxbx.ru/spaces/WIKI/pages/4456669/Wiki"
+  },
+  {
+   "t": "Наши приложения",
+   "href": "https://wiki.dxbx.ru/pages/viewpage.action?pageId=18942811"
+  },
+  {
+   "t": "DocsInBox в Телеграм",
+   "href": "https://t.me/docsinbox"
+  },
+  {
+   "t": "Обмен данными с DocsInBox",
+   "href": "http://wiki.dxbx.ru/pages/viewpage.action?pageId=4456694"
+  },
+  {
+   "t": "История обновлений",
+   "href": "http://wiki.dxbx.ru/pages/viewpage.action?pageId=4456678"
+  },
+  {
+   "t": "Подробнее",
+   "href": "http://wiki.dxbx.ru/pages/viewpage.action?pageId=56462501"
+  },
+  {
+   "t": "",
+   "href": "npsCloseClicked()"
+  },
+  {
+   "t": "0",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "1",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "2",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "3",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "4",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "5",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "6",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "7",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "8",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "9",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "10",
+   "href": "npsButtonClicked(this)"
+  },
+  {
+   "t": "Отправить",
+   "href": "npsSubmitClicked()"
+  },
+  {
+   "t": "Отменить",
+   "href": "closeConfigDialog()"
+  },
+  {
+   "t": "Применить",
+   "href": "saveTableConfig()"
+  }
+ ],
+ "hits": [],
+ "xhr": []
+}
