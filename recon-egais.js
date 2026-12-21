@@ -49,29 +49,31 @@ const KEY = /(егаис|egais|марк|mark|alc|алк|ттн|ttn|fsrar|фср|
     const head = await page.evaluate(() => [...document.querySelectorAll('.navbar a, .navbar button, #sidebar a, .nav-list a')].map(a => ({ cls: (a.querySelector('i') || {}).className || '', t: (a.innerText || a.title || a.getAttribute('data-original-title') || '').trim().slice(0, 60), href: a.getAttribute('href') || a.getAttribute('data-url') || '', onclick: a.getAttribute('onclick') || '' })));
     fs.writeFileSync(`${OUT}/00-menu.json`, JSON.stringify(head, null, 1));
 
-    // 2) разделы ЕГАИС / поставки
-    const seen = new Set(); const targets = ['fe/egais/dashboard', 'fe/supplies', 'fe/status-center'];
-    head.forEach(h => { const u = h.href || ''; if (/egais|supplies|alcohol|alko/i.test(u) && /^fe\//.test(u)) targets.push(u.split('?')[0]); });
-    for (const t of [...new Set(targets)]) {
-      if (seen.has(t)) continue; seen.add(t);
-      const r = await visit('page-' + slug(t), BASE + 'index#' + t);
-      // вложенные ссылки раздела ЕГАИС (максимум 8)
-      if (/egais/.test(t)) for (const l of r.links.filter(l => /egais|marks?|ttn/i.test(l.href) && /^(fe|app)\//.test(l.href)).slice(0, 8)) {
-        const u = l.href.split('?')[0]; if (seen.has(u)) continue; seen.add(u); await visit('page-' + slug(u), BASE + 'index#' + u);
-      }
-    }
-
-    // 3) принятая алкогольная накладная: полные данные и все вкладки
+    // 2) принятая алкогольная накладная: полные данные и все вкладки
     xhr = [];
     await page.goto(BASE + 'index#app/edit/invoice/' + INVOICE_ID, { waitUntil: 'domcontentloaded' }); await sleep(9000);
     const main = xhr.find(x => /app\/edit\/invoice\/\d+/.test(x.url));
-    if (main) fs.writeFileSync(`${OUT}/invoice-${INVOICE_ID}-main.html`, main.body);
+    if (main) { fs.writeFileSync(`${OUT}/invoice-${INVOICE_ID}-main.html`, main.body);
+      const kw = []; main.body.replace(new RegExp('.{0,80}(' + KEY.source + ').{0,120}', 'gi'), m => { kw.push(m.replace(/\s+/g, ' ')); return m; });
+      fs.writeFileSync(`${OUT}/invoice-${INVOICE_ID}-keywords.json`, JSON.stringify(kw.slice(0, 80), null, 1)); }
     await snap('invoice-' + INVOICE_ID + '-tab-priemka');
     for (const tab of ['Реквизиты', 'История', 'Дубликаты', 'Заказ', 'Список ВСД', 'Системное']) {
       xhr = [];
       try { await page.locator('a:has-text("' + tab + '"), li:has-text("' + tab + '")').first().click({ timeout: 4000 }); await sleep(3500); await snap('invoice-' + INVOICE_ID + '-tab-' + slug(tab)); console.log('  вкладка', tab); }
       catch (e) { console.log('  нет вкладки', tab); }
     }
+    // 3) разделы ЕГАИС / поставки
+    const seen = new Set(); const targets = ['fe/egais/dashboard', 'fe/supplies', 'fe/status-center'];
+    head.forEach(h => { const u = h.href || ''; if (/egais|supplies|alcohol|alko/i.test(u) && /^fe\//.test(u)) targets.push(u.split('?')[0]); });
+    for (const t of [...new Set(targets)]) {
+      if (seen.has(t)) continue; seen.add(t);
+      const r = await visit('page-' + slug(t), BASE + t, 9000);
+      // вложенные ссылки раздела ЕГАИС (максимум 8)
+      if (/egais/.test(t)) for (const l of r.links.filter(l => /egais|marks?|ttn/i.test(l.href) && /^(fe|app)\//.test(l.href)).slice(0, 8)) {
+        const u = l.href.split('?')[0]; if (seen.has(u)) continue; seen.add(u); await visit('page-' + slug(u), BASE + u, 9000);
+      }
+    }
+
   } catch (e) { console.error('❌', e.message); await page.screenshot({ path: OUT + '/error.png', fullPage: true }).catch(() => {}); }
   await browser.close();
   console.log('Готово. Файлы в', OUT);
