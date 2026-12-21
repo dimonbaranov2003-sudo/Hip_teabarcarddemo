@@ -1289,7 +1289,7 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
   // Переход — тот же слайд, что между картами: новый лист выезжает справа, а то, что под ним,
   // чуть уезжает влево и темнеет. Назад — наоборот.
   var layer=0, pushed=0, selfPop=false;
-  var SLIDE=520, EASE='cubic-bezier(.32,.08,.24,1)', SHADOW='-14px 0 36px rgba(0,0,0,.18)', anim=null;
+  var SLIDE=420, SLIDE_OUT=380, EASE='cubic-bezier(.32,.72,0,1)', SHADOW='-10px 0 30px rgba(0,0,0,.28)', anim=null;
   function reduce(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function lock(){ root.classList.toggle('bq-lock', layer>0); }
   function reset(e){ e.style.transition=''; e.style.transform=''; e.style.filter=''; e.style.boxShadow=''; }
@@ -1306,22 +1306,22 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
       if(anim!==f) return;
       sheet.style.transition='transform '+SLIDE+'ms '+EASE;
       below.style.transition='transform '+SLIDE+'ms '+EASE+', filter '+SLIDE+'ms ease';
-      sheet.style.transform='translateX(0)'; below.style.transform='translateX(-20%)'; below.style.filter='brightness(.86)';
+      sheet.style.transform='translateX(0)'; below.style.transform='translateX(-28%)'; below.style.filter='brightness(.8)';
     });
   }
   function slideOut(sheet, below, after){
     settle();
     function end(){ sheet.hidden=true; reset(sheet); reset(below); below.style.visibility=''; if(after) after(); }
     if(reduce()){ end(); return; }
-    below.style.transition='none'; below.style.visibility=''; below.style.transform='translateX(-20%)'; below.style.filter='brightness(.86)';
+    below.style.transition='none'; below.style.visibility=''; below.style.transform='translateX(-28%)'; below.style.filter='brightness(.8)';
     sheet.style.transition='none'; sheet.style.transform='translateX(0)'; sheet.style.boxShadow=SHADOW;
     void sheet.offsetHeight;
     var f={ fin:end };
-    anim=f; f.t=setTimeout(function(){ if(anim===f){ anim=null; f.fin(); } }, SLIDE+40);
+    anim=f; f.t=setTimeout(function(){ if(anim===f){ anim=null; f.fin(); } }, SLIDE_OUT+40);
     requestAnimationFrame(function(){
       if(anim!==f) return;
-      sheet.style.transition='transform '+SLIDE+'ms '+EASE;
-      below.style.transition='transform '+SLIDE+'ms '+EASE+', filter '+SLIDE+'ms ease';
+      sheet.style.transition='transform '+SLIDE_OUT+'ms '+EASE;
+      below.style.transition='transform '+SLIDE_OUT+'ms '+EASE+', filter '+SLIDE_OUT+'ms ease';
       sheet.style.transform='translateX(100%)'; below.style.transform='translateX(0)'; below.style.filter='brightness(1)';
     });
   }

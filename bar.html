@@ -1655,25 +1655,30 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
   document.documentElement.appendChild(T);   // вне body: body прячется, пока открыт редактор
   var SC=$('tkSc'), BODY=$('tkBody'), DOCK=$('tkDock'), SAVE=$('tkSave'), TITLE=$('tkTitle');
   var layer=0, pushed=0, selfPop=false, anim=null, st=null, draft=null, isNew=false, saving=false, rowsBox=null, addBtnEl=null, prevBox=null, msgBox=null, pickBox=null, pickIn=null, pickRes=null;
-  var MS=300, EASE='cubic-bezier(.32,.72,0,1)', SHADOW='-12px 0 32px rgba(0,0,0,.45)';
+  var MS=420, MS_OUT=380, EASE='cubic-bezier(.32,.72,0,1)', SHADOW='-10px 0 30px rgba(0,0,0,.28)';
   function reduce(){ return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-  function reset(){ T.style.transition=''; T.style.transform=''; T.style.boxShadow=''; }
+  function reset(){ T.style.transition=''; T.style.transform=''; T.style.boxShadow=''; var b=document.body; b.style.transition=''; b.style.transform=''; b.style.filter=''; }
   function settle(){ if(anim){ var f=anim; anim=null; clearTimeout(f.t); f.fin(); } }
   function lock(){ document.documentElement.classList.toggle('sp-lock',layer>0); }
   function slideIn(){
     settle(); T.hidden=false; var b=document.body;
     if(reduce()){ b.style.visibility='hidden'; return; }
-    b.style.visibility=''; T.style.transition='none'; T.style.transform='translateX(100%)'; T.style.boxShadow=SHADOW; void T.offsetHeight;
+    reset(); b.style.visibility=''; T.style.transition='none'; T.style.transform='translateX(100%)'; T.style.boxShadow=SHADOW; void T.offsetHeight;
     var f={fin:function(){ reset(); b.style.visibility='hidden'; }}; anim=f; f.t=setTimeout(function(){ if(anim===f){ anim=null; f.fin(); } },MS+40);
-    requestAnimationFrame(function(){ if(anim!==f) return; T.style.transition='transform '+MS+'ms '+EASE; T.style.transform='translateX(0)'; });
+    requestAnimationFrame(function(){ if(anim!==f) return;
+      T.style.transition='transform '+MS+'ms '+EASE; b.style.transition='transform '+MS+'ms '+EASE+', filter '+MS+'ms ease';
+      T.style.transform='translateX(0)'; b.style.transform='translateX(-28%)'; b.style.filter='brightness(.8)'; });
   }
   function slideOut(){
     settle(); var b=document.body;
     function end(){ T.hidden=true; reset(); b.style.visibility=''; lock(); }
     if(reduce()){ end(); return; }
-    b.style.visibility=''; T.style.transition='none'; T.style.transform='translateX(0)'; T.style.boxShadow=SHADOW; void T.offsetHeight;
-    var f={fin:end}; anim=f; f.t=setTimeout(function(){ if(anim===f){ anim=null; f.fin(); } },MS+40);
-    requestAnimationFrame(function(){ if(anim!==f) return; T.style.transition='transform '+MS+'ms '+EASE; T.style.transform='translateX(100%)'; });
+    b.style.visibility=''; b.style.transition='none'; b.style.transform='translateX(-28%)'; b.style.filter='brightness(.8)';
+    T.style.transition='none'; T.style.transform='translateX(0)'; T.style.boxShadow=SHADOW; void T.offsetHeight;
+    var f={fin:end}; anim=f; f.t=setTimeout(function(){ if(anim===f){ anim=null; f.fin(); } },MS_OUT+40);
+    requestAnimationFrame(function(){ if(anim!==f) return;
+      T.style.transition='transform '+MS_OUT+'ms '+EASE; b.style.transition='transform '+MS_OUT+'ms '+EASE+', filter '+MS_OUT+'ms ease';
+      T.style.transform='translateX(100%)'; b.style.transform='translateX(0)'; b.style.filter='brightness(1)'; });
   }
   function uiBack(){ if(pushed>0){ pushed--; selfPop=true; try{ history.back(); return; }catch(e){ selfPop=false; } } pop(); }
   function pop(){ if(layer===2){ layer=1; showList(); } else if(layer===1){ layer=0; slideOut(); } }

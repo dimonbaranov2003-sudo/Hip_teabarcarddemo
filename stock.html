@@ -823,6 +823,7 @@
   .iv-cm .sp-in{height:40px; font-size:.95rem; font-weight:500;}
   .dx-bar{display:flex; gap:6px; margin:0 0 10px; flex-wrap:wrap;}
   .dx-bar .dx-ref{margin-left:auto;}
+  .iv-sys{color:var(--ok,#5aa469); font-weight:600;}
   .dx-st{font:500 .8rem var(--nf); color:var(--muted); margin:0 0 10px; min-height:1.1em;}
   .an-bar{display:none; margin:0 0 10px; padding:10px 12px; border:1px solid var(--row-line); border-radius:6px; background:var(--field);}
   body.edit .an-bar{display:block;}
@@ -1017,6 +1018,7 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
 </header>
 <main id="app">
 <p class="cat-note" id="meta">Загружаю…</p>
+<p class="cat-note" id="autoNote" hidden></p>
 <div class="an-bar" id="anBar"><p id="anTxt"></p><div class="an-b"><button type="button" id="anRun">Пересчитать нормы</button><button type="button" id="anSet">Настроить</button></div></div>
 <div id="list"></div>
 <p class="empty" id="empty" hidden>Ничего не найдено</p>
@@ -1033,7 +1035,7 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
 <div class="sp" id="sp" hidden role="dialog" aria-label="Поставка"><div class="sp-sc" id="spSc">
   <div class="sp-top"><button class="sp-x" id="spClose" type="button" aria-label="Назад"><svg viewBox="0 0 11 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9.5l7.5 8"/></svg></button><h2>Поставка</h2><span class="sp-pad"></span></div>
   <div class="sp-body">
-    <div id="ivPick"><label class="sl-file" for="ivFile">Из накладной Докс (PDF)</label><input type="file" id="ivFile" accept="application/pdf,.pdf" hidden/><label class="sl-file iv-shot" for="ivShot">Из скринов накладной</label><label class="sl-file iv-shot" id="dxOpen" role="button" tabindex="0">Из DocsInBox</label><input type="file" id="ivShot" accept="image/*" multiple hidden/></div>
+    <div id="ivPick"><label class="sl-file" id="dxOpen" role="button" tabindex="0">Из DocsInBox</label><label class="sl-file iv-shot" for="ivFile">Из накладной Докс (PDF)</label><input type="file" id="ivFile" accept="application/pdf,.pdf" hidden/><label class="sl-file iv-shot" for="ivShot">Из скринов накладной</label><input type="file" id="ivShot" accept="image/*" multiple hidden/></div>
     <div id="iv" hidden></div>
     <div class="search"><input id="spQ" type="search" placeholder="Найти позицию" autocomplete="off" enterkeyhint="search"/></div>
     <div id="spRes"></div>
@@ -1320,7 +1322,7 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
   var SP=$('sp'), SPSC=$('spSc'), spQ=$('spQ'), spRes=$('spRes'), spForm=$('spForm'), spDraftBox=$('spDraftBox'), spDraft=$('spDraft'), spDock=$('spDock'), spSave=$('spSave'), spMsg=$('spMsg'), spLog=$('spLog'), spLogH=$('spLogH');
   var rootEl=document.documentElement; rootEl.appendChild(SP);
   var VOLS=[0.5,0.7,0.75,1], draft=[], pick=null, pvol=null, pcustom=false, pqty='', saving=false;
-  var spCur=null, spLayer=0, spPushed=0, spSelfPop=false, spAnim=null, SP_MS=520, SP_EASE='cubic-bezier(.32,.08,.24,1)', SP_SHADOW='-14px 0 36px rgba(0,0,0,.18)';
+  var spCur=null, spLayer=0, spPushed=0, spSelfPop=false, spAnim=null, SP_MS=420, SP_OUT=380, SP_EASE='cubic-bezier(.32,.72,0,1)', SP_SHADOW='-10px 0 30px rgba(0,0,0,.28)';
   function lsg(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lss(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
   function r3(x){ return Math.round(x*1000)/1000; }
@@ -1410,7 +1412,7 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
     spLog.innerHTML=''; var all=((st&&st.supplies)||[]), list=(logAll?all:all.slice(-15)).slice().reverse(); spLogH.hidden=!list.length;
     list.forEach(function(x){
       var r=el('div','sp-lg'), tx=el('div','t'); tx.appendChild(el('span','',x.n||nameOf(x.k)));
-      tx.appendChild(el('small','',when(x.t)+(x.v?(' · '+fmt(x.b)+' × '+fmt(x.v)+' л'):'')+(x.doc?' · накл. '+String(x.doc).split('#')[0]:'')+(x.dn!=null&&x.dn!==x.fq&&x.fq!=null?' · по документу '+fmt(x.dn):'')+(x.cm?' · '+x.cm:'')));
+      tx.appendChild(el('small','',when(x.t)+(x.v?(' · '+fmt(x.b)+' × '+fmt(x.v)+' л'):'')+(x.doc?' · накл. '+String(x.doc).split('#')[0]:'')+(x.dn!=null&&x.dn!==x.fq&&x.fq!=null?' · по документу '+fmt(x.dn):'')+(x.cm?' · '+x.cm:'')+(x.auto?' · обработано системой':'')));
       var q=el('span','q','+'+fmt(x.q)); var un=el('button','sp-undo','Отменить'); un.type='button'; un.addEventListener('click',function(){ undoSupply(x); });
       r.appendChild(tx); r.appendChild(q); r.appendChild(un); spLog.appendChild(r);
     });
@@ -1576,7 +1578,8 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
   }
   // ---------- сопоставление по названию: коды у одного поставщика меняются от накладной к накладной ----------
   var SEED={};   // data/supmap-seed.json: названия к уже известным кодам и доп. соответствия, подготовленные вручную
-  function seedLoad(){ try{ HIP.read('data/supmap-seed.json').then(function(d){ if(d&&typeof d==='object'&&!Array.isArray(d)) SEED=d; }).catch(function(){}); }catch(e){} }
+  var SEEDP=Promise.resolve();
+  function seedLoad(){ try{ SEEDP=HIP.read('data/supmap-seed.json').then(function(d){ if(d&&typeof d==='object'&&!Array.isArray(d)) SEED=d; }).catch(function(){}); }catch(e){} }
   seedLoad();
   function supm(){ var m=(st&&st.supMap)||{}, o={}; Object.keys(SEED).forEach(function(u){ o[u]=SEED[u]; }); Object.keys(m).forEach(function(u){ o[u]=Object.assign({},SEED[u]||{},m[u]); }); return o; }   // запись из остатков главнее, но дополняется именем и единицей из seed
   var IVNOISE={'емк':1,'креп':1,'л':1,'мл':1,'бут':1,'бутылка':1,'стекл':1,'об':1,'объемная':1,'доля':1,'этилового':1,'спирта':1,'спирт':1,'ст':1,'шт':1,'упак':1,'серия':1,'коллекция':1,'г':1,'у':1,'ж':1,'нов':1,'диз':1,'урожай':1,'год':1};
@@ -1606,19 +1609,22 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
     sc.sort(function(a,b){ return b.j-a.j; }); return sc.slice(0,3).map(function(x){ return x.o; });
   }
   function ivUniq(a){ var s2={}, o=[]; a.forEach(function(x){ if(x&&!s2[x.key]){ s2[x.key]=1; o.push(x); } }); return o; }
-  function ivStart(parsed){
-    ivLayerPush();
-    ivBuildOpts(); ivBuildNM();
-    var dupe=((st&&st.supplies)||[]).some(function(x){ return x.doc===parsed.id; })||draft.some(function(x){ return x.doc===parsed.id; });
-    var sameNum=!dupe&&(((st&&st.supplies)||[]).some(function(x){ return x.doc&&String(x.doc).split('#')[0]===parsed.num; }));
-    IV={meta:parsed,dupe:dupe,sameNum:sameNum,rows:parsed.rows.map(function(r){
+  function ivMkRows(parsed){
+    return parsed.rows.map(function(r){
       var row={name:r.name,ut:r.ut,unit:r.unit,doc:r.doc,price:r.price,fact:ivStr(parsed.pending?r.doc:r.fact),cm:r.cm||'',kv:r.kv||0,skip:false,key:null,mult:'',sug:[]};
       var saved=supm()[r.ut];
       if(saved&&ivMap[saved.k]){ ivSetKey(row,saved.k); if(saved.s) row.byName=true; }
       else { var nm=ivByName(r.name); if(nm){ row.nsv={k:nm.k,m:nm.m,u:nm.u}; row.byName=true; ivSetKey(row,nm.k); } else row.sug=ivUniq(ivNameSug(r.name).concat(ivSuggest(r.name))).slice(0,4); }
       if(parsed.dx&&!row.key&&!row.sug.length){ row.skip=true; row.auto=true; }
       return row;
-    })};
+    });
+  }
+  function ivStart(parsed){
+    ivLayerPush();
+    ivBuildOpts(); ivBuildNM();
+    var dupe=((st&&st.supplies)||[]).some(function(x){ return x.doc===parsed.id; })||draft.some(function(x){ return x.doc===parsed.id; });
+    var sameNum=!dupe&&(((st&&st.supplies)||[]).some(function(x){ return x.doc&&String(x.doc).split('#')[0]===parsed.num; }));
+    IV={meta:parsed,dupe:dupe,sameNum:sameNum,rows:ivMkRows(parsed)};
     if(parsed.dx){ IV.fromList=true; IV.rows=IV.rows.map(function(r,i){ return {r:r,i:i}; }).sort(function(a,b){ return (a.r.auto?1:0)-(b.r.auto?1:0)||a.i-b.i; }).map(function(x){ return x.r; }); }
     $('sp').classList.add('iv-on'); ivRender(); SPSC.scrollTop=0;
   }
@@ -1748,9 +1754,77 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
     if(back!==true&&ivL===0) ivLayerPush();
     ivBox.hidden=false; ivBox.innerHTML=''; $('sp').classList.add('iv-on'); IV=null; SPSC.scrollTop=0; if(back!==true&&!dxBusy) dxStTxt='';
     ivBox.appendChild(el('p','sp-hint','Загружаю накладные…'));
-    dxLoad().then(dxRender).catch(function(){ ivBox.innerHTML=''; ivBox.appendChild(el('p','sp-msg err','Не получилось загрузить накладные. Проверь интернет.')); dxBackBtn(); });
+    dxLoad().then(function(d){ return dxAutoRun(d).then(function(n){ if(n) dxStTxt='Система сама приняла накладных: '+n+'.'; return d; }); }).then(dxRender).catch(function(){ ivBox.innerHTML=''; ivBox.appendChild(el('p','sp-msg err','Не получилось загрузить накладные. Проверь интернет.')); dxBackBtn(); });
   }
   function dxBackBtn(){ var ft=el('div','iv-foot'), b=el('button','','Назад'); b.type='button'; b.addEventListener('click',ivUiBack); ft.appendChild(b); ivBox.appendChild(ft); }
+
+  // ---------- автоприём: принятые накладные с позициями, которые мы уже сопоставляли, вносятся сами ----------
+  // Строго: статус «Принято полностью»; дата не раньше выбранной; каждая позиция, похожая на алкоголь, сопоставлена
+  // по сохранённому коду (алкокод или код поставщика), а не «по названию»; количество и пересчёт в литры понятны.
+  function asCfg(){ var c=(st&&st.autoSup)||{}; return {on:!!c.on&&/^\d{4}-\d\d-\d\d$/.test(c.from||''),from:c.from||''}; }
+  function asAlco(r){ return /^\d{19}$/.test(r.ut||'')||/\b\d{19}\b/.test(r.name||'')||/\d\s*%/.test(r.name||'')||/вино|пиво|водк|виски|коньяк|ликёр|ликер|настойк|джин|\bром\b|текил|шампан|игрист|сидр|бренди|самбук|граппа|вермут|чача/i.test(r.name||''); }
+  function dxPlan(inv,list){
+    var cfg=asCfg(); if(!cfg.on) return null;
+    if(!inv||!inv.items||!inv.items.length) return null;
+    if(!/принято/i.test(inv.status||'')||/расхожд|частич|отказ/i.test(inv.status||'')) return null;
+    var p=dxInv(inv); if(!p.rows.length) return null;
+    var dm=/^(\d\d)\.(\d\d)\.(\d{4})/.exec(p.date||''), iso=dm?(dm[3]+'-'+dm[2]+'-'+dm[1]):(/^\d{4}-\d\d-\d\d/.test(p.date||'')?p.date.slice(0,10):'');
+    if(!iso||iso<cfg.from) return null;
+    if(st.baseline&&st.baseline.date&&iso<=st.baseline.date) return null;
+    // «123» и «123/1» от одного поставщика в один день — вероятно, одна и та же поставка (дубль или корректировка): решает человек
+    var base=/^(.*)\/\d{1,2}$/.exec(p.num), sk=String(inv.supplier||'').replace(/\s*\(.*$/,'').toLowerCase().replace(/[^a-zа-я0-9]/g,'');
+    if((list||[]).some(function(o){ if(o===inv||!o) return false; var on=String(o.invoiceNumber||''), os=String(o.supplier||'').replace(/\s*\(.*$/,'').toLowerCase().replace(/[^a-zа-я0-9]/g,'');
+      return os===sk&&(base?on===base[1]:on.indexOf(p.num+'/')===0&&/^\d{1,2}$/.test(on.slice(p.num.length+1))); })) return null;
+    var sup=(st&&st.supplies)||[];
+    if(sup.some(function(x){ return x.doc&&(x.doc===p.id||String(x.doc).split('#')[0]===p.num); })) return null;
+    if(draft.some(function(x){ return x.doc===p.id; })) return null;
+    var rows=ivMkRows(p), add=[];
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i];
+      if(r.key){
+        if(r.byName) return null;                      // найдено «по названию» — только руками
+        var o=ivMap[r.key], qq=ivQty(r); if(!o||!qq) return null;
+        if(qq.q>0){ var lit=o.u==='л'; add.push({key:r.key,name:o.name,q:qq.q,b:lit?qq.f:null,v:lit?qq.m:null,doc:p.id,dn:r.doc,fq:qq.f,cm:r.cm.trim()}); }
+        continue;
+      }
+      if(r.sug&&r.sug.length) return null;             // есть похожие позиции — решает человек
+      if(asAlco(r)) return null;                       // алкоголь без сопоставления — не пропускаем молча
+    }
+    if(!add.length) return null;
+    return {p:p,add:add};
+  }
+  var asBusy=null;
+  function dxAutoRun(list){
+    if(asBusy) return asBusy;
+    if(!HIP.isAdmin()||!st||!st.baseline||!asCfg().on||!Array.isArray(list)) return Promise.resolve(0);
+    return (asBusy=SEEDP.then(function(){
+      ivBuildOpts(); ivBuildNM();
+      var plans=[]; list.forEach(function(inv){ var pl=dxPlan(inv,list); if(pl) plans.push(pl); });
+      if(!plans.length) return 0;
+      var done=0;
+      return HIP.update(function(s){
+        var now=new Date().toISOString(); done=0; s.supplies=s.supplies||[];
+        plans.forEach(function(pl,i){
+          if(s.supplies.some(function(x){ return x.doc&&(x.doc===pl.p.id||String(x.doc).split('#')[0]===pl.p.num); })) return;
+          pl.add.forEach(function(x,j){ var r={id:'s'+Date.now().toString(36)+'a'+i+'_'+j,t:now,k:x.key,n:x.name,q:x.q,doc:x.doc,dn:x.dn,fq:x.fq,auto:1}; if(x.v){ r.b=x.b; r.v=x.v; } if(x.cm) r.cm=x.cm; s.supplies.push(r); });
+          done++;
+        });
+        return s;
+      }).then(function(res){ st=res; render(); try{ renderLog(); }catch(e){} return done; });
+    }).catch(function(){ return 0; }).then(function(n){ asBusy=null; return n; }));
+  }
+  function asNote(n){ var e=$('autoNote'); if(!e) return; e.hidden=!n; if(n) e.textContent='Система сама приняла накладных из DocsInBox: '+n+'. Смотри «Поставка» → «Последние поставки», там их можно отменить.'; }
+  function asDialog(onDone){
+    var c=asCfg(), d=new Date(), iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+    var dd=HIP.dialog('<h3>Автоприём накладных</h3><p>Принятые в DocsInBox накладные сами добавляются в остатки, но только если все позиции-алкоголь уже сопоставлены по сохранённому коду, накладная принята полностью, без расхождений. Всё остальное остаётся в списке для ручной проверки.</p><label>Брать накладные от даты (старые не трогаю, чтобы не задвоить то, что ты уже вносил руками)</label><input id="as-d" type="date"/><p class="err" id="as-e"></p><button class="main" id="as-s"></button><button id="as-o"></button><button id="as-x">Отмена</button>');
+    var E=dd.el; rootEl.appendChild(dd.el.parentNode); E.querySelector('#as-d').value=c.on?c.from:iso; E.querySelector('#as-s').textContent=c.on?'Сохранить дату':'Включить автоприём'; E.querySelector('#as-o').textContent='Выключить автоприём'; E.querySelector('#as-o').hidden=!c.on; E.querySelector('#as-x').onclick=dd.close;
+    function save(on){
+      var v=E.querySelector('#as-d').value, er=E.querySelector('#as-e'); if(on&&!/^\d{4}-\d\d-\d\d$/.test(v)){ er.textContent='Выбери дату.'; return; }
+      er.className='cur'; er.textContent='Сохраняю…';
+      HIP.update(function(s){ s.autoSup=on?{on:1,from:v}:{on:0,from:(s.autoSup&&s.autoSup.from)||v}; return s; }).then(function(res){ st=res; dd.close(); onDone&&onDone(); }).catch(function(e){ er.className='err'; er.textContent=(e&&e.message)||'Не получилось сохранить.'; });
+    }
+    E.querySelector('#as-s').onclick=function(){ save(true); }; E.querySelector('#as-o').onclick=function(){ save(false); };
+  }
   // ---- «Обновить»: запускает чтение DocsInBox (GitHub Actions) и ждёт свежие данные; без права Actions просто перечитывает файл ----
   var dxBusy=false, dxStTxt='';
   function dxSig(d){ if(!Array.isArray(d)) return ''; var a=d.length, b=0; d.forEach(function(x){ b+=(x&&x.items?x.items.length:0)+(x&&/принято/i.test(x.status||'')?1000:0); }); return a+':'+b; }
@@ -1787,9 +1861,9 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
       var d=await dxReload(), n=0;
       while(ran&&dxSig(d)===sig0&&n<8&&dxAlive()){ dxSetSt('Жду, пока обновится сайт…'); await dxWait(15000); d=await dxReload(); n++; }
       if(!dxAlive()){ dxBusy=false; return; }
-      var changed=dxSig(d)!==sig0;
+      var changed=dxSig(d)!==sig0, na=await dxAutoRun(d);
       dxBusy=false; dxRender(d);
-      dxSetSt(changed?'Список обновлён: появились новые данные.':(ran?'Прочитано: новых принятых накладных нет.':(denied?'Список перечитан. Чтобы кнопка ещё и запускала чтение DocsInBox, добавь ключу право Actions: Read and write.':'Список перечитан.')));
+      dxSetSt(na?('Список обновлён. Система сама приняла накладных: '+na+'.'):changed?'Список обновлён: появились новые данные.':(ran?'Прочитано: новых принятых накладных нет.':(denied?'Список перечитан. Чтобы кнопка ещё и запускала чтение DocsInBox, добавь ключу право Actions: Read and write.':'Список перечитан.')));
     }catch(e){ dxBusy=false; if(dxAlive()) dxSetSt('Не получилось обновить. Проверь интернет.'); }
   }
   function dxRender(list){
@@ -1800,14 +1874,16 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
       if(!/принято/i.test(inv.status||'')){ if(/ожида/i.test(inv.status||'')) wait++; return; }
       var p=dxInv(inv); if(!p.rows.length) return;
       var sure=0, maybe=0; p.rows.forEach(function(r){ var c=dxClass(r); if(c===2) sure++; else if(c===1) maybe++; });
+      var sys=supplies.some(function(x){ return x.doc===p.id&&x.auto; });
       var dupe=supplies.some(function(x){ return x.doc===p.id; })||draft.some(function(x){ return x.doc===p.id; });
       var same=!dupe&&supplies.some(function(x){ return x.doc&&String(x.doc).split('#')[0]===p.num; });
-      ok.push({p:p,sure:sure,maybe:maybe,dupe:dupe,same:same,ours:sure+maybe});
+      ok.push({p:p,sure:sure,maybe:maybe,dupe:dupe,same:same,sys:sys,ours:sure+maybe});
     });
     ivBox.appendChild(el('p','sp-h','Накладные из DocsInBox'));
     var bar=el('div','dx-bar'), b1=el('button','sp-chip'+(dxAll?'':' on'),'Только наши'), b2=el('button','sp-chip'+(dxAll?' on':''),'Все'); b1.type=b2.type='button';
     b1.addEventListener('click',function(){ dxAll=false; lss('hip:dxAll','0'); dxRender(list); }); b2.addEventListener('click',function(){ dxAll=true; lss('hip:dxAll','1'); dxRender(list); });
-    var b3=el('button','sp-chip dx-ref','Обновить'); b3.type='button'; b3.addEventListener('click',dxRefresh); bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(b3); ivBox.appendChild(bar);
+    var cf=asCfg(), b4=el('button','sp-chip'+(cf.on?' on':''),'Автоприём: '+(cf.on?'вкл':'выкл')); b4.type='button'; b4.addEventListener('click',function(){ asDialog(function(){ dxAutoRun(list).then(function(n){ dxStTxt=n?('Система сама приняла накладных: '+n+'.'):dxStTxt; dxRender(list); }); }); });
+    var b3=el('button','sp-chip dx-ref','Обновить'); b3.type='button'; b3.addEventListener('click',dxRefresh); bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(b4); bar.appendChild(b3); ivBox.appendChild(bar);
     ivBox.appendChild(el('p','dx-st',dxStTxt)).id='dxSt';
     var shown=ok.filter(function(x){ return dxAll||x.ours>0; });
     if(!shown.length) ivBox.appendChild(el('p','sp-hint',ok.length?'Среди принятых накладных нет ни одной с нашими позициями. Нажми «Все», чтобы увидеть остальные.':'Принятых накладных пока нет. Данные подтягиваются из DocsInBox по расписанию.'));
@@ -1816,7 +1892,8 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
       c.setAttribute('role','button'); c.tabIndex=0;
       c.appendChild(el('div','iv-t',x.p.supplier||'Поставщик не указан'));
       c.appendChild(el('div','iv-s','№ '+x.p.num+' · '+x.p.date+' · позиций '+x.p.rows.length+' · наших '+x.ours+(x.p.status&&/расхожд/i.test(x.p.status)?' · с расхождением':'')));
-      if(x.dupe) c.appendChild(el('div','iv-s iv-nm',supplies.some(function(y){ return y.doc===x.p.id; })?'Уже внесена в остатки':'Уже в черновике поставки'));
+      if(x.sys) c.appendChild(el('div','iv-s iv-nm iv-sys','✓ Обработано системой'));
+      else if(x.dupe) c.appendChild(el('div','iv-s iv-nm',supplies.some(function(y){ return y.doc===x.p.id; })?'Уже внесена в остатки':'Уже в черновике поставки'));
       else if(x.same) c.appendChild(el('div','iv-s iv-nm','Накладная с таким номером уже вносилась — проверь, что не задваиваешь'));
       function go(){ ivStart(x.p); }
       c.addEventListener('click',go); c.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
@@ -1963,17 +2040,17 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
     spAnim=f; f.t=setTimeout(function(){ if(spAnim===f){ spAnim=null; f.fin(); } },SP_MS+40);
     requestAnimationFrame(function(){ if(spAnim!==f) return;
       spCur.style.transition='transform '+SP_MS+'ms '+SP_EASE; below.style.transition='transform '+SP_MS+'ms '+SP_EASE+', filter '+SP_MS+'ms ease';
-      spCur.style.transform='translateX(0)'; below.style.transform='translateX(-20%)'; below.style.filter='brightness(.86)'; });
+      spCur.style.transform='translateX(0)'; below.style.transform='translateX(-28%)'; below.style.filter='brightness(.8)'; });
   }
   function spSlideOut(after){
     var below=document.body; spSettle();
     function end(){ spCur.hidden=true; spReset(SP); spReset(below); below.style.visibility=''; if(after) after(); }
     if(spReduce()){ end(); return; }
-    below.style.transition='none'; below.style.visibility=''; below.style.transform='translateX(-20%)'; below.style.filter='brightness(.86)';
+    below.style.transition='none'; below.style.visibility=''; below.style.transform='translateX(-28%)'; below.style.filter='brightness(.8)';
     spCur.style.transition='none'; spCur.style.transform='translateX(0)'; spCur.style.boxShadow=SP_SHADOW; void spCur.offsetHeight;
-    var f={fin:end}; spAnim=f; f.t=setTimeout(function(){ if(spAnim===f){ spAnim=null; f.fin(); } },SP_MS+40);
+    var f={fin:end}; spAnim=f; f.t=setTimeout(function(){ if(spAnim===f){ spAnim=null; f.fin(); } },SP_OUT+40);
     requestAnimationFrame(function(){ if(spAnim!==f) return;
-      spCur.style.transition='transform '+SP_MS+'ms '+SP_EASE; below.style.transition='transform '+SP_MS+'ms '+SP_EASE+', filter '+SP_MS+'ms ease';
+      spCur.style.transition='transform '+SP_OUT+'ms '+SP_EASE; below.style.transition='transform '+SP_OUT+'ms '+SP_EASE+', filter '+SP_OUT+'ms ease';
       spCur.style.transform='translateX(100%)'; below.style.transform='translateX(0)'; below.style.filter='brightness(1)'; });
   }
   function spLock(){ rootEl.classList.toggle('sp-lock',spLayer>0); }
@@ -2398,9 +2475,10 @@ html[data-vt=swipe]::view-transition-new(root){animation-name:nvInS}
   // сначала показываем сохранённую копию (список появляется сразу, без прыжка), потом тихо обновляем свежими данными
   var cs0=null; try{ cs0=JSON.parse(localStorage.getItem('hip:cache:'+HIP.cfg.repo)||'null'); }catch(e){}
   if(cs0&&cs0.baseline){ st=cs0; setMode(); }
+  function autoBoot(){ if(!HIP.isAdmin()||!st||!asCfg().on) return; dxLoad().then(dxAutoRun).then(asNote).catch(function(){}); }
   HIP.read().then(function(d){
-    if(d&&st&&d.updated===st.updated&&!d.__cached) return;
-    st=d; setMode(); if(!st) $('meta').textContent='Данных пока нет. Админ отправляет остатки кнопкой «Отправить в общие остатки» на странице «Инвента бар».';
+    if(d&&st&&d.updated===st.updated&&!d.__cached){ setTimeout(autoBoot,1200); return; }
+    st=d; setMode(); setTimeout(autoBoot,1200); if(!st) $('meta').textContent='Данных пока нет. Админ отправляет остатки кнопкой «Отправить в общие остатки» на странице «Инвента бар».';
   }).catch(function(){ if(!st) $('meta').textContent='Не удалось загрузить данные. Проверь интернет.'; });
 })();
 </script>
