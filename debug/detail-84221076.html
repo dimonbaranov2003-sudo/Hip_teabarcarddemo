@@ -464,47 +464,23 @@
 
 
 
-	<div id="beamerButton" class="beamer-notifications-button"><i class="fa fa-bell" aria-hidden="true"></i></div><div class="grey dropdown-modal notification_tasks" style="position: relative;">
+	<div id="beamerButton" class="beamer-notifications-button"><i class="fa fa-bell" aria-hidden="true"></i></div><div class="grey dropdown-modal notification_tasks" style="display: none ; position: relative">
 		<a data-toggle="dropdown" class="dropdown-toggle notification_tasks_toggle" href="#">
 			<i class="ace-icon fa fa-tasks icon-animated-vertical"></i>
-			<span class="badge badge badge-grey count_notification">0</span>
+			<span class="badge badge badge-grey count_notification">
+				0
+			</span>
 		</a>
 		<ul class="dropdown-menu-right dropdown-navbar dropdown-menu dropdown-caret dropdown-close">
 			<li class="dropdown-header">
-				<i class="ace-icon fa fa-check task-header-text">Все задачи завершены</i>
+				<i class="ace-icon fa fa-check task-header-text"></i>
 			</li>
 			<li class="dropdown-content ace-scroll" style="position: relative ;" data-size="400"><div class="scroll-track" style="display: none;"><div class="scroll-bar"></div></div><div class="scroll-content" style="max-height: 400px;"> 
 				<div class="scroll-track" style="display: none ;">
 					<div class="scroll-bar"></div>
 				</div>
 				<div class="scroll-content">
-					<ul class="dropdown-menu dropdown-navbar list_notifications"><li class="task-item  finished   " id="SendEgaisAcceptanceActJob-2472918421348548756"><a href="#">
-	<div class="clearfix">
-	  <div><span class="name bolder">Отправка акта приемки в ЕГАИС</span></div>
-			  <div><span class="status display-flex break-words">Отправка акта приемки: Установка соединения, отправка акта приемки по накладной №122600058</span></div>
-
-		  <div><span class="status display-flex break-words"><i>Акт приемки по накладной №122600058 успешно отправлен в ЕГАИС</i></span></div>
-		  
-
-	
-	</div>
-	<div class="progress progress-mini">
-	  <div style="width: 100%;" class="progress-bar progress-bar-success" aria-valuenow="100"></div>
-	  </div>
-	  </a></li><li class="task-item  finished   " id="SendEgaisAcceptanceActJob-1651007969627734202"><a href="#">
-	<div class="clearfix">
-	  <div><span class="name bolder">Отправка акта приемки в ЕГАИС</span></div>
-			  <div><span class="status display-flex break-words">Отправка акта приемки: Установка соединения, отправка акта приемки по накладной №РК-5934</span></div>
-
-		  <div><span class="status display-flex break-words"><i>Акт приемки по накладной №РК-5934 успешно отправлен в ЕГАИС</i></span></div>
-		  
-
-	
-	</div>
-	<div class="progress progress-mini">
-	  <div style="width: 100%;" class="progress-bar progress-bar-success" aria-valuenow="100"></div>
-	  </div>
-	  </a></li>
+					<ul class="dropdown-menu dropdown-navbar list_notifications">
 					</ul>
 				</div>
 			</div></li>
@@ -1517,11 +1493,11 @@
                 <th>Номер</th>
                 <th>Номенклатура</th>
                 <th class="measure">Ед. изм.</th>
-                <th title="Количество до приемки" class="beforeReceivedCount" style="display: none;">Кол. до приемки</th>
+                <th title="Количество до приемки" class="beforeReceivedCount">Кол. до приемки</th>
 
-                <th title="Количество поставщика" class="supplierCount">Кол. пост.</th>
+                <th title="Количество поставщика" class="supplierCount">Кол. факт</th>
 
-                <th title="Количество факт приемки" class="receivedCount">Кол. факт</th>
+                <th title="Количество факт приемки" class="receivedCount" style="display: none;">Кол. факт</th>
                 <th>Цена</th>
                 <th>Сумма</th>
               </tr>
@@ -1537,15 +1513,15 @@
                         Сыр "Сулугуни",кг (00-00000007)
                     </td>
                     <td>кг</td>
-                    <td class="number beforeReceivedCount " style="display: none;">
+                    <td class="number beforeReceivedCount ">
                     10
                     </td>
 
 
                     <td class="supplierCount number grey">10</td>
 
-                    <td class="receivedCount number">
-                        <input name="invoiceItems[0].receivedCount" type="tel" value="10" class="form-control number buyerCount-input receivedCount " style="">
+                    <td class="receivedCount number" style="display: none;">
+                        <input name="invoiceItems[0].receivedCount" type="tel" value="10" class="form-control number buyerCount-input receivedCount afterAccept" style="display: none;">
                     </td>
 
                     <td class="price number">
@@ -1577,15 +1553,15 @@
                         Сыр "Сулугуни"копченый,кг (00-00000008)
                     </td>
                     <td>кг</td>
-                    <td class="number beforeReceivedCount " style="display: none;">
+                    <td class="number beforeReceivedCount ">
                     1
                     </td>
 
 
                     <td class="supplierCount number grey">1</td>
 
-                    <td class="receivedCount number">
-                        <input name="invoiceItems[1].receivedCount" type="tel" value="1" class="form-control number buyerCount-input receivedCount " style="">
+                    <td class="receivedCount number" style="display: none;">
+                        <input name="invoiceItems[1].receivedCount" type="tel" value="1" class="form-control number buyerCount-input receivedCount afterAccept" style="display: none;">
                     </td>
 
                     <td class="price number">
@@ -1617,15 +1593,15 @@
                         Сыр "БЛИНЫ",кг (00-00000002)
                     </td>
                     <td>кг</td>
-                    <td class="number beforeReceivedCount " style="display: none;">
+                    <td class="number beforeReceivedCount ">
                     2
                     </td>
 
 
                     <td class="supplierCount number grey">2</td>
 
-                    <td class="receivedCount number">
-                        <input name="invoiceItems[2].receivedCount" type="tel" value="2" class="form-control number buyerCount-input receivedCount " style="">
+                    <td class="receivedCount number" style="display: none;">
+                        <input name="invoiceItems[2].receivedCount" type="tel" value="2" class="form-control number buyerCount-input receivedCount afterAccept" style="display: none;">
                     </td>
 
                     <td class="price number">
@@ -1681,9 +1657,8 @@
 
   //	режимы работы страницы. смотрите описание переменных
   
-    $('tr .beforeReceivedCount').hide();
-    $('#createWriteOffActButton').remove();
-    
+    $('tr .receivedCount').hide();
+    $('#acceptFullButton, #acceptPartialButton, #acceptRejectButton').remove();
   
 
   
@@ -1789,12 +1764,12 @@
 
 	
 		
-			
-  <input type="hidden" name="statusView" readonly="readonly" class="form-control" id="id_statusView" value="RECEIVED" style="">
-  <span class="label label-white label-custom">Получена от поставщика</span>
-
-		
 	
+		
+			
+  <input type="hidden" name="statusView" readonly="readonly" class="form-control" id="id_statusView" value="CALCULATOR_PROCESSED" style="">
+  <span class="label label-white label-custom">Обработана калькулятором</span>
+
 		
 	
 		
@@ -1876,14 +1851,14 @@
 		
 	
 		
-	
-		
-	
-		
 			
-  <input type="hidden" name="acceptStatusView" readonly="readonly" class="form-control" id="id_acceptStatusView" value="WAITING_FOR_ACCEPT" style="">
-  <span class="label label-white label-custom">Ожидает приёмки</span>
+  <input type="hidden" name="acceptStatusView" readonly="readonly" class="form-control" id="id_acceptStatusView" value="ACCEPT_COMPLETE" style="">
+  <span class="label label-white label-custom">Принято полностью</span>
 
+		
+	
+		
+	
 		
 	
 		
@@ -1945,8 +1920,8 @@
 
 
 
-	  <input type="hidden" name="acceptor.id" readonly="readonly" class="form-control" id="id_acceptor" value="" style="">
-	  <span class="label label-white label-custom"></span>
+	  <input type="hidden" name="acceptor.id" readonly="readonly" class="form-control" id="id_acceptor" value="55365" style="">
+	  <span class="label label-white label-custom"> <a href="#" title="Открыть в новой вкладке" style="display: none;"><i class="fa fa-search-plus grey bigger-120" aria-hidden="true"></i></a> Шеф-повар Саид Саидаббосов</span>
 
 	
 
@@ -2007,22 +1982,11 @@
 
 
 
-    <div id="datetimepicker_acceptDate" class="date input-group input-group-sm">
-        <input type="text" name="acceptDate" readonly="readonly" class="form-control" value="" data-format="dd.MM.yyyy HH:mm" style="">
-        <span class="input-group-addon">
-            <i class="ace-icon fa fa-calendar"></i>
-        </span>
-    </div>
-
-    <script type="text/javascript">
-            var localeCode = 'ru';
-            $('#datetimepicker_acceptDate').datetimepicker({
-                format: 'DD.MM.YYYY HH:mm',
-                locale: localeCode,
-                ignoreReadonly: true,
-                allowInputToggle: true
-            });
-    </script>
+    
+    
+        <input type="hidden" name="acceptDate" readonly="readonly" class="form-control" id="id_acceptDate" value="26.12.2026 18:56" data-format="dd.MM.yyyy HH:mm" style="">
+        <span class="label label-white label-custom" data-format="dd.MM.yyyy HH:mm">26.12.2026 18:56</span>
+    
 
 
 	
@@ -3044,6 +3008,80 @@
     </tr>
   </thead>
   <tbody>
+  
+    <tr class="clickable-row" data-href="#app/edit/invoicestatushistory/271643524?ref=invoice/84221076" onclick="clickRowGrid($(this), event)">
+      <td><i class="ace-icon fa fa-info"></i></td>
+      
+        <td>
+        
+                26.12.2026 18:56
+            
+        </td>
+      
+        <td>
+        
+                
+                    Шеф-повар Саид Саидаббосов
+                
+            
+        </td>
+      
+        <td>
+        
+                
+                    
+                        Обработана калькулятором
+                    
+                
+            
+        </td>
+      
+        <td>
+        
+                
+                    
+                
+            
+        </td>
+      
+    </tr>
+  
+    <tr class="clickable-row" data-href="#app/edit/invoicestatushistory/271643523?ref=invoice/84221076" onclick="clickRowGrid($(this), event)">
+      <td><i class="ace-icon fa fa-info"></i></td>
+      
+        <td>
+        
+                26.12.2026 18:56
+            
+        </td>
+      
+        <td>
+        
+                
+                    Шеф-повар Саид Саидаббосов
+                
+            
+        </td>
+      
+        <td>
+        
+                
+                    
+                        Принята покупателем
+                    
+                
+            
+        </td>
+      
+        <td>
+        
+                
+                    
+                
+            
+        </td>
+      
+    </tr>
   
     <tr class="clickable-row" data-href="#app/edit/invoicestatushistory/271567099?ref=invoice/84221076" onclick="clickRowGrid($(this), event)">
       <td><i class="ace-icon fa fa-info"></i></td>
@@ -4108,19 +4146,19 @@
 	  	
 
 		  
-			<button class="btn btn-primary additional-button nextline-button" group="accept" id="acceptFullButton" onclick="acceptFull()" style="display: inline-block;"><i class="ace-icon fa fa-check bigger-110"></i> Принять полностью</button>
+			
 		  
 		  
 		
 
 		  
-			<button class="btn btn-primary additional-button nextline-button" group="accept" id="acceptPartialButton" onclick="acceptPartial()" style="display: inline-block;"><i class="ace-icon fa fa-pencil bigger-110"></i> Принять с расхождением</button>
+			
 		  
 		  
 		
 
 		  
-			<button class="btn btn-primary additional-button nextline-button" group="accept" id="acceptRejectButton" onclick="acceptReject()" style="display: inline-block;"><i class="ace-icon fa fa-close bigger-110"></i> Отказать в приемке</button>
+			
 		  
 		  
 		
@@ -4354,7 +4392,7 @@
       
         
           <!-- HELPDESKEDDY CHAT WIDGET START -->
-        <script src="/assets/lib/open-core/js/hde.js" id="hde-chat-widget" data-lang="ru" data-user-email="dmitrii.baranov@mks-mc.com" data-user-name="Баранов Дмитрий" data-host="docsinbox.helpdeskeddy.com" data-position="bottom-right" data-id="cbdd6e94-8877-4788-a4ee-4ba2dcc7d939" data-custom-container="chat_container" data-custom-button="chat_button"></script>
+        <script src="/assets/lib/open-core/js/hde.js" id="hde-chat-widget" data-lang="ru" data-user-email="dmitrii.baranov@mks-mc.com" data-user-name="Баранов Дмитрий" data-host="docsinbox.helpdeskeddy.com" data-position="bottom-right" data-id="26281e2f-b8d5-4b5e-938d-9598c0765222" data-custom-container="chat_container" data-custom-button="chat_button"></script>
           <!-- HELPDESKEDDY CHAT WIDGET END -->
         
       
@@ -4770,4 +4808,4 @@
     </div>
   </div>
 
-</div><div class="ui-resizable-handle ui-resizable-n" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-e" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-s" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-w" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-se ui-icon ui-icon-gripsmall-diagonal-se" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-sw" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-ne" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-nw" style="z-index: 90;"></div></div><div class="date-picker-wrapper no-shortcuts no-gap two-months" style="display: none; top: 0px; left: 0px; user-select: none;" unselectable="on"><div class="drp_top-bar"><div class="normal-top"><span style="color:#333">Выбрано: </span> <b class="start-day">...</b> <span class="separator-day"> - </span> <b class="end-day">...</b> <i class="selected-days">(<span class="selected-days-num">3</span> Дней)</i></div><div class="error-top">error</div><div class="default-top">Пожалуйста выберите диапазон</div><input type="button" class="apply-btn disabled" value="Применить" style=""></div><div class="month-wrapper" style="width: 427px;">   <table class="month1" cellspacing="0" border="0" cellpadding="0">       <thead>           <tr class="caption">               <th style="width:27px;">                   <span class="prev">&lt;                   </span>               </th>               <th colspan="5" class="month-name">декабрь 2026</th>               <th style="width:27px;"><span class="next">&gt;</span>               </th>           </tr>           <tr class="week-name"><th>пн</th><th>вт</th><th>ср</th><th>чт</th><th>пт</th><th>сб</th><th>вс</th>       </tr></thead>       <tbody><tr><td><div time="1796038357034" data-tooltip="" class="day lastMonth  valid ">30</div></td><td><div time="1796124757034" data-tooltip="" class="day toMonth  valid ">1</div></td><td><div time="1796211157034" data-tooltip="" class="day toMonth  valid ">2</div></td><td><div time="1796297557034" data-tooltip="" class="day toMonth  valid ">3</div></td><td><div time="1796383957034" data-tooltip="" class="day toMonth  valid ">4</div></td><td><div time="1796470357034" data-tooltip="" class="day toMonth  valid ">5</div></td><td><div time="1796556757034" data-tooltip="" class="day toMonth  valid ">6</div></td></tr><tr><td><div time="1796643157034" data-tooltip="" class="day toMonth  valid ">7</div></td><td><div time="1796729557034" data-tooltip="" class="day toMonth  valid ">8</div></td><td><div time="1796815957034" data-tooltip="" class="day toMonth  valid ">9</div></td><td><div time="1796902357034" data-tooltip="" class="day toMonth  valid ">10</div></td><td><div time="1796988757034" data-tooltip="" class="day toMonth  valid ">11</div></td><td><div time="1797075157034" data-tooltip="" class="day toMonth  valid ">12</div></td><td><div time="1797161557034" data-tooltip="" class="day toMonth  valid ">13</div></td></tr><tr><td><div time="1797247957034" data-tooltip="" class="day toMonth  valid ">14</div></td><td><div time="1797334357034" data-tooltip="" class="day toMonth  valid ">15</div></td><td><div time="1797420757034" data-tooltip="" class="day toMonth  valid ">16</div></td><td><div time="1797507157034" data-tooltip="" class="day toMonth  valid ">17</div></td><td><div time="1797593557034" data-tooltip="" class="day toMonth  valid ">18</div></td><td><div time="1797679957034" data-tooltip="" class="day toMonth  valid ">19</div></td><td><div time="1797766357034" data-tooltip="" class="day toMonth  valid ">20</div></td></tr><tr><td><div time="1797852757034" data-tooltip="" class="day toMonth  valid ">21</div></td><td><div time="1797939157034" data-tooltip="" class="day toMonth  valid ">22</div></td><td><div time="1798025557034" data-tooltip="" class="day toMonth  valid ">23</div></td><td><div time="1798111957034" data-tooltip="" class="day toMonth  valid ">24</div></td><td><div time="1798198357034" data-tooltip="" class="day toMonth  valid ">25</div></td><td><div time="1798284757034" data-tooltip="" class="day toMonth  valid real-today">26</div></td><td><div time="1798371157034" data-tooltip="" class="day toMonth  valid ">27</div></td></tr><tr><td><div time="1798457557034" data-tooltip="" class="day toMonth  valid ">28</div></td><td><div time="1798543957034" data-tooltip="" class="day toMonth  valid ">29</div></td><td><div time="1798630357034" data-tooltip="" class="day toMonth  valid ">30</div></td><td><div time="1798716757034" data-tooltip="" class="day toMonth  valid ">31</div></td><td><div time="1798803157034" data-tooltip="" class="day nextMonth  valid ">1</div></td><td><div time="1798889557034" data-tooltip="" class="day nextMonth  valid ">2</div></td><td><div time="1798975957034" data-tooltip="" class="day nextMonth  valid ">3</div></td></tr></tbody>   </table><div class="gap" style="visibility: hidden; height: 10px;"><div class="gap-top-mask"></div><div class="gap-bottom-mask"></div><div class="gap-lines"><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div></div></div><table class="month2" cellspacing="0" border="0" cellpadding="0">   <thead>   <tr class="caption">       <th style="width:27px;"><span class="prev">&lt;</span>       </th>       <th colspan="5" class="month-name">январь 2027</th>       <th style="width:27px;">           <span class="next">&gt;</span>       </th>   </tr>   <tr class="week-name"><th>пн</th><th>вт</th><th>ср</th><th>чт</th><th>пт</th><th>сб</th><th>вс</th>   </tr></thead>   <tbody><tr><td><div time="1798457557034" data-tooltip="" class="day lastMonth  valid ">28</div></td><td><div time="1798543957034" data-tooltip="" class="day lastMonth  valid ">29</div></td><td><div time="1798630357034" data-tooltip="" class="day lastMonth  valid ">30</div></td><td><div time="1798716757034" data-tooltip="" class="day lastMonth  valid ">31</div></td><td><div time="1798803157034" data-tooltip="" class="day toMonth  valid ">1</div></td><td><div time="1798889557034" data-tooltip="" class="day toMonth  valid ">2</div></td><td><div time="1798975957034" data-tooltip="" class="day toMonth  valid ">3</div></td></tr><tr><td><div time="1799062357034" data-tooltip="" class="day toMonth  valid ">4</div></td><td><div time="1799148757034" data-tooltip="" class="day toMonth  valid ">5</div></td><td><div time="1799235157034" data-tooltip="" class="day toMonth  valid ">6</div></td><td><div time="1799321557034" data-tooltip="" class="day toMonth  valid ">7</div></td><td><div time="1799407957034" data-tooltip="" class="day toMonth  valid ">8</div></td><td><div time="1799494357034" data-tooltip="" class="day toMonth  valid ">9</div></td><td><div time="1799580757034" data-tooltip="" class="day toMonth  valid ">10</div></td></tr><tr><td><div time="1799667157034" data-tooltip="" class="day toMonth  valid ">11</div></td><td><div time="1799753557034" data-tooltip="" class="day toMonth  valid ">12</div></td><td><div time="1799839957034" data-tooltip="" class="day toMonth  valid ">13</div></td><td><div time="1799926357034" data-tooltip="" class="day toMonth  valid ">14</div></td><td><div time="1800012757034" data-tooltip="" class="day toMonth  valid ">15</div></td><td><div time="1800099157034" data-tooltip="" class="day toMonth  valid ">16</div></td><td><div time="1800185557034" data-tooltip="" class="day toMonth  valid ">17</div></td></tr><tr><td><div time="1800271957034" data-tooltip="" class="day toMonth  valid ">18</div></td><td><div time="1800358357034" data-tooltip="" class="day toMonth  valid ">19</div></td><td><div time="1800444757034" data-tooltip="" class="day toMonth  valid ">20</div></td><td><div time="1800531157034" data-tooltip="" class="day toMonth  valid ">21</div></td><td><div time="1800617557034" data-tooltip="" class="day toMonth  valid ">22</div></td><td><div time="1800703957034" data-tooltip="" class="day toMonth  valid ">23</div></td><td><div time="1800790357034" data-tooltip="" class="day toMonth  valid ">24</div></td></tr><tr><td><div time="1800876757034" data-tooltip="" class="day toMonth  valid ">25</div></td><td><div time="1800963157034" data-tooltip="" class="day toMonth  valid ">26</div></td><td><div time="1801049557034" data-tooltip="" class="day toMonth  valid ">27</div></td><td><div time="1801135957034" data-tooltip="" class="day toMonth  valid ">28</div></td><td><div time="1801222357034" data-tooltip="" class="day toMonth  valid ">29</div></td><td><div time="1801308757034" data-tooltip="" class="day toMonth  valid ">30</div></td><td><div time="1801395157034" data-tooltip="" class="day toMonth  valid ">31</div></td></tr><tr><td><div time="1801481557034" data-tooltip="" class="day nextMonth  valid ">1</div></td><td><div time="1801567957034" data-tooltip="" class="day nextMonth  valid ">2</div></td><td><div time="1801654357034" data-tooltip="" class="day nextMonth  valid ">3</div></td><td><div time="1801740757034" data-tooltip="" class="day nextMonth  valid ">4</div></td><td><div time="1801827157034" data-tooltip="" class="day nextMonth  valid ">5</div></td><td><div time="1801913557034" data-tooltip="" class="day nextMonth  valid ">6</div></td><td><div time="1801999957034" data-tooltip="" class="day nextMonth  valid ">7</div></td></tr></tbody></table><div style="clear:both;height:0;font-size:0;"></div><div class="time"><div class="time1"></div><div class="time2"></div></div><div style="clear:both;height:0;font-size:0;"></div></div><div class="footer"></div><div class="date-range-length-tip"></div></div><div class="date-picker-wrapper no-shortcuts no-gap two-months" style="display: none; top: 0px; left: 0px; user-select: none;" unselectable="on"><div class="drp_top-bar"><div class="normal-top"><span style="color:#333">Выбрано: </span> <b class="start-day">...</b> <span class="separator-day"> - </span> <b class="end-day">...</b> <i class="selected-days">(<span class="selected-days-num">3</span> Дней)</i></div><div class="error-top">error</div><div class="default-top">Пожалуйста выберите диапазон</div><input type="button" class="apply-btn disabled" value="Применить" style=""></div><div class="month-wrapper" style="width: 427px;">   <table class="month1" cellspacing="0" border="0" cellpadding="0">       <thead>           <tr class="caption">               <th style="width:27px;">                   <span class="prev">&lt;                   </span>               </th>               <th colspan="5" class="month-name">декабрь 2026</th>               <th style="width:27px;"><span class="next">&gt;</span>               </th>           </tr>           <tr class="week-name"><th>пн</th><th>вт</th><th>ср</th><th>чт</th><th>пт</th><th>сб</th><th>вс</th>       </tr></thead>       <tbody><tr><td><div time="1796038357040" data-tooltip="" class="day lastMonth  valid ">30</div></td><td><div time="1796124757040" data-tooltip="" class="day toMonth  valid ">1</div></td><td><div time="1796211157040" data-tooltip="" class="day toMonth  valid ">2</div></td><td><div time="1796297557040" data-tooltip="" class="day toMonth  valid ">3</div></td><td><div time="1796383957040" data-tooltip="" class="day toMonth  valid ">4</div></td><td><div time="1796470357040" data-tooltip="" class="day toMonth  valid ">5</div></td><td><div time="1796556757040" data-tooltip="" class="day toMonth  valid ">6</div></td></tr><tr><td><div time="1796643157040" data-tooltip="" class="day toMonth  valid ">7</div></td><td><div time="1796729557040" data-tooltip="" class="day toMonth  valid ">8</div></td><td><div time="1796815957040" data-tooltip="" class="day toMonth  valid ">9</div></td><td><div time="1796902357040" data-tooltip="" class="day toMonth  valid ">10</div></td><td><div time="1796988757040" data-tooltip="" class="day toMonth  valid ">11</div></td><td><div time="1797075157040" data-tooltip="" class="day toMonth  valid ">12</div></td><td><div time="1797161557040" data-tooltip="" class="day toMonth  valid ">13</div></td></tr><tr><td><div time="1797247957040" data-tooltip="" class="day toMonth  valid ">14</div></td><td><div time="1797334357040" data-tooltip="" class="day toMonth  valid ">15</div></td><td><div time="1797420757040" data-tooltip="" class="day toMonth  valid ">16</div></td><td><div time="1797507157040" data-tooltip="" class="day toMonth  valid ">17</div></td><td><div time="1797593557040" data-tooltip="" class="day toMonth  valid ">18</div></td><td><div time="1797679957040" data-tooltip="" class="day toMonth  valid ">19</div></td><td><div time="1797766357040" data-tooltip="" class="day toMonth  valid ">20</div></td></tr><tr><td><div time="1797852757040" data-tooltip="" class="day toMonth  valid ">21</div></td><td><div time="1797939157040" data-tooltip="" class="day toMonth  valid ">22</div></td><td><div time="1798025557040" data-tooltip="" class="day toMonth  valid ">23</div></td><td><div time="1798111957040" data-tooltip="" class="day toMonth  valid ">24</div></td><td><div time="1798198357040" data-tooltip="" class="day toMonth  valid ">25</div></td><td><div time="1798284757040" data-tooltip="" class="day toMonth  valid real-today">26</div></td><td><div time="1798371157040" data-tooltip="" class="day toMonth  valid ">27</div></td></tr><tr><td><div time="1798457557040" data-tooltip="" class="day toMonth  valid ">28</div></td><td><div time="1798543957040" data-tooltip="" class="day toMonth  valid ">29</div></td><td><div time="1798630357040" data-tooltip="" class="day toMonth  valid ">30</div></td><td><div time="1798716757040" data-tooltip="" class="day toMonth  valid ">31</div></td><td><div time="1798803157040" data-tooltip="" class="day nextMonth  valid ">1</div></td><td><div time="1798889557040" data-tooltip="" class="day nextMonth  valid ">2</div></td><td><div time="1798975957040" data-tooltip="" class="day nextMonth  valid ">3</div></td></tr></tbody>   </table><div class="gap" style="visibility: hidden; height: 10px;"><div class="gap-top-mask"></div><div class="gap-bottom-mask"></div><div class="gap-lines"><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div></div></div><table class="month2" cellspacing="0" border="0" cellpadding="0">   <thead>   <tr class="caption">       <th style="width:27px;"><span class="prev">&lt;</span>       </th>       <th colspan="5" class="month-name">январь 2027</th>       <th style="width:27px;">           <span class="next">&gt;</span>       </th>   </tr>   <tr class="week-name"><th>пн</th><th>вт</th><th>ср</th><th>чт</th><th>пт</th><th>сб</th><th>вс</th>   </tr></thead>   <tbody><tr><td><div time="1798457557040" data-tooltip="" class="day lastMonth  valid ">28</div></td><td><div time="1798543957040" data-tooltip="" class="day lastMonth  valid ">29</div></td><td><div time="1798630357040" data-tooltip="" class="day lastMonth  valid ">30</div></td><td><div time="1798716757040" data-tooltip="" class="day lastMonth  valid ">31</div></td><td><div time="1798803157040" data-tooltip="" class="day toMonth  valid ">1</div></td><td><div time="1798889557040" data-tooltip="" class="day toMonth  valid ">2</div></td><td><div time="1798975957040" data-tooltip="" class="day toMonth  valid ">3</div></td></tr><tr><td><div time="1799062357040" data-tooltip="" class="day toMonth  valid ">4</div></td><td><div time="1799148757040" data-tooltip="" class="day toMonth  valid ">5</div></td><td><div time="1799235157040" data-tooltip="" class="day toMonth  valid ">6</div></td><td><div time="1799321557040" data-tooltip="" class="day toMonth  valid ">7</div></td><td><div time="1799407957040" data-tooltip="" class="day toMonth  valid ">8</div></td><td><div time="1799494357040" data-tooltip="" class="day toMonth  valid ">9</div></td><td><div time="1799580757040" data-tooltip="" class="day toMonth  valid ">10</div></td></tr><tr><td><div time="1799667157040" data-tooltip="" class="day toMonth  valid ">11</div></td><td><div time="1799753557040" data-tooltip="" class="day toMonth  valid ">12</div></td><td><div time="1799839957040" data-tooltip="" class="day toMonth  valid ">13</div></td><td><div time="1799926357040" data-tooltip="" class="day toMonth  valid ">14</div></td><td><div time="1800012757040" data-tooltip="" class="day toMonth  valid ">15</div></td><td><div time="1800099157040" data-tooltip="" class="day toMonth  valid ">16</div></td><td><div time="1800185557040" data-tooltip="" class="day toMonth  valid ">17</div></td></tr><tr><td><div time="1800271957040" data-tooltip="" class="day toMonth  valid ">18</div></td><td><div time="1800358357040" data-tooltip="" class="day toMonth  valid ">19</div></td><td><div time="1800444757040" data-tooltip="" class="day toMonth  valid ">20</div></td><td><div time="1800531157040" data-tooltip="" class="day toMonth  valid ">21</div></td><td><div time="1800617557040" data-tooltip="" class="day toMonth  valid ">22</div></td><td><div time="1800703957040" data-tooltip="" class="day toMonth  valid ">23</div></td><td><div time="1800790357040" data-tooltip="" class="day toMonth  valid ">24</div></td></tr><tr><td><div time="1800876757040" data-tooltip="" class="day toMonth  valid ">25</div></td><td><div time="1800963157040" data-tooltip="" class="day toMonth  valid ">26</div></td><td><div time="1801049557040" data-tooltip="" class="day toMonth  valid ">27</div></td><td><div time="1801135957040" data-tooltip="" class="day toMonth  valid ">28</div></td><td><div time="1801222357040" data-tooltip="" class="day toMonth  valid ">29</div></td><td><div time="1801308757040" data-tooltip="" class="day toMonth  valid ">30</div></td><td><div time="1801395157040" data-tooltip="" class="day toMonth  valid ">31</div></td></tr><tr><td><div time="1801481557040" data-tooltip="" class="day nextMonth  valid ">1</div></td><td><div time="1801567957040" data-tooltip="" class="day nextMonth  valid ">2</div></td><td><div time="1801654357040" data-tooltip="" class="day nextMonth  valid ">3</div></td><td><div time="1801740757040" data-tooltip="" class="day nextMonth  valid ">4</div></td><td><div time="1801827157040" data-tooltip="" class="day nextMonth  valid ">5</div></td><td><div time="1801913557040" data-tooltip="" class="day nextMonth  valid ">6</div></td><td><div time="1801999957040" data-tooltip="" class="day nextMonth  valid ">7</div></td></tr></tbody></table><div style="clear:both;height:0;font-size:0;"></div><div class="time"><div class="time1"></div><div class="time2"></div></div><div style="clear:both;height:0;font-size:0;"></div></div><div class="footer"></div><div class="date-range-length-tip"></div></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div></body></html>
+</div><div class="ui-resizable-handle ui-resizable-n" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-e" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-s" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-w" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-se ui-icon ui-icon-gripsmall-diagonal-se" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-sw" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-ne" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-nw" style="z-index: 90;"></div></div><div class="date-picker-wrapper no-shortcuts no-gap two-months" style="display: none; top: 0px; left: 0px; user-select: none;" unselectable="on"><div class="drp_top-bar"><div class="normal-top"><span style="color:#333">Выбрано: </span> <b class="start-day">...</b> <span class="separator-day"> - </span> <b class="end-day">...</b> <i class="selected-days">(<span class="selected-days-num">3</span> Дней)</i></div><div class="error-top">error</div><div class="default-top">Пожалуйста выберите диапазон</div><input type="button" class="apply-btn disabled" value="Применить" style=""></div><div class="month-wrapper" style="width: 427px;">   <table class="month1" cellspacing="0" border="0" cellpadding="0">       <thead>           <tr class="caption">               <th style="width:27px;">                   <span class="prev">&lt;                   </span>               </th>               <th colspan="5" class="month-name">декабрь 2026</th>               <th style="width:27px;"><span class="next">&gt;</span>               </th>           </tr>           <tr class="week-name"><th>пн</th><th>вт</th><th>ср</th><th>чт</th><th>пт</th><th>сб</th><th>вс</th>       </tr></thead>       <tbody><tr><td><div time="1796038817376" data-tooltip="" class="day lastMonth  valid ">30</div></td><td><div time="1796125217376" data-tooltip="" class="day toMonth  valid ">1</div></td><td><div time="1796211617376" data-tooltip="" class="day toMonth  valid ">2</div></td><td><div time="1796298017376" data-tooltip="" class="day toMonth  valid ">3</div></td><td><div time="1796384417376" data-tooltip="" class="day toMonth  valid ">4</div></td><td><div time="1796470817376" data-tooltip="" class="day toMonth  valid ">5</div></td><td><div time="1796557217376" data-tooltip="" class="day toMonth  valid ">6</div></td></tr><tr><td><div time="1796643617376" data-tooltip="" class="day toMonth  valid ">7</div></td><td><div time="1796730017376" data-tooltip="" class="day toMonth  valid ">8</div></td><td><div time="1796816417376" data-tooltip="" class="day toMonth  valid ">9</div></td><td><div time="1796902817376" data-tooltip="" class="day toMonth  valid ">10</div></td><td><div time="1796989217376" data-tooltip="" class="day toMonth  valid ">11</div></td><td><div time="1797075617376" data-tooltip="" class="day toMonth  valid ">12</div></td><td><div time="1797162017376" data-tooltip="" class="day toMonth  valid ">13</div></td></tr><tr><td><div time="1797248417376" data-tooltip="" class="day toMonth  valid ">14</div></td><td><div time="1797334817376" data-tooltip="" class="day toMonth  valid ">15</div></td><td><div time="1797421217376" data-tooltip="" class="day toMonth  valid ">16</div></td><td><div time="1797507617376" data-tooltip="" class="day toMonth  valid ">17</div></td><td><div time="1797594017376" data-tooltip="" class="day toMonth  valid ">18</div></td><td><div time="1797680417376" data-tooltip="" class="day toMonth  valid ">19</div></td><td><div time="1797766817376" data-tooltip="" class="day toMonth  valid ">20</div></td></tr><tr><td><div time="1797853217376" data-tooltip="" class="day toMonth  valid ">21</div></td><td><div time="1797939617376" data-tooltip="" class="day toMonth  valid ">22</div></td><td><div time="1798026017376" data-tooltip="" class="day toMonth  valid ">23</div></td><td><div time="1798112417376" data-tooltip="" class="day toMonth  valid ">24</div></td><td><div time="1798198817376" data-tooltip="" class="day toMonth  valid ">25</div></td><td><div time="1798285217376" data-tooltip="" class="day toMonth  valid ">26</div></td><td><div time="1798371617376" data-tooltip="" class="day toMonth  valid real-today">27</div></td></tr><tr><td><div time="1798458017376" data-tooltip="" class="day toMonth  valid ">28</div></td><td><div time="1798544417376" data-tooltip="" class="day toMonth  valid ">29</div></td><td><div time="1798630817376" data-tooltip="" class="day toMonth  valid ">30</div></td><td><div time="1798717217376" data-tooltip="" class="day toMonth  valid ">31</div></td><td><div time="1798803617376" data-tooltip="" class="day nextMonth  valid ">1</div></td><td><div time="1798890017376" data-tooltip="" class="day nextMonth  valid ">2</div></td><td><div time="1798976417376" data-tooltip="" class="day nextMonth  valid ">3</div></td></tr></tbody>   </table><div class="gap" style="visibility: hidden; height: 10px;"><div class="gap-top-mask"></div><div class="gap-bottom-mask"></div><div class="gap-lines"><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div></div></div><table class="month2" cellspacing="0" border="0" cellpadding="0">   <thead>   <tr class="caption">       <th style="width:27px;"><span class="prev">&lt;</span>       </th>       <th colspan="5" class="month-name">январь 2027</th>       <th style="width:27px;">           <span class="next">&gt;</span>       </th>   </tr>   <tr class="week-name"><th>пн</th><th>вт</th><th>ср</th><th>чт</th><th>пт</th><th>сб</th><th>вс</th>   </tr></thead>   <tbody><tr><td><div time="1798458017376" data-tooltip="" class="day lastMonth  valid ">28</div></td><td><div time="1798544417376" data-tooltip="" class="day lastMonth  valid ">29</div></td><td><div time="1798630817376" data-tooltip="" class="day lastMonth  valid ">30</div></td><td><div time="1798717217376" data-tooltip="" class="day lastMonth  valid ">31</div></td><td><div time="1798803617376" data-tooltip="" class="day toMonth  valid ">1</div></td><td><div time="1798890017376" data-tooltip="" class="day toMonth  valid ">2</div></td><td><div time="1798976417376" data-tooltip="" class="day toMonth  valid ">3</div></td></tr><tr><td><div time="1799062817376" data-tooltip="" class="day toMonth  valid ">4</div></td><td><div time="1799149217376" data-tooltip="" class="day toMonth  valid ">5</div></td><td><div time="1799235617376" data-tooltip="" class="day toMonth  valid ">6</div></td><td><div time="1799322017376" data-tooltip="" class="day toMonth  valid ">7</div></td><td><div time="1799408417376" data-tooltip="" class="day toMonth  valid ">8</div></td><td><div time="1799494817376" data-tooltip="" class="day toMonth  valid ">9</div></td><td><div time="1799581217376" data-tooltip="" class="day toMonth  valid ">10</div></td></tr><tr><td><div time="1799667617376" data-tooltip="" class="day toMonth  valid ">11</div></td><td><div time="1799754017376" data-tooltip="" class="day toMonth  valid ">12</div></td><td><div time="1799840417376" data-tooltip="" class="day toMonth  valid ">13</div></td><td><div time="1799926817376" data-tooltip="" class="day toMonth  valid ">14</div></td><td><div time="1800013217376" data-tooltip="" class="day toMonth  valid ">15</div></td><td><div time="1800099617376" data-tooltip="" class="day toMonth  valid ">16</div></td><td><div time="1800186017376" data-tooltip="" class="day toMonth  valid ">17</div></td></tr><tr><td><div time="1800272417376" data-tooltip="" class="day toMonth  valid ">18</div></td><td><div time="1800358817376" data-tooltip="" class="day toMonth  valid ">19</div></td><td><div time="1800445217376" data-tooltip="" class="day toMonth  valid ">20</div></td><td><div time="1800531617376" data-tooltip="" class="day toMonth  valid ">21</div></td><td><div time="1800618017376" data-tooltip="" class="day toMonth  valid ">22</div></td><td><div time="1800704417376" data-tooltip="" class="day toMonth  valid ">23</div></td><td><div time="1800790817376" data-tooltip="" class="day toMonth  valid ">24</div></td></tr><tr><td><div time="1800877217376" data-tooltip="" class="day toMonth  valid ">25</div></td><td><div time="1800963617376" data-tooltip="" class="day toMonth  valid ">26</div></td><td><div time="1801050017376" data-tooltip="" class="day toMonth  valid ">27</div></td><td><div time="1801136417376" data-tooltip="" class="day toMonth  valid ">28</div></td><td><div time="1801222817376" data-tooltip="" class="day toMonth  valid ">29</div></td><td><div time="1801309217376" data-tooltip="" class="day toMonth  valid ">30</div></td><td><div time="1801395617376" data-tooltip="" class="day toMonth  valid ">31</div></td></tr><tr><td><div time="1801482017376" data-tooltip="" class="day nextMonth  valid ">1</div></td><td><div time="1801568417376" data-tooltip="" class="day nextMonth  valid ">2</div></td><td><div time="1801654817376" data-tooltip="" class="day nextMonth  valid ">3</div></td><td><div time="1801741217376" data-tooltip="" class="day nextMonth  valid ">4</div></td><td><div time="1801827617376" data-tooltip="" class="day nextMonth  valid ">5</div></td><td><div time="1801914017376" data-tooltip="" class="day nextMonth  valid ">6</div></td><td><div time="1802000417376" data-tooltip="" class="day nextMonth  valid ">7</div></td></tr></tbody></table><div style="clear:both;height:0;font-size:0;"></div><div class="time"><div class="time1"></div><div class="time2"></div></div><div style="clear:both;height:0;font-size:0;"></div></div><div class="footer"></div><div class="date-range-length-tip"></div></div><div class="date-picker-wrapper no-shortcuts no-gap two-months" style="display: none; top: 0px; left: 0px; user-select: none;" unselectable="on"><div class="drp_top-bar"><div class="normal-top"><span style="color:#333">Выбрано: </span> <b class="start-day">...</b> <span class="separator-day"> - </span> <b class="end-day">...</b> <i class="selected-days">(<span class="selected-days-num">3</span> Дней)</i></div><div class="error-top">error</div><div class="default-top">Пожалуйста выберите диапазон</div><input type="button" class="apply-btn disabled" value="Применить" style=""></div><div class="month-wrapper" style="width: 427px;">   <table class="month1" cellspacing="0" border="0" cellpadding="0">       <thead>           <tr class="caption">               <th style="width:27px;">                   <span class="prev">&lt;                   </span>               </th>               <th colspan="5" class="month-name">декабрь 2026</th>               <th style="width:27px;"><span class="next">&gt;</span>               </th>           </tr>           <tr class="week-name"><th>пн</th><th>вт</th><th>ср</th><th>чт</th><th>пт</th><th>сб</th><th>вс</th>       </tr></thead>       <tbody><tr><td><div time="1796038817380" data-tooltip="" class="day lastMonth  valid ">30</div></td><td><div time="1796125217380" data-tooltip="" class="day toMonth  valid ">1</div></td><td><div time="1796211617380" data-tooltip="" class="day toMonth  valid ">2</div></td><td><div time="1796298017380" data-tooltip="" class="day toMonth  valid ">3</div></td><td><div time="1796384417380" data-tooltip="" class="day toMonth  valid ">4</div></td><td><div time="1796470817380" data-tooltip="" class="day toMonth  valid ">5</div></td><td><div time="1796557217380" data-tooltip="" class="day toMonth  valid ">6</div></td></tr><tr><td><div time="1796643617380" data-tooltip="" class="day toMonth  valid ">7</div></td><td><div time="1796730017380" data-tooltip="" class="day toMonth  valid ">8</div></td><td><div time="1796816417380" data-tooltip="" class="day toMonth  valid ">9</div></td><td><div time="1796902817380" data-tooltip="" class="day toMonth  valid ">10</div></td><td><div time="1796989217380" data-tooltip="" class="day toMonth  valid ">11</div></td><td><div time="1797075617380" data-tooltip="" class="day toMonth  valid ">12</div></td><td><div time="1797162017380" data-tooltip="" class="day toMonth  valid ">13</div></td></tr><tr><td><div time="1797248417380" data-tooltip="" class="day toMonth  valid ">14</div></td><td><div time="1797334817380" data-tooltip="" class="day toMonth  valid ">15</div></td><td><div time="1797421217380" data-tooltip="" class="day toMonth  valid ">16</div></td><td><div time="1797507617380" data-tooltip="" class="day toMonth  valid ">17</div></td><td><div time="1797594017380" data-tooltip="" class="day toMonth  valid ">18</div></td><td><div time="1797680417380" data-tooltip="" class="day toMonth  valid ">19</div></td><td><div time="1797766817380" data-tooltip="" class="day toMonth  valid ">20</div></td></tr><tr><td><div time="1797853217380" data-tooltip="" class="day toMonth  valid ">21</div></td><td><div time="1797939617380" data-tooltip="" class="day toMonth  valid ">22</div></td><td><div time="1798026017380" data-tooltip="" class="day toMonth  valid ">23</div></td><td><div time="1798112417380" data-tooltip="" class="day toMonth  valid ">24</div></td><td><div time="1798198817380" data-tooltip="" class="day toMonth  valid ">25</div></td><td><div time="1798285217380" data-tooltip="" class="day toMonth  valid ">26</div></td><td><div time="1798371617380" data-tooltip="" class="day toMonth  valid real-today">27</div></td></tr><tr><td><div time="1798458017380" data-tooltip="" class="day toMonth  valid ">28</div></td><td><div time="1798544417380" data-tooltip="" class="day toMonth  valid ">29</div></td><td><div time="1798630817380" data-tooltip="" class="day toMonth  valid ">30</div></td><td><div time="1798717217380" data-tooltip="" class="day toMonth  valid ">31</div></td><td><div time="1798803617380" data-tooltip="" class="day nextMonth  valid ">1</div></td><td><div time="1798890017380" data-tooltip="" class="day nextMonth  valid ">2</div></td><td><div time="1798976417380" data-tooltip="" class="day nextMonth  valid ">3</div></td></tr></tbody>   </table><div class="gap" style="visibility: hidden; height: 10px;"><div class="gap-top-mask"></div><div class="gap-bottom-mask"></div><div class="gap-lines"><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div><div class="gap-line"><div class="gap-1"></div><div class="gap-2"></div><div class="gap-3"></div></div></div></div><table class="month2" cellspacing="0" border="0" cellpadding="0">   <thead>   <tr class="caption">       <th style="width:27px;"><span class="prev">&lt;</span>       </th>       <th colspan="5" class="month-name">январь 2027</th>       <th style="width:27px;">           <span class="next">&gt;</span>       </th>   </tr>   <tr class="week-name"><th>пн</th><th>вт</th><th>ср</th><th>чт</th><th>пт</th><th>сб</th><th>вс</th>   </tr></thead>   <tbody><tr><td><div time="1798458017380" data-tooltip="" class="day lastMonth  valid ">28</div></td><td><div time="1798544417380" data-tooltip="" class="day lastMonth  valid ">29</div></td><td><div time="1798630817380" data-tooltip="" class="day lastMonth  valid ">30</div></td><td><div time="1798717217380" data-tooltip="" class="day lastMonth  valid ">31</div></td><td><div time="1798803617380" data-tooltip="" class="day toMonth  valid ">1</div></td><td><div time="1798890017380" data-tooltip="" class="day toMonth  valid ">2</div></td><td><div time="1798976417380" data-tooltip="" class="day toMonth  valid ">3</div></td></tr><tr><td><div time="1799062817380" data-tooltip="" class="day toMonth  valid ">4</div></td><td><div time="1799149217380" data-tooltip="" class="day toMonth  valid ">5</div></td><td><div time="1799235617380" data-tooltip="" class="day toMonth  valid ">6</div></td><td><div time="1799322017380" data-tooltip="" class="day toMonth  valid ">7</div></td><td><div time="1799408417380" data-tooltip="" class="day toMonth  valid ">8</div></td><td><div time="1799494817380" data-tooltip="" class="day toMonth  valid ">9</div></td><td><div time="1799581217380" data-tooltip="" class="day toMonth  valid ">10</div></td></tr><tr><td><div time="1799667617380" data-tooltip="" class="day toMonth  valid ">11</div></td><td><div time="1799754017380" data-tooltip="" class="day toMonth  valid ">12</div></td><td><div time="1799840417380" data-tooltip="" class="day toMonth  valid ">13</div></td><td><div time="1799926817380" data-tooltip="" class="day toMonth  valid ">14</div></td><td><div time="1800013217380" data-tooltip="" class="day toMonth  valid ">15</div></td><td><div time="1800099617380" data-tooltip="" class="day toMonth  valid ">16</div></td><td><div time="1800186017380" data-tooltip="" class="day toMonth  valid ">17</div></td></tr><tr><td><div time="1800272417380" data-tooltip="" class="day toMonth  valid ">18</div></td><td><div time="1800358817380" data-tooltip="" class="day toMonth  valid ">19</div></td><td><div time="1800445217380" data-tooltip="" class="day toMonth  valid ">20</div></td><td><div time="1800531617380" data-tooltip="" class="day toMonth  valid ">21</div></td><td><div time="1800618017380" data-tooltip="" class="day toMonth  valid ">22</div></td><td><div time="1800704417380" data-tooltip="" class="day toMonth  valid ">23</div></td><td><div time="1800790817380" data-tooltip="" class="day toMonth  valid ">24</div></td></tr><tr><td><div time="1800877217380" data-tooltip="" class="day toMonth  valid ">25</div></td><td><div time="1800963617380" data-tooltip="" class="day toMonth  valid ">26</div></td><td><div time="1801050017380" data-tooltip="" class="day toMonth  valid ">27</div></td><td><div time="1801136417380" data-tooltip="" class="day toMonth  valid ">28</div></td><td><div time="1801222817380" data-tooltip="" class="day toMonth  valid ">29</div></td><td><div time="1801309217380" data-tooltip="" class="day toMonth  valid ">30</div></td><td><div time="1801395617380" data-tooltip="" class="day toMonth  valid ">31</div></td></tr><tr><td><div time="1801482017380" data-tooltip="" class="day nextMonth  valid ">1</div></td><td><div time="1801568417380" data-tooltip="" class="day nextMonth  valid ">2</div></td><td><div time="1801654817380" data-tooltip="" class="day nextMonth  valid ">3</div></td><td><div time="1801741217380" data-tooltip="" class="day nextMonth  valid ">4</div></td><td><div time="1801827617380" data-tooltip="" class="day nextMonth  valid ">5</div></td><td><div time="1801914017380" data-tooltip="" class="day nextMonth  valid ">6</div></td><td><div time="1802000417380" data-tooltip="" class="day nextMonth  valid ">7</div></td></tr></tbody></table><div style="clear:both;height:0;font-size:0;"></div><div class="time"><div class="time1"></div><div class="time2"></div></div><div style="clear:both;height:0;font-size:0;"></div></div><div class="footer"></div><div class="date-range-length-tip"></div></div></body></html>
